@@ -1,0 +1,30 @@
+appId: dev.nox.docknox
+productName: docknox
+copyright: Copyright © 2026 nox
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - out/**
+  - '!**/*.map'
+
+# docknox connects to an engine the user already runs; nothing Docker-owned is bundled (§14).
+linux:
+  target:
+    - AppImage
+    - deb
+    - rpm
+  category: Development
+  synopsis: Desktop client for the Docker Engine API
+  description: >-
+    docknox is an independent, open-source desktop client for the Docker Engine API.
+    It is not affiliated with or endorsed by Docker, Inc.
+
+mac:
+  target: dmg
+  category: public.app-category.developer-tools
+
+win:
+  target: nsis
