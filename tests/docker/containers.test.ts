@@ -302,9 +302,7 @@ describe('container removal routes through the guard', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.value.succeeded).toEqual([web.id])
-    expect(result.value.failed).toEqual([
-      { id: db.id, messageKey: 'errors.docker.conflict' }
-    ])
+    expect(result.value.failed).toEqual([{ id: db.id, messageKey: 'errors.docker.conflict' }])
   })
 
   it('does not claim a kill destroys stored data', () => {
