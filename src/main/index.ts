@@ -7,6 +7,7 @@ import { createContainerService } from './docker/containers'
 import { DangerGuard } from './docker/guard/danger-guard'
 import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
+import { contentSecurityPolicy } from './security/csp'
 
 const isDev = !app.isPackaged
 const RENDERER_DEV_URL = process.env['ELECTRON_RENDERER_URL']
@@ -17,37 +18,12 @@ const containers = createContainerService(guard)
 const hub = new StreamHub()
 let mainWindow: BrowserWindow | undefined
 
-/**
- * Content-Security-Policy for the app window (§8).
- *
- * No remote code, no remote fetches. `unsafe-inline` for styles is required by the
- * Tailwind/Vite runtime style injection; scripts get no such exemption. In dev the Vite
- * client needs its websocket back to localhost, so the connect-src is widened there only.
- */
-function contentSecurityPolicy(): string {
-  const connect = isDev
-    ? "connect-src 'self' ws://localhost:* http://localhost:*"
-    : "connect-src 'self'"
-  return [
-    "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    "font-src 'self' data:",
-    connect,
-    "object-src 'none'",
-    "frame-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'"
-  ].join('; ')
-}
-
 function applySecurityPolicies(): void {
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': [contentSecurityPolicy()]
+        'Content-Security-Policy': [contentSecurityPolicy({ isDev })]
       }
     })
   })
