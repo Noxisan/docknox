@@ -1,6 +1,9 @@
+import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
+import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
 import type { ConnectionState, EngineContext } from './types/engine'
 import type { Result } from './types/result'
+import type { StreamFrame, StreamRequest } from './types/stream'
 import type { DiskUsage, EngineVersion, SystemInfo } from './types/system'
 
 /**
@@ -16,16 +19,33 @@ export const IPC_CHANNELS = {
   CONNECTION_CONNECT: 'connection:connect',
   CONNECTION_DISCONNECT: 'connection:disconnect',
   CONNECTION_LIST_CONTEXTS: 'connection:list-contexts',
+
   SYSTEM_INFO: 'system:info',
   SYSTEM_VERSION: 'system:version',
-  SYSTEM_DISK_USAGE: 'system:disk-usage'
+  SYSTEM_DISK_USAGE: 'system:disk-usage',
+
+  CONTAINERS_LIST: 'containers:list',
+  CONTAINERS_INSPECT: 'containers:inspect',
+  /** Non-destructive lifecycle only. Removal and kill are not reachable here (§7). */
+  CONTAINERS_ACT: 'containers:act',
+  CONTAINERS_REQUEST_REMOVE: 'containers:request-remove',
+  CONTAINERS_REQUEST_KILL: 'containers:request-kill',
+
+  /** The only way a destructive operation ever executes. */
+  DANGER_CONFIRM: 'danger:confirm',
+  DANGER_CANCEL: 'danger:cancel',
+
+  STREAMS_SUBSCRIBE: 'streams:subscribe',
+  STREAMS_UNSUBSCRIBE: 'streams:unsubscribe'
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
 
 /** Main → renderer pushes. Kept separate so they can never be `invoke`d. */
 export const IPC_EVENTS = {
-  CONNECTION_CHANGED: 'connection:changed'
+  CONNECTION_CHANGED: 'connection:changed',
+  /** Carries a transferred MessagePort for one subscription. */
+  STREAM_PORT: 'streams:port'
 } as const
 
 export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]
@@ -35,9 +55,22 @@ export interface IpcResponseMap {
   'connection:connect': Result<ConnectionState, DockerError>
   'connection:disconnect': ConnectionState
   'connection:list-contexts': readonly EngineContext[]
+
   'system:info': Result<SystemInfo, DockerError>
   'system:version': Result<EngineVersion, DockerError>
   'system:disk-usage': Result<DiskUsage, DockerError>
+
+  'containers:list': Result<readonly ContainerSummary[], DockerError>
+  'containers:inspect': Result<ContainerDetail, DockerError>
+  'containers:act': Result<void, DockerError>
+  'containers:request-remove': Result<DangerPlan, DockerError>
+  'containers:request-kill': Result<DangerPlan, DockerError>
+
+  'danger:confirm': Result<DangerOutcome, GuardError | DockerError>
+  'danger:cancel': void
+
+  'streams:subscribe': Result<void, DockerError>
+  'streams:unsubscribe': void
 }
 
 export type IpcResponse<C extends IpcChannel> = IpcResponseMap[C]
@@ -59,5 +92,34 @@ export interface DocknoxApi {
     info(): Promise<Result<SystemInfo, DockerError>>
     version(): Promise<Result<EngineVersion, DockerError>>
     diskUsage(): Promise<Result<DiskUsage, DockerError>>
+  }
+  readonly containers: {
+    list(): Promise<Result<readonly ContainerSummary[], DockerError>>
+    inspect(id: string): Promise<Result<ContainerDetail, DockerError>>
+    act(action: ContainerAction): Promise<Result<void, DockerError>>
+    /**
+     * Asks for permission to remove. Returns a plan to show the user — nothing is
+     * removed until the plan's token is confirmed (§7).
+     */
+    requestRemove(input: {
+      ids: readonly string[]
+      force: boolean
+      removeVolumes: boolean
+    }): Promise<Result<DangerPlan, DockerError>>
+    requestKill(input: { ids: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly danger: {
+    confirm(token: string): Promise<Result<DangerOutcome, GuardError | DockerError>>
+    cancel(token: string): Promise<void>
+  }
+  readonly streams: {
+    /**
+     * Opens a stream and delivers frames to `onFrame`. Resolves to an unsubscribe
+     * function which must be called when the view goes away (§6).
+     */
+    subscribe(
+      request: StreamRequest,
+      onFrame: (frame: StreamFrame) => void
+    ): Promise<Result<() => void, DockerError>>
   }
 }
