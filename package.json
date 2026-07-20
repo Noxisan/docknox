@@ -11,8 +11,9 @@
   },
   "scripts": {
     "dev": "electron-vite dev",
-    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "typecheck": "npm run typecheck:node && npm run typecheck:preload && npm run typecheck:web",
     "typecheck:node": "tsc -p tsconfig.node.json --noEmit",
+    "typecheck:preload": "tsc -p tsconfig.preload.json --noEmit",
     "typecheck:web": "tsc -p tsconfig.web.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -44,6 +44,17 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
     resolve: {
       alias: { '@shared': shared }
+    },
+    build: {
+      rollupOptions: {
+        // The stream worker is forked as its own utilityProcess (§3), so it is built as a
+        // second entry rather than being bundled into the main process.
+        input: {
+          index: resolve('src/main/index.ts'),
+          'stream-worker': resolve('src/main/workers/stream-worker.ts')
+        },
+        output: { entryFileNames: '[name].js' }
+      }
     }
   },
   preload: {
