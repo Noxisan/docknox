@@ -1,10 +1,26 @@
 import type { ConnectionManager } from '../docker/connection'
+import type { ContainerService } from '../docker/containers'
+import type { DangerGuard } from '../docker/guard/danger-guard'
+import type { StreamHub } from '../streams/hub'
 import { registerConnectionHandlers } from './connection'
+import { registerContainerHandlers } from './containers'
+import { registerDangerHandlers } from './danger'
+import { registerStreamHandlers } from './streams'
 import { registerSystemHandlers } from './system'
 
 export { removeAllHandlers } from './register'
 
-export function registerIpcHandlers(manager: ConnectionManager): void {
+export interface IpcDependencies {
+  readonly manager: ConnectionManager
+  readonly containers: ContainerService
+  readonly guard: DangerGuard
+  readonly hub: StreamHub
+}
+
+export function registerIpcHandlers({ manager, containers, guard, hub }: IpcDependencies): void {
   registerConnectionHandlers(manager)
   registerSystemHandlers(manager)
+  registerContainerHandlers(manager, containers)
+  registerDangerHandlers(guard)
+  registerStreamHandlers(hub)
 }

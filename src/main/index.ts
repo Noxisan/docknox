@@ -3,12 +3,18 @@ import { app, BrowserWindow, shell, session } from 'electron'
 import { IPC_EVENTS } from '@shared/ipc-channels'
 import type { ConnectionState } from '@shared/types/engine'
 import { ConnectionManager } from './docker/connection'
+import { createContainerService } from './docker/containers'
+import { DangerGuard } from './docker/guard/danger-guard'
+import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
 
 const isDev = !app.isPackaged
 const RENDERER_DEV_URL = process.env['ELECTRON_RENDERER_URL']
 
 const manager = new ConnectionManager()
+const guard = new DangerGuard()
+const containers = createContainerService(guard)
+const hub = new StreamHub()
 let mainWindow: BrowserWindow | undefined
 
 /**
@@ -76,6 +82,15 @@ function createWindow(): BrowserWindow {
     window.show()
   })
 
+  // A closed or reloaded window must leave no stream running behind it (§6).
+  const webContentsId = window.webContents.id
+  window.webContents.on('destroyed', () => {
+    hub.releaseFor(webContentsId)
+  })
+  window.webContents.on('did-start-navigation', ({ isSameDocument }) => {
+    if (!isSameDocument) hub.releaseFor(webContentsId)
+  })
+
   // §8: the app window shows the app. External links go to the user's browser, and any
   // attempt to navigate the window elsewhere is refused.
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -122,12 +137,25 @@ function broadcastConnectionState(state: ConnectionState): void {
   }
 }
 
+/**
+ * The stream worker follows the connection: it is (re)started against whichever engine is
+ * live, and torn down the moment there isn't one, so no stream can outlive its engine.
+ */
+function syncStreamWorker(state: ConnectionState): void {
+  if (state.status === 'connected') {
+    hub.start(state.context.transport)
+  } else {
+    hub.stop()
+  }
+}
+
 void app.whenReady().then(async () => {
   app.setAppUserModelId('dev.nox.docknox')
   applySecurityPolicies()
 
-  registerIpcHandlers(manager)
+  registerIpcHandlers({ manager, containers, guard, hub })
   manager.subscribe(broadcastConnectionState)
+  manager.subscribe(syncStreamWorker)
 
   mainWindow = createWindow()
 
@@ -140,6 +168,7 @@ void app.whenReady().then(async () => {
   // Attempt the local socket once at startup. This only ever touches a local unix socket
   // (§7) and degrades to a "not connected" state rather than failing if none is present.
   await manager.autoConnect()
+  syncStreamWorker(manager.getState())
   broadcastConnectionState(manager.getState())
 })
 
@@ -151,5 +180,6 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   removeAllHandlers()
+  hub.stop()
   manager.disconnect()
 })

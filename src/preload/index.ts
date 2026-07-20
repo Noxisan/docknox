@@ -1,6 +1,10 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC_CHANNELS, IPC_EVENTS, type DocknoxApi } from '@shared/ipc-channels'
 import type { ConnectionState } from '@shared/types/engine'
+import type { ContainerAction } from '@shared/types/container'
+import type { StreamFrame, StreamRequest } from '@shared/types/stream'
+import type { DockerError } from '@shared/types/docker-error'
+import type { Result } from '@shared/types/result'
 
 /**
  * The whitelisted bridge (§3, §8).
@@ -9,6 +13,76 @@ import type { ConnectionState } from '@shared/types/engine'
  * and event listeners are wrapped so the renderer receives the payload alone — handing it
  * the `IpcRendererEvent` would leak `sender` and its ports back across the boundary.
  */
+
+/* ------------------------------------------------------------------- streams */
+
+/**
+ * Ports arrive asynchronously and are claimed by subscription id. The port object itself
+ * stays in the preload: the renderer only ever sees decoded frames through its callback,
+ * so it cannot post to the worker or hold a transferable it was not given.
+ */
+const pendingPorts = new Map<string, (port: MessagePort) => void>()
+
+ipcRenderer.on(
+  IPC_EVENTS.STREAM_PORT,
+  (event: IpcRendererEvent, payload: { subscriptionId: string }) => {
+    const port = event.ports[0]
+    const claim = pendingPorts.get(payload.subscriptionId)
+    if (port === undefined || claim === undefined) return
+    pendingPorts.delete(payload.subscriptionId)
+    claim(port)
+  }
+)
+
+async function subscribe(
+  request: StreamRequest,
+  onFrame: (frame: StreamFrame) => void
+): Promise<Result<() => void, DockerError>> {
+  const subscriptionId = crypto.randomUUID()
+
+  let port: MessagePort | undefined
+  let cancelled = false
+
+  // Registered before the invoke: the port can arrive before the call resolves.
+  pendingPorts.set(subscriptionId, (delivered) => {
+    if (cancelled) {
+      delivered.close()
+      return
+    }
+    port = delivered
+    delivered.onmessage = (message: MessageEvent) => {
+      onFrame(message.data as StreamFrame)
+    }
+    delivered.start()
+  })
+
+  const result: Result<void, DockerError> = await ipcRenderer.invoke(
+    IPC_CHANNELS.STREAMS_SUBSCRIBE,
+    {
+      subscriptionId,
+      request
+    }
+  )
+
+  if (!result.ok) {
+    pendingPorts.delete(subscriptionId)
+    return result
+  }
+
+  return {
+    ok: true,
+    value: () => {
+      cancelled = true
+      pendingPorts.delete(subscriptionId)
+      port?.close()
+      port = undefined
+      void ipcRenderer.invoke(IPC_CHANNELS.STREAMS_UNSUBSCRIBE, { subscriptionId })
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------- api */
+
 const api: DocknoxApi = {
   connection: {
     status: () => ipcRenderer.invoke(IPC_CHANNELS.CONNECTION_STATUS),
@@ -26,11 +100,27 @@ const api: DocknoxApi = {
       }
     }
   },
+
   system: {
     info: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_INFO),
     version: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_VERSION),
     diskUsage: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_DISK_USAGE)
-  }
+  },
+
+  containers: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_LIST),
+    inspect: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_INSPECT, { id }),
+    act: (action: ContainerAction) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_ACT, { action }),
+    requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_REMOVE, input),
+    requestKill: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_KILL, input)
+  },
+
+  danger: {
+    confirm: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.DANGER_CONFIRM, { token }),
+    cancel: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.DANGER_CANCEL, { token })
+  },
+
+  streams: { subscribe }
 }
 
 contextBridge.exposeInMainWorld('docknox', api)
