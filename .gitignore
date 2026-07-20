@@ -9,4 +9,8 @@ coverage/
 .env
 .env.*
 !.env.example
+*.tsbuildinfo
 .swarmmind/
+
+# Local agent/editor config — currently holds a live MCP token, so it stays out of the repo.
+.claude/
