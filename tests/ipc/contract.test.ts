@@ -69,3 +69,107 @@ describe('ipcRequestSchemas', () => {
     })
   })
 })
+
+/**
+ * Destructive-path validation (§7, §8).
+ *
+ * The removal and kill channels only ever produce a *plan*, and the confirm channel takes
+ * nothing but a token — so these schemas are the outer wall around the guard.
+ */
+describe('destructive request schemas', () => {
+  const CONTAINER_ID = 'a1b2c3d4e5f6'
+  const TOKEN = '11111111-2222-4333-8444-555555555555'
+
+  describe('containers:request-remove', () => {
+    const schema = ipcRequestSchemas['containers:request-remove']
+
+    it('accepts a well-formed request', () => {
+      expect(
+        schema.safeParse({ ids: [CONTAINER_ID], force: false, removeVolumes: false }).success
+      ).toBe(true)
+    })
+
+    it('rejects an empty batch', () => {
+      expect(schema.safeParse({ ids: [], force: false, removeVolumes: false }).success).toBe(false)
+    })
+
+    it('rejects an unbounded batch', () => {
+      const ids = Array.from({ length: 501 }, (_, i) => `container-${i}`)
+      expect(schema.safeParse({ ids, force: false, removeVolumes: false }).success).toBe(false)
+    })
+
+    it('requires the destructive flags to be explicit booleans', () => {
+      expect(schema.safeParse({ ids: [CONTAINER_ID], removeVolumes: false }).success).toBe(false)
+      expect(
+        schema.safeParse({ ids: [CONTAINER_ID], force: 'yes', removeVolumes: false }).success
+      ).toBe(false)
+      expect(schema.safeParse({ ids: [CONTAINER_ID], force: 1, removeVolumes: 1 }).success).toBe(
+        false
+      )
+    })
+
+    it('rejects smuggled extra keys', () => {
+      expect(
+        schema.safeParse({ ids: [CONTAINER_ID], force: false, removeVolumes: false, token: TOKEN })
+          .success
+      ).toBe(false)
+    })
+  })
+
+  describe('danger:confirm', () => {
+    const schema = ipcRequestSchemas['danger:confirm']
+
+    it('accepts a uuid token', () => {
+      expect(schema.safeParse({ token: TOKEN }).success).toBe(true)
+    })
+
+    it('rejects anything that is not a uuid', () => {
+      expect(schema.safeParse({ token: 'let-me-in' }).success).toBe(false)
+      expect(schema.safeParse({ token: '' }).success).toBe(false)
+      expect(schema.safeParse({ token: 42 }).success).toBe(false)
+      expect(schema.safeParse({}).success).toBe(false)
+    })
+
+    it('carries nothing but the token, so a confirmation cannot be retargeted', () => {
+      expect(schema.safeParse({ token: TOKEN, ids: ['other-container'] }).success).toBe(false)
+    })
+  })
+
+  describe('containers:act', () => {
+    const schema = ipcRequestSchemas['containers:act']
+
+    it('accepts the non-destructive lifecycle actions', () => {
+      for (const kind of ['start', 'stop', 'restart', 'pause', 'unpause']) {
+        expect(schema.safeParse({ action: { kind, id: CONTAINER_ID } }).success).toBe(true)
+      }
+    })
+
+    // The guarded operations must be unreachable through the ungated action channel (§7).
+    it('rejects destructive kinds outright', () => {
+      expect(schema.safeParse({ action: { kind: 'remove', id: CONTAINER_ID } }).success).toBe(false)
+      expect(schema.safeParse({ action: { kind: 'kill', id: CONTAINER_ID } }).success).toBe(false)
+    })
+  })
+
+  describe('streams:subscribe', () => {
+    const schema = ipcRequestSchemas['streams:subscribe']
+
+    it('accepts a known stream kind', () => {
+      expect(schema.safeParse({ subscriptionId: TOKEN, request: { kind: 'events' } }).success).toBe(
+        true
+      )
+    })
+
+    it('rejects an unknown stream kind', () => {
+      expect(
+        schema.safeParse({ subscriptionId: TOKEN, request: { kind: 'everything' } }).success
+      ).toBe(false)
+    })
+
+    it('requires a uuid subscription id', () => {
+      expect(schema.safeParse({ subscriptionId: 'abc', request: { kind: 'events' } }).success).toBe(
+        false
+      )
+    })
+  })
+})
