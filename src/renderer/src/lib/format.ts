@@ -26,3 +26,44 @@ export function shortId(id: string): string {
   const withoutPrefix = id.includes(':') ? (id.split(':')[1] ?? id) : id
   return withoutPrefix.slice(0, 12)
 }
+
+const RELATIVE_UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
+  ['year', 365 * 24 * 60 * 60 * 1000],
+  ['month', 30 * 24 * 60 * 60 * 1000],
+  ['day', 24 * 60 * 60 * 1000],
+  ['hour', 60 * 60 * 1000],
+  ['minute', 60 * 1000],
+  ['second', 1000]
+]
+
+/**
+ * Formats a timestamp as a locale-aware relative age ("3 hours ago").
+ * Returns undefined for the engine's zero timestamp, which means "never", not 1970.
+ */
+export function formatRelativeTime(
+  timestampMs: number,
+  locale: string,
+  now = Date.now()
+): string | undefined {
+  if (!Number.isFinite(timestampMs) || timestampMs <= 0) return undefined
+
+  const deltaMs = timestampMs - now
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+
+  for (const [unit, ms] of RELATIVE_UNITS) {
+    if (Math.abs(deltaMs) >= ms) {
+      return formatter.format(Math.round(deltaMs / ms), unit)
+    }
+  }
+  return formatter.format(0, 'second')
+}
+
+/** Renders a port mapping the way the docker CLI does: "8080→80/tcp". */
+export function formatPort(port: {
+  privatePort: number
+  publicPort?: number
+  protocol: string
+}): string {
+  const suffix = `${port.privatePort}/${port.protocol}`
+  return port.publicPort === undefined ? suffix : `${port.publicPort}→${suffix}`
+}

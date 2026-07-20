@@ -75,9 +75,90 @@
       "engineError": "Die Engine meldet einen internen Fehler.",
       "unknown": "Bei der Kommunikation mit der Engine ist ein Fehler aufgetreten."
     },
-    "detailLabel": "Details"
+    "detailLabel": "Details",
+    "guard": {
+      "unknownToken": "Diese Bestätigung ist nicht mehr gültig. Prüfe den Vorgang und versuche es erneut.",
+      "expired": "Die Bestätigung ist abgelaufen, bevor sie genutzt wurde. Prüfe den Vorgang und versuche es erneut.",
+      "alreadyUsed": "Diese Bestätigung wurde bereits verwendet.",
+      "targetsChanged": "Die betroffenen Objekte haben sich seit der Abfrage geändert. Bitte erneut prüfen."
+    }
   },
   "common": {
     "unknown": "unbekannt"
+  },
+  "status": {
+    "running": "Läuft",
+    "paused": "Pausiert",
+    "exited": "Beendet",
+    "created": "Erstellt",
+    "restarting": "Startet neu",
+    "removing": "Wird entfernt",
+    "dead": "Tot",
+    "unhealthy": "Fehlerhaft",
+    "starting": "Startet"
+  },
+  "containers": {
+    "subtitle_one": "{{count}} Container auf dieser Engine.",
+    "subtitle_other": "{{count}} Container auf dieser Engine.",
+    "filterPlaceholder": "Nach Name, Image oder ID filtern",
+    "emptyTitle": "Noch keine Container",
+    "emptyBody": "Auf dieser Engine ist nichts definiert. Starte einen aus einem Image, um ihn hier zu sehen.",
+    "noMatchesTitle": "Keine Container passen zum Filter",
+    "noMatchesBody": "Versuche eine kürzere Suche oder leere den Filter, um alles zu sehen.",
+    "columns": {
+      "status": "Status",
+      "name": "Name",
+      "image": "Image",
+      "ports": "Ports",
+      "created": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "actions": {
+      "start": "Starten",
+      "stop": "Stoppen",
+      "restart": "Neu starten",
+      "pause": "Pausieren",
+      "unpause": "Fortsetzen",
+      "remove": "Entfernen",
+      "kill": "Abbrechen"
+    }
+  },
+  "danger": {
+    "title": {
+      "container": {
+        "remove": "Container entfernen?",
+        "kill": "Container hart beenden?"
+      },
+      "volume": {
+        "remove": "Volume entfernen?"
+      },
+      "image": {
+        "remove": "Image entfernen?"
+      },
+      "network": {
+        "remove": "Netzwerk entfernen?"
+      },
+      "system": {
+        "prune": "System aufräumen?"
+      },
+      "compose": {
+        "down": "Projekt herunterfahren?"
+      }
+    },
+    "container": {
+      "remove_one": "Dies entfernt {{count}} Container. Das lässt sich nicht rückgängig machen.",
+      "remove_other": "Dies entfernt {{count}} Container. Das lässt sich nicht rückgängig machen.",
+      "removeWithVolumes_one": "Dies entfernt {{count}} Container samt seinen benannten Volumes und zerstört die darin gespeicherten Daten.",
+      "removeWithVolumes_other": "Dies entfernt {{count}} Container samt ihren benannten Volumes und zerstört die darin gespeicherten Daten.",
+      "kill_one": "Dies beendet {{count}} Container sofort. Laufende Arbeit darin geht verloren.",
+      "kill_other": "Dies beendet {{count}} Container sofort. Laufende Arbeit darin geht verloren."
+    },
+    "affected_one": "Betroffen ({{count}})",
+    "affected_other": "Betroffen ({{count}})",
+    "dataWarning": "Dies zerstört gespeicherte Daten, die nicht wiederhergestellt werden können.",
+    "losesData": "verliert Daten",
+    "confirm": "Entfernen",
+    "cancel": "Abbrechen",
+    "working": "Wird ausgeführt…"
   }
 }

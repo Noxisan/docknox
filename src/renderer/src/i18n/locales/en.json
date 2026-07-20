@@ -75,9 +75,90 @@
       "engineError": "The engine reported an internal error.",
       "unknown": "Something went wrong talking to the engine."
     },
-    "detailLabel": "Details"
+    "detailLabel": "Details",
+    "guard": {
+      "unknownToken": "That confirmation is no longer valid. Review the operation and try again.",
+      "expired": "The confirmation expired before it was used. Review the operation and try again.",
+      "alreadyUsed": "That confirmation was already used.",
+      "targetsChanged": "What would be affected changed since you were asked. Review it again."
+    }
   },
   "common": {
     "unknown": "unknown"
+  },
+  "status": {
+    "running": "Running",
+    "paused": "Paused",
+    "exited": "Exited",
+    "created": "Created",
+    "restarting": "Restarting",
+    "removing": "Removing",
+    "dead": "Dead",
+    "unhealthy": "Unhealthy",
+    "starting": "Starting"
+  },
+  "containers": {
+    "subtitle_one": "{{count}} container on this engine.",
+    "subtitle_other": "{{count}} containers on this engine.",
+    "filterPlaceholder": "Filter by name, image or id",
+    "emptyTitle": "No containers yet",
+    "emptyBody": "Nothing is defined on this engine. Start one from an image to see it here.",
+    "noMatchesTitle": "No containers match that filter",
+    "noMatchesBody": "Try a shorter search, or clear the filter to see everything.",
+    "columns": {
+      "status": "Status",
+      "name": "Name",
+      "image": "Image",
+      "ports": "Ports",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "actions": {
+      "start": "Start",
+      "stop": "Stop",
+      "restart": "Restart",
+      "pause": "Pause",
+      "unpause": "Resume",
+      "remove": "Remove",
+      "kill": "Kill"
+    }
+  },
+  "danger": {
+    "title": {
+      "container": {
+        "remove": "Remove container?",
+        "kill": "Kill container?"
+      },
+      "volume": {
+        "remove": "Remove volume?"
+      },
+      "image": {
+        "remove": "Remove image?"
+      },
+      "network": {
+        "remove": "Remove network?"
+      },
+      "system": {
+        "prune": "Prune system?"
+      },
+      "compose": {
+        "down": "Take project down?"
+      }
+    },
+    "container": {
+      "remove_one": "This removes {{count}} container. It cannot be undone.",
+      "remove_other": "This removes {{count}} containers. This cannot be undone.",
+      "removeWithVolumes_one": "This removes {{count}} container and its named volumes, destroying the data they hold.",
+      "removeWithVolumes_other": "This removes {{count}} containers and their named volumes, destroying the data they hold.",
+      "kill_one": "This immediately kills {{count}} container. Work in progress inside it is lost.",
+      "kill_other": "This immediately kills {{count}} containers. Work in progress inside them is lost."
+    },
+    "affected_one": "Affected ({{count}})",
+    "affected_other": "Affected ({{count}})",
+    "dataWarning": "This destroys stored data that cannot be recovered.",
+    "losesData": "loses data",
+    "confirm": "Remove",
+    "cancel": "Cancel",
+    "working": "Working…"
   }
 }

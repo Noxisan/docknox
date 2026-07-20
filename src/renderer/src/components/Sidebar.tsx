@@ -19,7 +19,7 @@ const NAV_ORDER: readonly ResourceKind[] = [
   'system'
 ]
 
-const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>(['system'])
+const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>(['containers', 'system'])
 
 interface SidebarProps {
   readonly active: ResourceKind

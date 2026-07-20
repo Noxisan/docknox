@@ -5,12 +5,19 @@ import { EmptyState } from './components/EmptyState'
 import { Sidebar } from './components/Sidebar'
 import type { ResourceKind } from './components/resource-icons'
 import { ContextPicker } from './features/connection/ContextPicker'
+import { ContainersPage } from './features/containers/ContainersPage'
+import { ConfirmDialog } from './features/danger/ConfirmDialog'
 import { SystemPage } from './features/system/SystemPage'
 import { useConnectionStore } from './store/connection'
 
+const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
+  containers: ContainersPage,
+  system: SystemPage
+}
+
 export function App(): ReactNode {
   const { t } = useTranslation()
-  const [active, setActive] = useState<ResourceKind>('system')
+  const [active, setActive] = useState<ResourceKind>('containers')
   const initialise = useConnectionStore((s) => s.initialise)
   const status = useConnectionStore((s) => s.state.status)
   const contexts = useConnectionStore((s) => s.contexts)
@@ -27,6 +34,7 @@ export function App(): ReactNode {
     }
   }, [initialise])
 
+  const Page = PAGES[active] ?? SystemPage
   const connected = status === 'connected'
 
   return (
@@ -34,7 +42,7 @@ export function App(): ReactNode {
       <Sidebar active={active} onSelect={setActive} />
       <main className="flex-1 overflow-hidden">
         {connected ? (
-          <SystemPage />
+          <Page />
         ) : !ready ? null : contexts.length === 0 ? (
           <EmptyState
             icon={ServerOff}
@@ -51,6 +59,9 @@ export function App(): ReactNode {
           </EmptyState>
         )}
       </main>
+
+      {/* Mounted once at the root: a destructive confirmation is global, not per-page (§7). */}
+      <ConfirmDialog />
     </div>
   )
 }
