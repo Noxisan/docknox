@@ -1,0 +1,83 @@
+{
+  "nav": {
+    "section": "Resources",
+    "containers": "Containers",
+    "images": "Images",
+    "volumes": "Volumes",
+    "networks": "Networks",
+    "compose": "Compose",
+    "system": "System",
+    "notYetAvailable": "Not built yet"
+  },
+  "connection": {
+    "connected": "Connected",
+    "connecting": "Connecting…",
+    "disconnected": "Not connected",
+    "failed": "Connection failed",
+    "local": "Local",
+    "remote": "Remote",
+    "rootless": "Rootless",
+    "engineSummary": "Engine {{version}} · API {{api}}",
+    "retry": "Retry",
+    "disconnect": "Disconnect",
+    "connectTo": "Connect to {{name}}",
+    "remoteWarning": "This is a remote engine.",
+    "noSocketTitle": "No Docker engine found",
+    "noSocketBody": "docknox connects to an engine you already run — it does not install or start one. Start the Docker daemon, then retry.",
+    "notConnectedTitle": "Not connected to an engine",
+    "notConnectedBody": "Pick an engine below to get started."
+  },
+  "system": {
+    "title": "System",
+    "subtitle": "Engine details reported by the daemon.",
+    "engine": "Engine",
+    "host": "Host",
+    "storage": "Storage",
+    "diskUsage": "Disk usage",
+    "serverVersion": "Server version",
+    "apiVersion": "API version",
+    "minApiVersion": "Minimum API version",
+    "goVersion": "Go version",
+    "gitCommit": "Git commit",
+    "operatingSystem": "Operating system",
+    "kernelVersion": "Kernel",
+    "architecture": "Architecture",
+    "cpus": "CPUs",
+    "memory": "Memory",
+    "storageDriver": "Storage driver",
+    "cgroupVersion": "cgroup version",
+    "rootDir": "Root directory",
+    "rootless": "Rootless mode",
+    "rootlessOn": "Enabled",
+    "rootlessOff": "Disabled",
+    "containers": "Containers",
+    "images": "Images",
+    "volumes": "Volumes",
+    "buildCache": "Build cache",
+    "running": "running",
+    "paused": "paused",
+    "stopped": "stopped",
+    "total": "Total",
+    "reclaimable": "{{size}} reclaimable",
+    "warnings": "Engine warnings",
+    "refresh": "Refresh"
+  },
+  "errors": {
+    "docker": {
+      "socketUnreachable": "The Docker socket could not be reached. Check that the daemon is running.",
+      "permissionDenied": "Permission denied on the Docker socket. Your user may not be allowed to access it.",
+      "tlsRequired": "This engine requires TLS client certificates, which are not configured yet.",
+      "apiVersionUnsupported": "This engine speaks an API version docknox does not support.",
+      "timeout": "The engine did not respond in time.",
+      "notFound": "That resource no longer exists on the engine.",
+      "conflict": "The engine refused the request because of a conflicting state.",
+      "invalidRequest": "The engine rejected the request as invalid.",
+      "engineError": "The engine reported an internal error.",
+      "unknown": "Something went wrong talking to the engine."
+    },
+    "detailLabel": "Details"
+  },
+  "common": {
+    "unknown": "unknown"
+  }
+}

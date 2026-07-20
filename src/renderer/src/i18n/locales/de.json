@@ -1,0 +1,83 @@
+{
+  "nav": {
+    "section": "Ressourcen",
+    "containers": "Container",
+    "images": "Images",
+    "volumes": "Volumes",
+    "networks": "Netzwerke",
+    "compose": "Compose",
+    "system": "System",
+    "notYetAvailable": "Noch nicht verfügbar"
+  },
+  "connection": {
+    "connected": "Verbunden",
+    "connecting": "Verbinde…",
+    "disconnected": "Nicht verbunden",
+    "failed": "Verbindung fehlgeschlagen",
+    "local": "Lokal",
+    "remote": "Entfernt",
+    "rootless": "Rootless",
+    "engineSummary": "Engine {{version}} · API {{api}}",
+    "retry": "Erneut versuchen",
+    "disconnect": "Trennen",
+    "connectTo": "Mit {{name}} verbinden",
+    "remoteWarning": "Dies ist eine entfernte Engine.",
+    "noSocketTitle": "Keine Docker-Engine gefunden",
+    "noSocketBody": "docknox verbindet sich mit einer Engine, die du bereits betreibst — es installiert und startet keine. Starte den Docker-Daemon und versuche es erneut.",
+    "notConnectedTitle": "Nicht mit einer Engine verbunden",
+    "notConnectedBody": "Wähle unten eine Engine aus, um zu beginnen."
+  },
+  "system": {
+    "title": "System",
+    "subtitle": "Vom Daemon gemeldete Engine-Details.",
+    "engine": "Engine",
+    "host": "Host",
+    "storage": "Speicher",
+    "diskUsage": "Speicherbelegung",
+    "serverVersion": "Server-Version",
+    "apiVersion": "API-Version",
+    "minApiVersion": "Minimale API-Version",
+    "goVersion": "Go-Version",
+    "gitCommit": "Git-Commit",
+    "operatingSystem": "Betriebssystem",
+    "kernelVersion": "Kernel",
+    "architecture": "Architektur",
+    "cpus": "CPUs",
+    "memory": "Arbeitsspeicher",
+    "storageDriver": "Storage-Treiber",
+    "cgroupVersion": "cgroup-Version",
+    "rootDir": "Stammverzeichnis",
+    "rootless": "Rootless-Modus",
+    "rootlessOn": "Aktiv",
+    "rootlessOff": "Inaktiv",
+    "containers": "Container",
+    "images": "Images",
+    "volumes": "Volumes",
+    "buildCache": "Build-Cache",
+    "running": "laufend",
+    "paused": "pausiert",
+    "stopped": "gestoppt",
+    "total": "Gesamt",
+    "reclaimable": "{{size}} freigebbar",
+    "warnings": "Engine-Warnungen",
+    "refresh": "Aktualisieren"
+  },
+  "errors": {
+    "docker": {
+      "socketUnreachable": "Der Docker-Socket ist nicht erreichbar. Prüfe, ob der Daemon läuft.",
+      "permissionDenied": "Zugriff auf den Docker-Socket verweigert. Dein Benutzer hat möglicherweise keine Berechtigung.",
+      "tlsRequired": "Diese Engine erfordert TLS-Client-Zertifikate, die noch nicht konfiguriert sind.",
+      "apiVersionUnsupported": "Diese Engine spricht eine API-Version, die docknox nicht unterstützt.",
+      "timeout": "Die Engine hat nicht rechtzeitig geantwortet.",
+      "notFound": "Diese Ressource existiert auf der Engine nicht mehr.",
+      "conflict": "Die Engine hat die Anfrage wegen eines Zustandskonflikts abgelehnt.",
+      "invalidRequest": "Die Engine hat die Anfrage als ungültig abgelehnt.",
+      "engineError": "Die Engine meldet einen internen Fehler.",
+      "unknown": "Bei der Kommunikation mit der Engine ist ein Fehler aufgetreten."
+    },
+    "detailLabel": "Details"
+  },
+  "common": {
+    "unknown": "unbekannt"
+  }
+}

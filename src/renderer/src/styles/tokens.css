@@ -1,0 +1,57 @@
+/**
+ * docknox theme tokens (§9).
+ *
+ * Every colour in the app resolves through one of these variables — components never
+ * carry a raw hex. Dark is the default; light is applied both by system preference and by
+ * an explicit `data-theme` on the root, so a user override always wins.
+ */
+
+:root {
+  /* surfaces */
+  --surface-base: #0b1220;
+  --surface-raised: #111c2e;
+  --surface-overlay: #16243a;
+  --border-subtle: #1e2e47;
+
+  /* text */
+  --text-primary: #e8eef9;
+  --text-muted: #8b9cb8;
+
+  /* accent */
+  --accent: #3b82f6;
+  --accent-strong: #60a5fa;
+
+  /* status — the only non-blue colour in the interface, reserved for state */
+  --status-running: #10b981;
+  --status-paused: #f59e0b;
+  --status-error: #ef4444;
+  /* A stopped container is not a failure, so it reads as muted rather than red. */
+  --status-exited: var(--text-muted);
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', monospace;
+}
+
+:root[data-theme='light'] {
+  --surface-base: #f6f8fc;
+  --surface-raised: #ffffff;
+  --surface-overlay: #eef2f9;
+  --border-subtle: #dce3ef;
+  --text-primary: #0d1626;
+  --text-muted: #5a6b85;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --surface-base: #f6f8fc;
+    --surface-raised: #ffffff;
+    --surface-overlay: #eef2f9;
+    --border-subtle: #dce3ef;
+    --text-primary: #0d1626;
+    --text-muted: #5a6b85;
+    --accent: #2563eb;
+    --accent-strong: #1d4ed8;
+  }
+}
