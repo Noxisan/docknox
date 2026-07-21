@@ -58,6 +58,12 @@ export const ipcRequestSchemas = {
   }),
   'containers:request-kill': z.strictObject({ ids: idListSchema }),
 
+  'images:list': z.void(),
+  'images:request-remove': z.strictObject({ ids: idListSchema, force: z.boolean() }),
+  // The scope names a policy, not a set of ids: the renderer cannot hand the engine an
+  // arbitrary deletion list under the cover of a prune.
+  'images:request-prune': z.strictObject({ scope: z.enum(['dangling', 'unused']) }),
+
   // A token is a UUID minted by the guard. Anything else is rejected before it can be
   // looked up, so the guard never even sees a guessed value of another shape.
   'danger:confirm': z.strictObject({ token: z.uuid() }),

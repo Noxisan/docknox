@@ -115,6 +115,12 @@ const api: DocknoxApi = {
     requestKill: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_KILL, input)
   },
 
+  images: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_LIST),
+    requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, input),
+    requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
+  },
+
   danger: {
     confirm: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.DANGER_CONFIRM, { token }),
     cancel: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.DANGER_CANCEL, { token })

@@ -4,6 +4,7 @@ import { IPC_EVENTS } from '@shared/ipc-channels'
 import type { ConnectionState } from '@shared/types/engine'
 import { ConnectionManager } from './docker/connection'
 import { createContainerService } from './docker/containers'
+import { createImageService } from './docker/images'
 import { DangerGuard } from './docker/guard/danger-guard'
 import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
@@ -15,6 +16,7 @@ const RENDERER_DEV_URL = process.env['ELECTRON_RENDERER_URL']
 const manager = new ConnectionManager()
 const guard = new DangerGuard()
 const containers = createContainerService(guard)
+const images = createImageService(guard)
 const hub = new StreamHub()
 let mainWindow: BrowserWindow | undefined
 
@@ -129,7 +131,7 @@ void app.whenReady().then(async () => {
   app.setAppUserModelId('dev.nox.docknox')
   applySecurityPolicies()
 
-  registerIpcHandlers({ manager, containers, guard, hub })
+  registerIpcHandlers({ manager, containers, images, guard, hub })
   manager.subscribe(broadcastConnectionState)
   manager.subscribe(syncStreamWorker)
 

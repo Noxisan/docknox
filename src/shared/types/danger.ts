@@ -11,6 +11,7 @@ export type DangerOperationKind =
   | 'container.kill'
   | 'volume.remove'
   | 'image.remove'
+  | 'image.prune'
   | 'network.remove'
   | 'system.prune'
   | 'compose.down'

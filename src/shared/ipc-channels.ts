@@ -1,4 +1,5 @@
 import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
+import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
 import type { ConnectionState, EngineContext } from './types/engine'
@@ -30,6 +31,10 @@ export const IPC_CHANNELS = {
   CONTAINERS_ACT: 'containers:act',
   CONTAINERS_REQUEST_REMOVE: 'containers:request-remove',
   CONTAINERS_REQUEST_KILL: 'containers:request-kill',
+
+  IMAGES_LIST: 'images:list',
+  IMAGES_REQUEST_REMOVE: 'images:request-remove',
+  IMAGES_REQUEST_PRUNE: 'images:request-prune',
 
   /** The only way a destructive operation ever executes. */
   DANGER_CONFIRM: 'danger:confirm',
@@ -65,6 +70,10 @@ export interface IpcResponseMap {
   'containers:act': Result<void, DockerError>
   'containers:request-remove': Result<DangerPlan, DockerError>
   'containers:request-kill': Result<DangerPlan, DockerError>
+
+  'images:list': Result<readonly ImageSummary[], DockerError>
+  'images:request-remove': Result<DangerPlan, DockerError>
+  'images:request-prune': Result<DangerPlan, DockerError>
 
   'danger:confirm': Result<DangerOutcome, GuardError | DockerError>
   'danger:cancel': void
@@ -107,6 +116,16 @@ export interface DocknoxApi {
       removeVolumes: boolean
     }): Promise<Result<DangerPlan, DockerError>>
     requestKill(input: { ids: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly images: {
+    list(): Promise<Result<readonly ImageSummary[], DockerError>>
+    /** Asks for permission to remove; nothing is deleted until the plan is confirmed (§7). */
+    requestRemove(input: {
+      ids: readonly string[]
+      force: boolean
+    }): Promise<Result<DangerPlan, DockerError>>
+    /** Asks for a prune plan, which enumerates every image it would delete. */
+    requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
   }
   readonly danger: {
     confirm(token: string): Promise<Result<DangerOutcome, GuardError | DockerError>>

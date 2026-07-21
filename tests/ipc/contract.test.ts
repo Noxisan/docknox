@@ -151,6 +151,46 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('images:request-prune', () => {
+    const schema = ipcRequestSchemas['images:request-prune']
+
+    it('accepts the two known scopes', () => {
+      expect(schema.safeParse({ scope: 'dangling' }).success).toBe(true)
+      expect(schema.safeParse({ scope: 'unused' }).success).toBe(true)
+    })
+
+    it('rejects an unknown scope rather than defaulting to one', () => {
+      // Defaulting here would let a typo silently widen what gets deleted (§7).
+      expect(schema.safeParse({ scope: 'all' }).success).toBe(false)
+      expect(schema.safeParse({ scope: '' }).success).toBe(false)
+      expect(schema.safeParse({}).success).toBe(false)
+    })
+
+    it('rejects an id list smuggled in beside the scope', () => {
+      expect(schema.safeParse({ scope: 'dangling', ids: ['sha256:a'] }).success).toBe(false)
+    })
+  })
+
+  describe('images:request-remove', () => {
+    const schema = ipcRequestSchemas['images:request-remove']
+
+    it('accepts a bounded id list with an explicit force flag', () => {
+      expect(schema.safeParse({ ids: ['sha256:a'], force: false }).success).toBe(true)
+    })
+
+    it('requires force to be stated rather than inferred', () => {
+      expect(schema.safeParse({ ids: ['sha256:a'] }).success).toBe(false)
+    })
+
+    it('rejects an empty or unbounded batch', () => {
+      expect(schema.safeParse({ ids: [], force: false }).success).toBe(false)
+      expect(
+        schema.safeParse({ ids: Array.from({ length: 501 }, () => 'sha256:a'), force: false })
+          .success
+      ).toBe(false)
+    })
+  })
+
   describe('streams:subscribe', () => {
     const schema = ipcRequestSchemas['streams:subscribe']
 
