@@ -18,7 +18,7 @@ export function PanelTabs({
       aria-label={t('panel.views')}
       className="flex items-center gap-0.5 rounded-md border border-border-subtle p-0.5"
     >
-      {(['details', 'stats', 'logs'] as const).map((value) => (
+      {(['details', 'stats', 'logs', 'exec'] as const).map((value) => (
         <button
           key={value}
           type="button"

@@ -317,3 +317,28 @@ export function createStatsDecoder(now: () => number = Date.now): FrameDecoder {
     }
   }
 }
+
+/* ----------------------------------------------------------------------- exec */
+
+/**
+ * Terminal output: raw bytes with no framing at all.
+ *
+ * An exec session runs with a TTY, so the engine sends exactly what the process wrote —
+ * escape sequences included, which is what makes a shell prompt and an editor work. The
+ * only decoding needed is UTF-8, held across chunk boundaries so a multi-byte character
+ * split across two reads does not arrive as replacement glyphs.
+ */
+export function createExecDecoder(): FrameDecoder {
+  const text = new StringDecoder('utf8')
+
+  return {
+    push: (chunk) => {
+      const data = text.write(chunk)
+      return data.length === 0 ? [] : [{ type: 'exec-output', data }]
+    },
+    flush: () => {
+      const rest = text.end()
+      return rest.length === 0 ? [] : [{ type: 'exec-output', data: rest }]
+    }
+  }
+}

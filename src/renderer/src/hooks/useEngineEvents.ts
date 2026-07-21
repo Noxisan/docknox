@@ -24,10 +24,10 @@ export function useEngineEvents(onEvent: (event: EngineEvent) => void): void {
       .then((result) => {
         if (!result.ok) return
         if (cancelled) {
-          result.value()
+          result.value.dispose()
           return
         }
-        dispose = result.value
+        dispose = result.value.dispose
       })
 
     return () => {

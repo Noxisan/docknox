@@ -10,7 +10,7 @@ import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
 import type { ConnectionState, EngineContext } from './types/engine'
 import type { Result } from './types/result'
-import type { StreamFrame, StreamRequest } from './types/stream'
+import type { StreamFrame, StreamInput, StreamRequest } from './types/stream'
 import type { DiskUsage, EngineVersion, SystemInfo } from './types/system'
 
 /**
@@ -89,6 +89,12 @@ export const IPC_EVENTS = {
 } as const
 
 export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]
+
+/** What `streams.subscribe` resolves to: a way to stop, and a way to type back. */
+export interface StreamSubscription {
+  dispose(): void
+  send(input: StreamInput): void
+}
 
 export interface IpcResponseMap {
   'connection:status': ConnectionState
@@ -230,12 +236,13 @@ export interface DocknoxApi {
   }
   readonly streams: {
     /**
-     * Opens a stream and delivers frames to `onFrame`. Resolves to an unsubscribe
-     * function which must be called when the view goes away (§6).
+     * Opens a stream and delivers frames to `onFrame`. Resolves to a handle that must be
+     * disposed when the view goes away (§6). `send` only reaches an exec session; every
+     * other stream ignores it.
      */
     subscribe(
       request: StreamRequest,
       onFrame: (frame: StreamFrame) => void
-    ): Promise<Result<() => void, DockerError>>
+    ): Promise<Result<StreamSubscription, DockerError>>
   }
 }

@@ -1,10 +1,17 @@
 import Docker from 'dockerode'
 import type { MessagePortMain } from 'electron'
 import type { EngineTransport } from '@shared/types/engine'
-import type { StreamFrame, StreamRequest, WorkerCommand, WorkerNotice } from '@shared/types/stream'
+import type {
+  StreamFrame,
+  StreamInput,
+  StreamRequest,
+  WorkerCommand,
+  WorkerNotice
+} from '@shared/types/stream'
 import { toDockerError } from '../docker/errors'
 import {
   createEventDecoder,
+  createExecDecoder,
   createLogDecoder,
   createStatsDecoder,
   type FrameDecoder
@@ -29,11 +36,20 @@ interface NodeStream {
   destroy(): void
 }
 
+/** An exec session also accepts keystrokes and terminal resizes. */
+interface ExecSession {
+  write(data: string): void
+  resize(cols: number, rows: number): Promise<void>
+  exitCode(): Promise<number | undefined>
+}
+
 interface SharedStream {
   readonly key: string
   readonly request: StreamRequest
   stream: NodeStream | undefined
   decoder: FrameDecoder | undefined
+  /** Present only for exec, which is the one stream the renderer can write to. */
+  session: ExecSession | undefined
   readonly subscribers: Map<string, MessagePortMain>
   closed: boolean
 }
@@ -64,7 +80,10 @@ function streamKey(subscriptionId: string, request: StreamRequest): string {
     case 'stats':
       return `stats:${request.containerId}`
     case 'logs':
-      return `logs:${subscriptionId}`
+    case 'exec':
+      // Logs replay their own tail, and an exec session is one person's shell — sharing
+      // either would hand a subscriber someone else's stream.
+      return `${request.kind}:${subscriptionId}`
   }
 }
 
@@ -90,10 +109,47 @@ function broadcastAll(shared: SharedStream, frames: readonly StreamFrame[]): voi
 async function openEngineStream(
   engine: Docker,
   request: StreamRequest
-): Promise<{ stream: NodeStream; decoder: FrameDecoder }> {
+): Promise<{ stream: NodeStream; decoder: FrameDecoder; session?: ExecSession }> {
   if (request.kind === 'events') {
     const raw = await engine.getEvents({})
     return { stream: raw as unknown as NodeStream, decoder: createEventDecoder() }
+  }
+
+  if (request.kind === 'exec') {
+    // A TTY is what makes this a terminal rather than a pipe: it gives the process a
+    // controlling terminal, so shells prompt, editors draw, and Ctrl-C reaches the child.
+    const exec = await engine.getContainer(request.containerId).exec({
+      Cmd: [...request.command],
+      AttachStdin: true,
+      AttachStdout: true,
+      AttachStderr: true,
+      Tty: true
+    })
+
+    const stream = (await exec.start({
+      hijack: true,
+      stdin: true,
+      Tty: true
+    })) as unknown as NodeStream & { write(data: string): void }
+
+    await exec.resize({ w: request.cols, h: request.rows })
+
+    return {
+      stream,
+      decoder: createExecDecoder(),
+      session: {
+        write: (data) => {
+          stream.write(data)
+        },
+        resize: async (cols, rows) => {
+          await exec.resize({ w: cols, h: rows })
+        },
+        exitCode: async () => {
+          const inspected = (await exec.inspect()) as { ExitCode?: number | null }
+          return typeof inspected.ExitCode === 'number' ? inspected.ExitCode : undefined
+        }
+      }
+    }
   }
 
   if (request.kind === 'stats') {
@@ -134,7 +190,7 @@ async function openStream(shared: SharedStream): Promise<void> {
   }
 
   try {
-    const { stream, decoder } = await openEngineStream(engine, shared.request)
+    const { stream, decoder, session } = await openEngineStream(engine, shared.request)
 
     // The last subscriber may have left while the engine was being asked; nothing should
     // be attached to a stream nobody is listening to.
@@ -145,6 +201,7 @@ async function openStream(shared: SharedStream): Promise<void> {
 
     shared.stream = stream
     shared.decoder = decoder
+    shared.session = session
 
     stream.on('data', (chunk) => {
       broadcastAll(shared, decoder.push(chunk))
@@ -157,8 +214,24 @@ async function openStream(shared: SharedStream): Promise<void> {
       // A container that exits ends its log stream; the tail of a partial line is still
       // real output and must not be swallowed by teardown.
       broadcastAll(shared, decoder.flush())
-      broadcast(shared, { type: 'closed' })
-      teardownStream(shared.key)
+
+      if (session === undefined) {
+        broadcast(shared, { type: 'closed' })
+        teardownStream(shared.key)
+        return
+      }
+
+      // An exec session's exit code is only readable once the stream is done, and it is
+      // the one thing the operator wants after a command ends.
+      void session
+        .exitCode()
+        .then((exitCode) => {
+          broadcast(shared, { type: 'exec-exit', exitCode })
+        })
+        .finally(() => {
+          broadcast(shared, { type: 'closed' })
+          teardownStream(shared.key)
+        })
     })
 
     broadcast(shared, { type: 'open' })
@@ -181,6 +254,7 @@ function teardownStream(key: string): void {
   shared.stream?.destroy()
   shared.stream = undefined
   shared.decoder = undefined
+  shared.session = undefined
 
   for (const [subscriptionId, port] of shared.subscribers) {
     port.close()
@@ -204,6 +278,7 @@ function subscribe(subscriptionId: string, request: StreamRequest, port: Message
       request,
       stream: undefined,
       decoder: undefined,
+      session: undefined,
       subscribers: new Map(),
       closed: false
     }
@@ -218,6 +293,17 @@ function subscribe(subscriptionId: string, request: StreamRequest, port: Message
   // if no explicit unsubscribe arrives.
   port.on('close', () => {
     unsubscribe(subscriptionId)
+  })
+
+  port.on('message', (message) => {
+    const input = message.data as StreamInput
+    const session = streams.get(key)?.session
+    // Input on any other kind of stream is silently dropped: a read-only stream stays
+    // read-only no matter what the renderer posts at it.
+    if (session === undefined) return
+
+    if (input.type === 'input') session.write(input.data)
+    else void session.resize(input.cols, input.rows)
   })
 
   if (isNew) {

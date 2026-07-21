@@ -440,6 +440,7 @@
     "details": "Details",
     "logs": "Logs",
     "stats": "Auslastung",
+    "exec": "Terminal",
     "detailsFor": "Details zu {{name}}",
     "close": "Panel schließen",
     "loading": "Container-Details werden gelesen…",
@@ -487,7 +488,12 @@
       "samples_other": "{{count}} Messwerte",
       "processes_one": "{{count}} Prozess im Container",
       "processes_other": "{{count}} Prozesse im Container"
-    }
+    },
+    "execFor": "Terminal in {{name}}",
+    "execRunning": "Verbunden · {{shell}}",
+    "execExited": "Sitzung mit Exit-Code {{code}} beendet",
+    "execShell": "Shell",
+    "execShellHint": "Probiere eine andere Shell — manche Images haben nur /bin/sh."
   },
   "danger": {
     "title": {

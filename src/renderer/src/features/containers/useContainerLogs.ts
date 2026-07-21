@@ -102,10 +102,10 @@ export function useContainerLogs(containerId: string | undefined): LogStream {
           return
         }
         if (cancelled) {
-          result.value()
+          result.value.dispose()
           return
         }
-        dispose = result.value
+        dispose = result.value.dispose
       })
 
     return () => {

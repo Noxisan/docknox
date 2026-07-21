@@ -36,6 +36,57 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 5 — interactive exec terminal (2026-07-21)
+
+**Why now:** deferred twice for genuine breakage, but it is the largest capability missing
+from the app's own declared scope (§1), and I was not going to keep pushing it back.
+
+**Changed**
+
+- **Transport made bidirectional.** A MessagePort always could carry traffic both ways; the
+  preload simply never exposed the sending half. `subscribe` now resolves to
+  `{ dispose, send }` instead of a bare function, and the worker accepts input *only* for
+  exec sessions — anything posted at a logs or stats port is dropped, so a read-only stream
+  stays read-only no matter what the renderer does.
+- Exec sessions run with a TTY, which is what makes a shell prompt, an editor draw, and
+  Ctrl-C reach the child process. Output passes through untouched: escape sequences are the
+  payload, not noise.
+- Exec streams are never shared. Logs are per-subscription because a joiner expects its own
+  tail; an exec session is per-subscription because it is one person's shell.
+- The exit code is read after the stream ends, which is the only point it is available and
+  the thing an operator actually wants when a command finishes.
+- `ExecPanel` as a fourth tab, with a shell picker (`/bin/sh` first — it exists in every
+  image worth execing into). xterm.js reads its colours from the theme tokens, so the
+  terminal follows light and dark rather than being the one black rectangle in a light
+  interface. React renders the frame and then stays out of xterm's way.
+- **Dependency added:** `@xterm/xterm` and `@xterm/addon-fit`, both named in the project's
+  own stack (§2), installed with `--ignore-scripts` per §5 and placed in devDependencies
+  alongside React — the renderer bundle is built by Vite, so they need not ship in the asar.
+  The renderer bundle grows to ~1.3 MB.
+
+**Verified:** 401 tests (14 new), typecheck, lint, build clean. End to end against the live
+engine: opened a real shell in the running Shopware container, sent a command, got its
+output back, and read exit code 0 after the stream closed. Rendered the panel: four tabs,
+shell picker, xterm mounted and fitted.
+
+**The render caught a missing translation** — the Terminal tab was rendering the raw key
+`panel.exec`, because the i18n edit had been in a command that was rejected mid-iteration
+and I never re-ran that half. Type checking, linting and tests are all blind to this:
+i18next renders the key and moves on. So rather than just fixing the instance, this
+iteration adds `tests/i18n/locales.test.ts`, which scans every static `t('…')` call in the
+renderer and asserts it resolves, and that English and German define identical keys. I
+confirmed the guard fails when the key is removed — it names `panel.exec (ExecPanel.tsx)`.
+
+**Next up**
+
+1. **Shared table primitives** — Images, Volumes and Networks each carry their own copy of
+   `Th`, `FilterTab` and `SortHeader`. Three copies is where extraction pays for itself.
+2. **Language preference** — i18n detects the system language with no override; the
+   settings surface exists to host it.
+3. **Exec polish** — automatic shell fallback (try bash, drop to sh) rather than asking the
+   user to pick after a failure.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 4 — settings service and a reachable light theme (2026-07-21)
 
 **Why this, not exec:** exec needs a dependency install *and* new bidirectional plumbing.

@@ -440,6 +440,7 @@
     "details": "Details",
     "logs": "Logs",
     "stats": "Stats",
+    "exec": "Terminal",
     "detailsFor": "Details for {{name}}",
     "close": "Close panel",
     "loading": "Reading container details…",
@@ -487,7 +488,12 @@
       "samples_other": "{{count}} samples",
       "processes_one": "{{count}} process inside the container",
       "processes_other": "{{count}} processes inside the container"
-    }
+    },
+    "execFor": "Terminal in {{name}}",
+    "execRunning": "Connected · {{shell}}",
+    "execExited": "Session ended with exit code {{code}}",
+    "execShell": "Shell",
+    "execShellHint": "Try another shell — some images ship only /bin/sh."
   },
   "danger": {
     "title": {

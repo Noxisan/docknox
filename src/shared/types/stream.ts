@@ -9,12 +9,22 @@ import type { EngineTransport } from './engine'
  * can always be torn down precisely.
  */
 
-/** Extended as exec lands; the plumbing is shape-agnostic. */
 export type StreamRequest =
   | { readonly kind: 'events' }
   /** `tail` is how much history the engine replays before following live output. */
   | { readonly kind: 'logs'; readonly containerId: string; readonly tail: number }
   | { readonly kind: 'stats'; readonly containerId: string }
+  /**
+   * An interactive session inside a running container. The only stream that carries
+   * traffic in both directions: keystrokes go up the same port frames come down.
+   */
+  | {
+      readonly kind: 'exec'
+      readonly containerId: string
+      readonly command: readonly string[]
+      readonly cols: number
+      readonly rows: number
+    }
 
 export type StreamKind = StreamRequest['kind']
 
@@ -69,9 +79,23 @@ export type StreamFrame =
   /** Lines are batched per engine chunk so a chatty container costs one message, not one per line. */
   | { readonly type: 'log'; readonly lines: readonly LogLine[] }
   | { readonly type: 'stats'; readonly stats: ContainerStats }
+  /** Raw terminal output, already decoded to text. */
+  | { readonly type: 'exec-output'; readonly data: string }
+  /** The command finished; the session is over and the port will close. */
+  | { readonly type: 'exec-exit'; readonly exitCode: number | undefined }
   /** The engine stream failed; the subscription is finished and will send nothing more. */
   | { readonly type: 'error'; readonly error: DockerError }
   | { readonly type: 'closed' }
+
+/**
+ * Renderer → worker traffic, sent back along the same port.
+ *
+ * Only exec uses this. Everything else is a one-way read, and a stream that cannot be
+ * written to is a stream that cannot be misused.
+ */
+export type StreamInput =
+  | { readonly type: 'input'; readonly data: string }
+  | { readonly type: 'resize'; readonly cols: number; readonly rows: number }
 
 /* ------------------------------------------------- main ⇄ stream worker protocol */
 

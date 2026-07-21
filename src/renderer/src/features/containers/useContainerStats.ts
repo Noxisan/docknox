@@ -60,10 +60,10 @@ export function useContainerStats(containerId: string | undefined): StatsStream 
           return
         }
         if (cancelled) {
-          result.value()
+          result.value.dispose()
           return
         }
-        dispose = result.value
+        dispose = result.value.dispose
       })
 
     return () => {

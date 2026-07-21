@@ -36,7 +36,16 @@ const streamRequestSchema = z.discriminatedUnion('kind', [
     // stream; the viewer keeps a comparable window in memory anyway.
     tail: z.number().int().min(0).max(5000)
   }),
-  z.strictObject({ kind: z.literal('stats'), containerId: idSchema })
+  z.strictObject({ kind: z.literal('stats'), containerId: idSchema }),
+  z.strictObject({
+    kind: z.literal('exec'),
+    containerId: idSchema,
+    // A command is an argv array, never a string to be split by a shell here: bounded in
+    // both length and count so nothing unbounded reaches the engine (§8).
+    command: z.array(z.string().min(1).max(1024)).min(1).max(32),
+    cols: z.number().int().min(1).max(1000),
+    rows: z.number().int().min(1).max(1000)
+  })
 ])
 
 /**

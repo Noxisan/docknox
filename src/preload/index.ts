@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC_CHANNELS, IPC_EVENTS, type DocknoxApi } from '@shared/ipc-channels'
 import type { ConnectionState } from '@shared/types/engine'
 import type { ContainerAction } from '@shared/types/container'
-import type { StreamFrame, StreamRequest } from '@shared/types/stream'
+import type { StreamFrame, StreamInput, StreamRequest } from '@shared/types/stream'
 import type { StackBlueprint, StackProgress } from '@shared/types/stack'
 import type { ComposeAction } from '@shared/types/compose'
 import type { AppSettings } from '@shared/types/settings'
@@ -37,10 +37,20 @@ ipcRenderer.on(
   }
 )
 
+/**
+ * A live subscription. `send` exists because an exec session types back along the same
+ * port; every other stream ignores what is posted at it, so holding this is not authority
+ * over anything the subscription did not already open.
+ */
+export interface StreamHandle {
+  dispose(): void
+  send(input: StreamInput): void
+}
+
 async function subscribe(
   request: StreamRequest,
   onFrame: (frame: StreamFrame) => void
-): Promise<Result<() => void, DockerError>> {
+): Promise<Result<StreamHandle, DockerError>> {
   const subscriptionId = crypto.randomUUID()
 
   let port: MessagePort | undefined
@@ -74,12 +84,19 @@ async function subscribe(
 
   return {
     ok: true,
-    value: () => {
-      cancelled = true
-      pendingPorts.delete(subscriptionId)
-      port?.close()
-      port = undefined
-      void ipcRenderer.invoke(IPC_CHANNELS.STREAMS_UNSUBSCRIBE, { subscriptionId })
+    value: {
+      dispose: () => {
+        cancelled = true
+        pendingPorts.delete(subscriptionId)
+        port?.close()
+        port = undefined
+        void ipcRenderer.invoke(IPC_CHANNELS.STREAMS_UNSUBSCRIBE, { subscriptionId })
+      },
+      send: (input: StreamInput) => {
+        // Dropped rather than queued when the port has not arrived yet: a keystroke typed
+        // before the shell exists belongs nowhere.
+        port?.postMessage(input)
+      }
     }
   }
 }

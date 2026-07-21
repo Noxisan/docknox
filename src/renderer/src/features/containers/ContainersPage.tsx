@@ -19,6 +19,7 @@ import { useDangerStore } from '@renderer/store/danger'
 import { useContainerPanelStore } from '@renderer/store/container-panel'
 import { ContainerRow } from './ContainerRow'
 import { DetailPanel } from './DetailPanel'
+import { ExecPanel } from './ExecPanel'
 import { StatsPanel } from './StatsPanel'
 import { LogPanel } from './LogPanel'
 
@@ -440,6 +441,13 @@ export function ContainersPage(): ReactNode {
         panelView === 'logs' ? (
           <LogPanel
             key={`logs-${logsFor.id}`}
+            containerId={logsFor.id}
+            containerName={logsFor.name}
+            onClose={closePanel}
+          />
+        ) : panelView === 'exec' ? (
+          <ExecPanel
+            key={`exec-${logsFor.id}`}
             containerId={logsFor.id}
             containerName={logsFor.name}
             onClose={closePanel}
