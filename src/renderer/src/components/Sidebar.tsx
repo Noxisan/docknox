@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConnectionIndicator } from '@renderer/features/connection/ConnectionIndicator'
+import logoUrl from '@renderer/assets/logo.png'
 import { ICON_SIZE, ICON_STROKE, RESOURCE_ICONS, type ResourceKind } from './resource-icons'
 
 /**
@@ -37,10 +38,16 @@ export function Sidebar({ active, onSelect }: SidebarProps): ReactNode {
       aria-label={t('nav.section')}
       className="flex w-60 shrink-0 flex-col border-e border-border-subtle bg-surface-raised"
     >
-      <div className="px-4 py-4">
-        <span className="dk-mono text-sm font-semibold tracking-tight text-text-primary">
-          docknox
-        </span>
+      <div className="px-4 pb-2 pt-3">
+        {/* The wordmark is drawn into the artwork, so the image carries the app name and
+            `alt` is the accessible equivalent rather than decoration. Sized by width so the
+            wordmark stays legible; the sidebar is 240px, less its padding. */}
+        <img
+          src={logoUrl}
+          alt="docknox"
+          draggable={false}
+          className="w-36 max-w-full select-none"
+        />
       </div>
 
       <ul className="flex flex-1 flex-col gap-0.5 px-2">
