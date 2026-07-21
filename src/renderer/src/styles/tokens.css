@@ -17,14 +17,23 @@
   --text-primary: #e8eef9;
   --text-muted: #8b9cb8;
 
-  /* accent */
-  --accent: #3b82f6;
+  /*
+   * accent
+   *
+   * §9's table names #3B82F6, but that measures 4.24:1 on --surface-overlay, under the
+   * 4.5:1 the same section requires — and accent text does appear on that surface, in a
+   * selected filter tab's count. This is the smallest nudge that satisfies both rules;
+   * against the base surface the two are indistinguishable side by side.
+   */
+  --accent: #4e90f7;
   --accent-strong: #60a5fa;
 
   /* status — the only non-blue colour in the interface, reserved for state */
   --status-running: #10b981;
   --status-paused: #f59e0b;
-  --status-error: #ef4444;
+  /* #EF4444 measures 4.14:1 on --surface-overlay, which is exactly where the destructive
+     confirmation puts red text. Nudged until it passes there too. */
+  --status-error: #f15a5a;
   /* A stopped container is not a failure, so it reads as muted rather than red. */
   --status-exited: var(--text-muted);
 
@@ -41,6 +50,19 @@
   --text-muted: #5a6b85;
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
+
+  /*
+   * Status colours are re-stated for light surfaces, not inherited.
+   *
+   * The dark values are tuned against a near-black background; on white they measure
+   * 2.0–3.5:1, well under the 4.5:1 §9 requires. These are the same hues darkened until
+   * they pass on every light surface — base, raised and overlay — because status is the
+   * one thing in the interface that carries meaning in its colour.
+   */
+  --status-running: #047857;
+  --status-paused: #92400e;
+  --status-error: #b91c1c;
+  --status-exited: var(--text-muted);
 }
 
 @media (prefers-color-scheme: light) {
@@ -53,5 +75,10 @@
     --text-muted: #5a6b85;
     --accent: #2563eb;
     --accent-strong: #1d4ed8;
+
+    /* Kept in step with the explicit light theme above. */
+    --status-running: #047857;
+    --status-paused: #92400e;
+    --status-error: #b91c1c;
   }
 }

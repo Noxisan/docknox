@@ -36,6 +36,56 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 14 — the light theme was not actually legible (2026-07-21)
+
+**Why this:** §9 sets a quality floor — "meets WCAG AA contrast in both themes" — that I had
+never measured, only eyeballed. Applying that lens found the worst defect this loop has
+produced, and I produced it myself in iteration 4.
+
+**What was wrong.** The light theme overrode surfaces, text and accent but never the status
+colours, so light mode rendered colours tuned for a near-black background:
+
+| colour on light surface | measured | required |
+|---|---|---|
+| status-paused (amber) | **2.02:1** | 4.5:1 |
+| status-running (emerald) | **2.39:1** | 4.5:1 |
+| status-error (red) | **3.54:1** | 4.5:1 |
+
+Status is the one thing docknox renders in colour at all, and §9 requires it be readable as
+icon *plus colour plus text*. Washed-out text defeats the whole convention. When I shipped
+the light theme I looked at a screenshot and called it "genuinely good"; a screenshot cannot
+measure a ratio.
+
+**Changed**
+
+- Light-mode status colours restated as darkened versions of the same hues — emerald
+  `#047857`, amber `#92400e`, red `#b91c1c` — each passing on all three light surfaces.
+- A contrast test that parses `tokens.css` and asserts every foreground against every
+  surface in both themes. It immediately found **two further failures I had not thought to
+  check**, both in dark mode: accent at 4.24:1 and status-error at 4.14:1 on
+  `surface-overlay`. The second is the red text inside the destructive confirmation dialog,
+  which is the most safety-critical text in the application.
+- Those two are fixed by the smallest nudge that passes: accent `#3b82f6` → `#4e90f7`,
+  error `#ef4444` → `#f15a5a`.
+
+**A deviation worth the owner's attention.** §9's palette table names `#3B82F6` and
+`#EF4444` exactly, and those values *cannot* satisfy §9's own AA requirement on the overlay
+surface. I resolved the conflict in favour of legibility and kept the change as small as
+possible — side by side the difference is hard to see. If the exact brand hexes matter more,
+the alternative is to keep them and stop putting accent or error text on `--surface-overlay`,
+which is a two-place change.
+
+**Verified:** 452 tests (15 new), typecheck, lint, build clean. Rendered light mode and read
+the computed custom properties back from the document: `#047857`, `#92400e`, `#b91c1c`
+applied, with status pills legible against their tints.
+
+**Next up**
+
+1. **Sort by load** — the CPU column exists; sorting by it is a small follow-on.
+2. **Focus-visible audit** — contrast was one half of §9's quality floor; keyboard
+   navigation and focus order are the other half, and equally unmeasured.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 13 — the global sweep, and a correction (2026-07-21)
 
 **Why this:** `system.prune` had been declared among the danger kinds since the beginning
