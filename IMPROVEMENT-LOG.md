@@ -36,6 +36,45 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 9 — Escape stops stealing keypresses it does not own (2026-07-21)
+
+**Why this:** flagged while auditing last iteration, and confirmed by reproducing it before
+touching anything. Three panels bound a window-level `keydown`, so Escape closed the panel
+regardless of what was in front of it or where focus was.
+
+**Reproduced first.** Opened a container panel, opened the wizard on top, sent one Escape:
+the panel behind the modal closed. In real use the dialog would close too, so a single
+keypress dismissed two things and only one of them was intended — and the one the user
+could not see is the one that quietly went away.
+
+**Changed**
+
+- `useEscapeToClose`, replacing the three copies of the effect. It ignores Escape when a
+  `dialog[open]` exists, because a modal makes what is behind it inert and the keypress
+  belongs to the dialog; and when focus is inside an input, textarea or select, where
+  Escape already means clear-this-field rather than close-the-panel.
+- Also honours `defaultPrevented`, so anything that has already handled the key wins.
+- The terminal keeps its own stricter rule and does not use the hook: inside a shell,
+  Escape belongs to the shell, and `vim` would be unusable otherwise.
+
+**Verified:** 403 tests, typecheck, lint, build clean, plus all three behaviours driven in
+the built app — modal in front leaves the panel alone, Escape in the search box leaves the
+panel alone, and Escape with nothing in front still closes it. The last case matters as much
+as the fixes: it would have been easy to over-correct into a panel that no longer closes.
+
+**Not unit-tested:** the hook is inherently DOM-bound and the suite runs without a DOM
+environment. Adding jsdom for one hook is a dependency I would rather the repo owner
+choose; the behaviour is covered by the render harness instead.
+
+**Next up**
+
+1. **Exec shell fallback** — try bash, drop to sh, rather than making the user choose after
+   a failure.
+2. **Stats in the container list** — a CPU column, now that the plumbing exists.
+3. **System prune** — `system.prune` is declared in the danger kinds and never implemented;
+   either build it or drop the dead kind.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 8 — language preference (2026-07-21)
 
 **Why this:** docknox ships English and German and detects the desktop locale, with no way

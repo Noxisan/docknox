@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { LogLine } from '@shared/types/stream'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
+import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { PanelHeader } from './PanelHeader'
 import { LOG_BUFFER_LIMIT, useContainerLogs } from './useContainerLogs'
 
@@ -81,15 +82,7 @@ export function LogPanel({
   const [following, setFollowing] = useState(true)
   const viewport = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onClose])
+  useEscapeToClose(onClose)
 
   useEffect(() => {
     if (!following) return

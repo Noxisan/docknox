@@ -1,8 +1,9 @@
 import { TriangleAlert } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
+import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { formatBytes } from '@renderer/lib/format'
 import { PanelHeader } from './PanelHeader'
 import { useContainerStats } from './useContainerStats'
@@ -82,15 +83,7 @@ export function StatsPanel({
   const describeError = useDockerErrorMessage()
   const { stats, history, error, waiting } = useContainerStats(containerId)
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onClose])
+  useEscapeToClose(onClose)
 
   const percent = (value: number): string => `${value.toFixed(1)} %`
   const sample = stats

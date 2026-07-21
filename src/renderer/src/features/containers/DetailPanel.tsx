@@ -5,6 +5,7 @@ import type { ContainerDetail } from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
+import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { PanelHeader } from './PanelHeader'
 import { StatusBadge } from './StatusBadge'
@@ -58,15 +59,7 @@ export function DetailPanel({
   const [error, setError] = useState<DockerError | undefined>(undefined)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onClose])
+  useEscapeToClose(onClose)
 
   useEffect(() => {
     let cancelled = false
