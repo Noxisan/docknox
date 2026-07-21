@@ -120,8 +120,27 @@
       "pause": "Pause",
       "unpause": "Resume",
       "remove": "Remove",
-      "kill": "Kill"
+      "kill": "Kill",
+      "logs": "Logs"
     }
+  },
+  "logs": {
+    "title": "Logs",
+    "regionLabel": "Logs for {{name}}",
+    "outputLabel": "Log output",
+    "close": "Close logs",
+    "clear": "Clear the view",
+    "jumpToLatest": "Jump to latest",
+    "connecting": "Opening the log stream…",
+    "empty": "Nothing written yet. New output appears here as the container prints it.",
+    "ended": "Stream ended",
+    "following": "Following",
+    "paused": "Scrolled back",
+    "stderrLabel": "stderr",
+    "lineCount_one": "{{count}} line",
+    "lineCount_other": "{{count}} lines",
+    "truncated_one": "Showing the most recent line; older output was dropped.",
+    "truncated_other": "Showing the most recent {{count}} lines; older output was dropped."
   },
   "danger": {
     "title": {

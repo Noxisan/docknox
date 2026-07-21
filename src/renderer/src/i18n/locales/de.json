@@ -120,8 +120,27 @@
       "pause": "Pausieren",
       "unpause": "Fortsetzen",
       "remove": "Entfernen",
-      "kill": "Abbrechen"
+      "kill": "Abbrechen",
+      "logs": "Logs"
     }
+  },
+  "logs": {
+    "title": "Logs",
+    "regionLabel": "Logs von {{name}}",
+    "outputLabel": "Log-Ausgabe",
+    "close": "Logs schließen",
+    "clear": "Ansicht leeren",
+    "jumpToLatest": "Zum Ende springen",
+    "connecting": "Log-Stream wird geöffnet…",
+    "empty": "Noch nichts ausgegeben. Neue Ausgaben erscheinen hier, sobald der Container etwas schreibt.",
+    "ended": "Stream beendet",
+    "following": "Folgt",
+    "paused": "Zurückgescrollt",
+    "stderrLabel": "stderr",
+    "lineCount_one": "{{count}} Zeile",
+    "lineCount_other": "{{count}} Zeilen",
+    "truncated_one": "Es wird die letzte Zeile angezeigt; ältere Ausgaben wurden verworfen.",
+    "truncated_other": "Es werden die letzten {{count}} Zeilen angezeigt; ältere Ausgaben wurden verworfen."
   },
   "danger": {
     "title": {
