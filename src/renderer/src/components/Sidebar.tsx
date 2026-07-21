@@ -25,6 +25,7 @@ const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>([
   'containers',
   'images',
   'volumes',
+  'networks',
   'system'
 ])
 

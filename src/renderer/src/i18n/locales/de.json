@@ -216,6 +216,38 @@
     "noMatchesTitle": "Keine Volumes passen zum Filter",
     "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
   },
+  "networks": {
+    "summary_one": "{{count}} Netzwerk · {{custom}} eigene",
+    "summary_other": "{{count}} Netzwerke · {{custom}} eigene",
+    "filterPlaceholder": "Nach Name, Treiber oder Container filtern",
+    "filterByKind": "Netzwerke filtern",
+    "filters": {
+      "all": "Alle",
+      "custom": "Eigene",
+      "unused": "Unbenutzt"
+    },
+    "columns": {
+      "name": "Name",
+      "attached": "Verbunden",
+      "driver": "Treiber",
+      "subnet": "Subnetz",
+      "created": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "builtIn": "Vorgegeben",
+    "internal": "Intern",
+    "internalHint": "Container in diesem Netzwerk haben keinen Weg nach draußen.",
+    "noneAttached": "Nichts verbunden",
+    "prune": "Unbenutzte aufräumen",
+    "actions": {
+      "remove": "Entfernen",
+      "builtInHint": "Vorgegebene Netzwerke lassen sich nicht entfernen"
+    },
+    "emptyTitle": "Keine Netzwerke",
+    "emptyBody": "Jede Engine bringt bridge, host und none mit. Weitere erscheinen hier, sobald du einen Stack baust oder eines anlegst.",
+    "noMatchesTitle": "Keine Netzwerke passen zum Filter",
+    "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
+  },
   "wizard": {
     "newStack": "Neuer Stack",
     "title": "Container-Assistent",
@@ -416,6 +448,14 @@
       "pruneAnonymous_other": "Das löscht {{count}} anonyme Volumes, die kein Container benutzt, samt Inhalt.",
       "pruneUnused_one": "Das löscht {{count}} nicht eingebundenes Volume samt Inhalt — {{named}} davon wurde bewusst benannt.",
       "pruneUnused_other": "Das löscht {{count}} nicht eingebundene Volumes samt Inhalt — {{named}} davon wurden bewusst benannt."
+    },
+    "network": {
+      "remove_one": "Das entfernt {{count}} Netzwerk. Es ist nichts damit verbunden.",
+      "remove_other": "Das entfernt {{count}} Netzwerke. Es ist nichts damit verbunden.",
+      "removeInUse_one": "Das entfernt {{count}} Netzwerk und trennt {{containers}}. Sie laufen weiter, verlieren aber diesen Weg zueinander.",
+      "removeInUse_other": "Das entfernt {{count}} Netzwerke und trennt {{containers}}. Sie laufen weiter, verlieren aber diese Wege zueinander.",
+      "prune_one": "Das entfernt {{count}} Netzwerk, mit dem nichts verbunden ist.",
+      "prune_other": "Das entfernt {{count}} Netzwerke, mit denen nichts verbunden ist."
     }
   }
 }

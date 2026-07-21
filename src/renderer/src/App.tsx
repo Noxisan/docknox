@@ -10,6 +10,7 @@ import { ConfirmDialog } from './features/danger/ConfirmDialog'
 import { ImagesPage } from './features/images/ImagesPage'
 import { WizardModal } from './features/wizard/WizardModal'
 import { SystemPage } from './features/system/SystemPage'
+import { NetworksPage } from './features/networks/NetworksPage'
 import { VolumesPage } from './features/volumes/VolumesPage'
 import { useConnectionStore } from './store/connection'
 
@@ -17,6 +18,7 @@ const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
   containers: ContainersPage,
   images: ImagesPage,
   volumes: VolumesPage,
+  networks: NetworksPage,
   system: SystemPage
 }
 

@@ -216,6 +216,38 @@
     "noMatchesTitle": "No volumes match that filter",
     "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
   },
+  "networks": {
+    "summary_one": "{{count}} network · {{custom}} custom",
+    "summary_other": "{{count}} networks · {{custom}} custom",
+    "filterPlaceholder": "Filter by name, driver or container",
+    "filterByKind": "Filter networks",
+    "filters": {
+      "all": "All",
+      "custom": "Custom",
+      "unused": "Unused"
+    },
+    "columns": {
+      "name": "Name",
+      "attached": "Attached",
+      "driver": "Driver",
+      "subnet": "Subnet",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "builtIn": "Built in",
+    "internal": "Internal",
+    "internalHint": "Containers on this network have no route out.",
+    "noneAttached": "Nothing attached",
+    "prune": "Prune unused",
+    "actions": {
+      "remove": "Remove",
+      "builtInHint": "Built-in networks cannot be removed"
+    },
+    "emptyTitle": "No networks",
+    "emptyBody": "Every engine ships with bridge, host and none. New ones appear here when you build a stack or create one yourself.",
+    "noMatchesTitle": "No networks match that filter",
+    "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
+  },
   "wizard": {
     "newStack": "New stack",
     "title": "Container wizard",
@@ -416,6 +448,14 @@
       "pruneAnonymous_other": "This deletes {{count}} anonymous volumes no container is using, and their contents.",
       "pruneUnused_one": "This deletes {{count}} unmounted volume and its contents — {{named}} of them was named deliberately.",
       "pruneUnused_other": "This deletes {{count}} unmounted volumes and their contents — {{named}} of them were named deliberately."
+    },
+    "network": {
+      "remove_one": "This removes {{count}} network. Nothing is attached to it.",
+      "remove_other": "This removes {{count}} networks. Nothing is attached to them.",
+      "removeInUse_one": "This removes {{count}} network and disconnects {{containers}}. They keep running, but lose this route to each other.",
+      "removeInUse_other": "This removes {{count}} networks and disconnects {{containers}}. They keep running, but lose these routes to each other.",
+      "prune_one": "This removes {{count}} network nothing is attached to.",
+      "prune_other": "This removes {{count}} networks nothing is attached to."
     }
   }
 }
