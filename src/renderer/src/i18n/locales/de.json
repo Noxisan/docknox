@@ -493,7 +493,8 @@
     "execRunning": "Verbunden · {{shell}}",
     "execExited": "Sitzung mit Exit-Code {{code}} beendet",
     "execShell": "Shell",
-    "execShellHint": "Probiere eine andere Shell — manche Images haben nur /bin/sh."
+    "execShellHint": "Probiere eine andere Shell — manche Images haben nur /bin/sh.",
+    "execUnavailable": "Läuft nicht — ein Terminal braucht einen laufenden Container. Starte ihn zuerst."
   },
   "danger": {
     "title": {

@@ -1,13 +1,12 @@
-import { EyeOff, TriangleAlert, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { EyeOff, TriangleAlert } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerDetail } from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
-import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
+import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { formatPort, formatRelativeTime } from '@renderer/lib/format'
-import { useContainerPanelStore } from '@renderer/store/container-panel'
-import { PanelTabs } from './PanelTabs'
+import { PanelHeader } from './PanelHeader'
 import { StatusBadge } from './StatusBadge'
 
 /**
@@ -43,25 +42,21 @@ function Section({ title, children }: { title: string; children: ReactNode }): R
 export function DetailPanel({
   containerId,
   containerName,
+  running,
   onClose
 }: {
   containerId: string
   containerName: string
+  running: boolean
   onClose: () => void
 }): ReactNode {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const describeError = useDockerErrorMessage()
-  const setView = useContainerPanelStore((s) => s.setView)
 
   const [detail, setDetail] = useState<ContainerDetail | undefined>(undefined)
   const [error, setError] = useState<DockerError | undefined>(undefined)
   const [loading, setLoading] = useState(true)
-  const closeButton = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    closeButton.current?.focus()
-  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -100,26 +95,13 @@ export function DetailPanel({
       aria-label={t('panel.detailsFor', { name: containerName })}
       className="flex w-[32rem] max-w-full shrink-0 flex-col border-s border-border-subtle bg-surface-raised"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="dk-mono truncate text-[13px] text-text-primary">{containerName}</h2>
-          <p className="text-[11px] text-text-muted">{t('panel.details')}</p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <PanelTabs view="details" onChange={setView} />
-          <button
-            ref={closeButton}
-            type="button"
-            onClick={onClose}
-            title={t('panel.close')}
-            aria-label={t('panel.close')}
-            className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
-          >
-            <X size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      <PanelHeader
+        title={containerName}
+        subtitle={t('panel.details')}
+        view="details"
+        running={running}
+        onClose={onClose}
+      />
 
       <div className="flex-1 overflow-y-auto">
         {loading ? (

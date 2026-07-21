@@ -1,14 +1,13 @@
 import { FitAddon } from '@xterm/addon-fit'
 import { Terminal } from '@xterm/xterm'
-import { TriangleAlert, X } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DockerError } from '@shared/types/docker-error'
 import type { StreamSubscription } from '@shared/ipc-channels'
-import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
+import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
-import { useContainerPanelStore } from '@renderer/store/container-panel'
-import { PanelTabs } from './PanelTabs'
+import { PanelHeader } from './PanelHeader'
 import '@xterm/xterm/css/xterm.css'
 
 /**
@@ -29,15 +28,16 @@ const SHELLS = ['/bin/sh', '/bin/bash', '/bin/ash'] as const
 export function ExecPanel({
   containerId,
   containerName,
+  running: containerRunning,
   onClose
 }: {
   containerId: string
   containerName: string
+  running: boolean
   onClose: () => void
 }): ReactNode {
   const { t } = useTranslation()
   const describeError = useDockerErrorMessage()
-  const setView = useContainerPanelStore((s) => s.setView)
 
   const host = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -139,49 +139,41 @@ export function ExecPanel({
       aria-label={t('panel.execFor', { name: containerName })}
       className="flex w-[38rem] max-w-full shrink-0 flex-col border-s border-border-subtle bg-surface-raised"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="dk-mono truncate text-[13px] text-text-primary">{containerName}</h2>
-          <p className="text-[11px] text-text-muted">
-            {running
-              ? t('panel.execRunning', { shell })
-              : exitCode === undefined
-                ? t('panel.exec')
-                : t('panel.execExited', { code: exitCode })}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <label className="sr-only" htmlFor="exec-shell">
-            {t('panel.execShell')}
-          </label>
-          <select
-            id="exec-shell"
-            value={shell}
-            onChange={(e) => {
-              setShell(e.target.value)
-            }}
-            className="dk-mono rounded border border-border-subtle bg-surface-base px-1.5 py-0.5 text-[11px] text-text-primary focus:border-accent"
-          >
-            {SHELLS.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {candidate}
-              </option>
-            ))}
-          </select>
-          <PanelTabs view="exec" onChange={setView} />
-          <button
-            ref={closeButton}
-            type="button"
-            onClick={onClose}
-            title={t('panel.close')}
-            aria-label={t('panel.close')}
-            className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
-          >
-            <X size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      <PanelHeader
+        title={containerName}
+        subtitle={
+          running
+            ? t('panel.execRunning', { shell })
+            : exitCode === undefined
+              ? t('panel.exec')
+              : t('panel.execExited', { code: exitCode })
+        }
+        view="exec"
+        running={containerRunning}
+        onClose={onClose}
+        autoFocusClose={false}
+        actions={
+          <>
+            <label className="sr-only" htmlFor="exec-shell">
+              {t('panel.execShell')}
+            </label>
+            <select
+              id="exec-shell"
+              value={shell}
+              onChange={(e) => {
+                setShell(e.target.value)
+              }}
+              className="dk-mono rounded border border-border-subtle bg-surface-base px-1.5 py-0.5 text-[11px] text-text-primary focus:border-accent"
+            >
+              {SHELLS.map((candidate) => (
+                <option key={candidate} value={candidate}>
+                  {candidate}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+      />
 
       {error !== undefined ? (
         <div

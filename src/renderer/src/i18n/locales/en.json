@@ -493,7 +493,8 @@
     "execRunning": "Connected · {{shell}}",
     "execExited": "Session ended with exit code {{code}}",
     "execShell": "Shell",
-    "execShellHint": "Try another shell — some images ship only /bin/sh."
+    "execShellHint": "Try another shell — some images ship only /bin/sh.",
+    "execUnavailable": "Not running — a terminal needs a live container. Start it first."
   },
   "danger": {
     "title": {

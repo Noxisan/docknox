@@ -36,6 +36,41 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 7 — the panel knows whether the container is running (2026-07-21)
+
+**Why this:** checking my own recent work rather than reaching for the backlog. The terminal
+shipped in iteration 5 was offered on *every* container, including stopped ones — clicking
+it produced the engine's "container is not running" after the fact. That is precisely the
+dead end I refused to ship two iterations earlier for built-in networks, where the reasoning
+was "offering to remove `bridge` and then reporting the engine's refusal is worse than never
+offering". Same principle, applied inconsistently by me.
+
+**Changed**
+
+- The terminal tab is unavailable on a container that is not running, with a tooltip saying
+  why and what to do. Details and logs stay available, because the engine still holds both
+  for a stopped container — only the shell is impossible.
+- A session that dies *while open* keeps its tab reachable, so the last output and the exit
+  code stay readable instead of vanishing the moment the container stops. That is the case
+  a blanket "disable when not running" would have got wrong.
+- Extracted `PanelHeader`, since all four panels carried their own copy of title, tabs and
+  close button — and since the state rule needs to live in one place rather than four. The
+  log panel's clear and jump buttons and the terminal's shell picker pass through an
+  `actions` slot. The terminal opts out of auto-focusing the close button: it focuses the
+  shell itself, and having focus yanked away the moment a terminal opens is its own bug.
+
+**Verified:** 401 tests, typecheck, lint, build clean. Drove the built app against both a
+running and a stopped container: the terminal tab reports `disabled: true` with the
+explanatory tooltip for the stopped one and `disabled: false` for the running one.
+
+**Next up**
+
+1. **Language preference** — i18n detects the system language with no override.
+2. **Exec shell fallback** — try bash, drop to sh, rather than making the user choose after
+   a failure.
+3. **Stats in the container list** — a CPU column, now that the plumbing exists.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 6 — shared table and toolbar primitives (2026-07-21)
 
 **Why this:** four pages — Containers, Images, Volumes, Networks — each carried its own copy

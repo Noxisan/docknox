@@ -1,11 +1,10 @@
-import { ArrowDownToLine, Eraser, TriangleAlert, X } from 'lucide-react'
+import { ArrowDownToLine, Eraser, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LogLine } from '@shared/types/stream'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
-import { useContainerPanelStore } from '@renderer/store/container-panel'
-import { PanelTabs } from './PanelTabs'
+import { PanelHeader } from './PanelHeader'
 import { LOG_BUFFER_LIMIT, useContainerLogs } from './useContainerLogs'
 
 /** How close to the bottom still counts as "following" after a manual scroll. */
@@ -66,25 +65,21 @@ function LogRow({
 export function LogPanel({
   containerId,
   containerName,
+  running,
   onClose
 }: {
   containerId: string
   containerName: string
+  running: boolean
   onClose: () => void
 }): ReactNode {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const describeError = useDockerErrorMessage()
   const { lines, status, error, truncated, clear } = useContainerLogs(containerId)
-  const setView = useContainerPanelStore((s) => s.setView)
 
   const [following, setFollowing] = useState(true)
   const viewport = useRef<HTMLDivElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    closeButton.current?.focus()
-  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -119,45 +114,40 @@ export function LogPanel({
       aria-label={t('logs.regionLabel', { name: containerName })}
       className="flex w-[38rem] max-w-full shrink-0 flex-col border-s border-border-subtle bg-surface-raised"
     >
-      <header className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="dk-mono truncate text-[13px] text-text-primary">{containerName}</h2>
-          <p className="text-[11px] text-text-muted">{t('logs.title')}</p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          <PanelTabs view="logs" onChange={setView} />
-          <button
-            type="button"
-            onClick={clear}
-            title={t('logs.clear')}
-            aria-label={t('logs.clear')}
-            className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
-          >
-            <Eraser size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={jumpToLatest}
-            disabled={following}
-            title={t('logs.jumpToLatest')}
-            aria-label={t('logs.jumpToLatest')}
-            className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ArrowDownToLine size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          </button>
-          <button
-            ref={closeButton}
-            type="button"
-            onClick={onClose}
-            title={t('logs.close')}
-            aria-label={t('logs.close')}
-            className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
-          >
-            <X size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      <PanelHeader
+        title={containerName}
+        subtitle={t('logs.title')}
+        view="logs"
+        running={running}
+        onClose={onClose}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={clear}
+              title={t('logs.clear')}
+              aria-label={t('logs.clear')}
+              className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
+            >
+              <Eraser size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={jumpToLatest}
+              disabled={following}
+              title={t('logs.jumpToLatest')}
+              aria-label={t('logs.jumpToLatest')}
+              className="rounded p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ArrowDownToLine
+                size={ICON_SIZE.inline}
+                strokeWidth={ICON_STROKE}
+                aria-hidden="true"
+              />
+            </button>
+          </>
+        }
+      />
 
       {error !== undefined ? (
         <div

@@ -295,6 +295,7 @@ export function ContainersPage(): ReactNode {
             key={`logs-${logsFor.id}`}
             containerId={logsFor.id}
             containerName={logsFor.name}
+            running={logsFor.state === 'running'}
             onClose={closePanel}
           />
         ) : panelView === 'exec' ? (
@@ -302,6 +303,7 @@ export function ContainersPage(): ReactNode {
             key={`exec-${logsFor.id}`}
             containerId={logsFor.id}
             containerName={logsFor.name}
+            running={logsFor.state === 'running'}
             onClose={closePanel}
           />
         ) : panelView === 'stats' ? (
@@ -309,6 +311,7 @@ export function ContainersPage(): ReactNode {
             key={`stats-${logsFor.id}`}
             containerId={logsFor.id}
             containerName={logsFor.name}
+            running={logsFor.state === 'running'}
             onClose={closePanel}
           />
         ) : (
@@ -316,6 +319,7 @@ export function ContainersPage(): ReactNode {
             key={`details-${logsFor.id}`}
             containerId={logsFor.id}
             containerName={logsFor.name}
+            running={logsFor.state === 'running'}
             onClose={closePanel}
           />
         )
