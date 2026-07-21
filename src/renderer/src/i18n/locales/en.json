@@ -145,7 +145,8 @@
       "unpause": "Resume",
       "remove": "Remove",
       "kill": "Kill",
-      "logs": "Logs"
+      "logs": "Logs",
+      "details": "Details"
     },
     "morePorts": "+{{count}} more"
   },
@@ -423,6 +424,43 @@
     "lineCount_other": "{{count}} lines",
     "truncated_one": "Showing the most recent line; older output was dropped.",
     "truncated_other": "Showing the most recent {{count}} lines; older output was dropped."
+  },
+  "panel": {
+    "views": "Panel views",
+    "details": "Details",
+    "logs": "Logs",
+    "detailsFor": "Details for {{name}}",
+    "close": "Close panel",
+    "loading": "Reading container details…",
+    "sections": {
+      "state": "State",
+      "identity": "Identity",
+      "network": "Network",
+      "mounts": "Mounts",
+      "environment": "Environment"
+    },
+    "fields": {
+      "status": "Status",
+      "exitCode": "Exit code",
+      "oom": "Memory",
+      "restarts": "Restarts",
+      "started": "Started",
+      "finished": "Finished",
+      "id": "Container ID",
+      "image": "Image",
+      "platform": "Platform",
+      "created": "Created",
+      "compose": "Compose",
+      "command": "Command",
+      "networks": "Networks",
+      "ports": "Ports"
+    },
+    "oomKilled": "Killed after running out of memory",
+    "noMounts": "Nothing mounted — everything this container writes is lost when it is removed.",
+    "noEnv": "No environment variables set.",
+    "envHidden": "Names only. Values are never sent to the interface, since container environments routinely hold credentials.",
+    "readOnly": "read-only",
+    "readWrite": "read-write"
   },
   "danger": {
     "title": {

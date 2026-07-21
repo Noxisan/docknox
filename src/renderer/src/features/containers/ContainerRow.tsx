@@ -56,6 +56,7 @@ export function ContainerRow({
   selected,
   onAct,
   onShowLogs,
+  onShowDetails,
   onRemove
 }: {
   container: ContainerSummary
@@ -64,6 +65,7 @@ export function ContainerRow({
   selected: boolean
   onAct: (action: ContainerAction) => void
   onShowLogs: (id: string) => void
+  onShowDetails: (id: string) => void
   onRemove: (container: ContainerSummary) => void
 }): ReactNode {
   const { t } = useTranslation()
@@ -99,9 +101,18 @@ export function ContainerRow({
 
       <td className="py-2 pe-3">
         <div className="flex flex-col gap-0.5">
-          <span className="dk-mono truncate text-[13px] text-text-primary" title={container.name}>
+          {/* The name is the way in: clicking a row's identity to see what it is beats
+              hunting for an info icon. */}
+          <button
+            type="button"
+            onClick={() => {
+              onShowDetails(container.id)
+            }}
+            title={t('containers.actions.details')}
+            className="dk-mono truncate text-start text-[13px] text-text-primary hover:text-accent"
+          >
             {container.name}
-          </span>
+          </button>
           <div className="flex items-center gap-2 text-[11px] text-text-muted">
             <span className="dk-mono">{container.shortId}</span>
             {container.compose !== undefined ? (

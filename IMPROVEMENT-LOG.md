@@ -36,6 +36,47 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 2 — container details (2026-07-21)
+
+**Why this:** `containers:inspect` was fully built and unreachable — channel, Zod schema,
+`mapInspect`, a `ContainerDetail` type carrying exit code, OOM flag, restart count, mounts
+and env names, 14 passing tests — and no code in the renderer ever called it. The richest
+data in the app could not be seen, and clicking a container row did nothing.
+
+**Changed**
+
+- Fixed a real hole in the mapper first: `mapInspect` returned `ports: []` unconditionally.
+  Inspect reports ports in a different shape from the list endpoint (`{"80/tcp": [{HostIp,
+  HostPort}]}`, `null` when exposed but unpublished), so `toInspectPorts` now maps it, keeps
+  exposed-but-unpublished ports, and reuses the dual-stack dedupe. Six tests.
+- `DetailPanel`: state and identity, network, mounts, environment. Exit code and OOM lead,
+  because those are the two facts behind "why did this die". Env variables are listed by
+  **name only** with a line saying why — inspect returns their values, container
+  environments routinely hold credentials, and the main process never sends them across.
+- Details and logs now share one side panel with a tab switch, rather than two panels
+  competing for the same edge. The `logs` store became `container-panel` with a `view`.
+- A container's name is now a button — clicking a row's identity to see what it is beats
+  hunting for an info icon.
+
+**Verified:** 360 tests (6 new), typecheck, lint, build clean. Rendered through Electron and
+probed the DOM: exit code, OOM line, restart count and env names all present, `hunter2`-style
+values absent, both tabs rendered.
+
+The render caught a real bug the type checker could not: with the panel open the table's
+fixed columns compressed past their content and **overlapped** instead of scrolling. Fixed
+with a `min-w` floor so the list scrolls under the panel. This is the second time rendering
+found something tests could not — it stays part of the loop.
+
+**Next up**
+
+1. **Exec terminal** — last major streaming surface. Needs bidirectional worker plumbing
+   (today's streams are worker→renderer only) plus xterm.js as a new runtime dependency, so
+   it is worth splitting: transport and main-side service first, terminal UI second.
+2. **Container stats** — CPU/memory/net/block IO, same worker pattern as logs.
+3. **Persistence** — `better-sqlite3` for saved connections and UI prefs; declared in the
+   architecture, still unused, so nothing survives a restart.
+4. **Wizard create path against a real engine** — still unexercised; needs consent to create.
+
 ## Iteration 1 — image pull (2026-07-21)
 
 **Why this first:** nothing was broken, so the top item was the most visibly half-finished

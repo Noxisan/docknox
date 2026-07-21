@@ -77,7 +77,11 @@ export interface RawInspect {
     Health?: { Status?: string } | null
   } | null
   Mounts?: RawMount[] | null
-  NetworkSettings?: { Networks?: Record<string, unknown> | null } | null
+  NetworkSettings?: {
+    Networks?: Record<string, unknown> | null
+    /** `{"80/tcp": [{ HostIp, HostPort }], "443/tcp": null}` — null means unpublished. */
+    Ports?: Record<string, { HostIp?: string; HostPort?: string }[] | null> | null
+  } | null
 }
 
 /* ---------------------------------------------------------------------- mappers */
@@ -150,6 +154,45 @@ export function dedupePorts(ports: readonly PortMapping[]): PortMapping[] {
   }
 
   return [...seen.values()]
+}
+
+/**
+ * Maps inspect's port bindings, which use a different shape from the list endpoint: keys
+ * like `80/tcp` with an array of host bindings, or null when the port is exposed but not
+ * published.
+ */
+export function toInspectPorts(
+  raw: Record<string, { HostIp?: string; HostPort?: string }[] | null> | null | undefined
+): PortMapping[] {
+  const ports: PortMapping[] = []
+
+  for (const [key, bindings] of Object.entries(raw ?? {})) {
+    const [portText, protocolText = 'tcp'] = key.split('/')
+    const privatePort = Number.parseInt(portText ?? '', 10)
+    if (!Number.isFinite(privatePort)) continue
+
+    const protocol = PROTOCOLS.has(protocolText) ? (protocolText as PortMapping['protocol']) : 'tcp'
+
+    if (bindings === null || bindings === undefined || bindings.length === 0) {
+      // Exposed but not published: still worth showing, since it says what the image opens.
+      ports.push({ privatePort, protocol })
+      continue
+    }
+
+    for (const binding of bindings) {
+      const publicPort = Number.parseInt(binding.HostPort ?? '', 10)
+      ports.push({
+        privatePort,
+        protocol,
+        ...(Number.isFinite(publicPort) ? { publicPort } : {}),
+        ...(binding.HostIp !== undefined && binding.HostIp.length > 0
+          ? { hostIp: binding.HostIp }
+          : {})
+      })
+    }
+  }
+
+  return dedupePorts(ports)
 }
 
 function toMount(raw: RawMount): MountSummary {
@@ -245,7 +288,7 @@ export function mapInspect(raw: RawInspect): ContainerDetail {
     state,
     statusText: raw.State?.Status ?? '',
     health: toHealth(raw.State?.Health?.Status),
-    ports: [],
+    ports: toInspectPorts(raw.NetworkSettings?.Ports),
     mounts,
     networks: Object.keys(raw.NetworkSettings?.Networks ?? {}),
     ...(compose !== undefined ? { compose } : {}),

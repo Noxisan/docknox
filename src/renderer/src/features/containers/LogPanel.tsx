@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import type { LogLine } from '@shared/types/stream'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
+import { useContainerPanelStore } from '@renderer/store/container-panel'
+import { PanelTabs } from './PanelTabs'
 import { LOG_BUFFER_LIMIT, useContainerLogs } from './useContainerLogs'
 
 /** How close to the bottom still counts as "following" after a manual scroll. */
@@ -74,6 +76,7 @@ export function LogPanel({
   const locale = i18n.language
   const describeError = useDockerErrorMessage()
   const { lines, status, error, truncated, clear } = useContainerLogs(containerId)
+  const setView = useContainerPanelStore((s) => s.setView)
 
   const [following, setFollowing] = useState(true)
   const viewport = useRef<HTMLDivElement>(null)
@@ -118,11 +121,12 @@ export function LogPanel({
     >
       <header className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
         <div className="min-w-0">
-          <h2 className="truncate text-text-primary">{t('logs.title')}</h2>
-          <p className="dk-mono truncate text-[11px] text-text-muted">{containerName}</p>
+          <h2 className="dk-mono truncate text-[13px] text-text-primary">{containerName}</h2>
+          <p className="text-[11px] text-text-muted">{t('logs.title')}</p>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
+          <PanelTabs view="logs" onChange={setView} />
           <button
             type="button"
             onClick={clear}

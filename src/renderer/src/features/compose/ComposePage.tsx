@@ -25,7 +25,7 @@ import { formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { useComposeStore } from '@renderer/store/compose'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
-import { useLogsStore } from '@renderer/store/logs'
+import { useContainerPanelStore } from '@renderer/store/container-panel'
 
 const RELEVANT_ACTIONS = new Set([
   'create',
@@ -244,7 +244,7 @@ export function ComposePage(): ReactNode {
   const { items, loading, error, busy, load, act, clear } = useComposeStore()
   const present = useDangerStore((s) => s.present)
   const describeError = useDockerErrorMessage()
-  const openLogs = useLogsStore((s) => s.open)
+  const openPanel = useContainerPanelStore((s) => s.open)
 
   const [filter, setFilter] = useState('')
 
@@ -402,7 +402,7 @@ export function ComposePage(): ReactNode {
                 }}
                 onShowLogs={(containerId, containerName) => {
                   // The panel lives in the container list; App follows the target there.
-                  openLogs({ id: containerId, name: containerName })
+                  openPanel({ id: containerId, name: containerName }, 'logs')
                 }}
               />
             ))}

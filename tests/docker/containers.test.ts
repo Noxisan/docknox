@@ -4,6 +4,7 @@ import {
   healthFromStatus,
   mapContainer,
   mapInspect,
+  toInspectPorts,
   toComposeRef,
   toState,
   type RawContainer,
@@ -163,6 +164,43 @@ describe('mapContainer', () => {
     }).ports
 
     expect(ports).toHaveLength(3)
+  })
+})
+
+describe('toInspectPorts', () => {
+  it('maps a published port with its host binding', () => {
+    expect(toInspectPorts({ '80/tcp': [{ HostIp: '0.0.0.0', HostPort: '8080' }] })).toEqual([
+      { privatePort: 80, protocol: 'tcp', publicPort: 8080, hostIp: '0.0.0.0' }
+    ])
+  })
+
+  it('keeps a port that is exposed but not published', () => {
+    // null bindings still say what the image opens, which is worth showing.
+    expect(toInspectPorts({ '5432/tcp': null })).toEqual([{ privatePort: 5432, protocol: 'tcp' }])
+  })
+
+  it('reads the protocol from the key', () => {
+    expect(toInspectPorts({ '53/udp': null })).toEqual([{ privatePort: 53, protocol: 'udp' }])
+  })
+
+  it('collapses a dual-stack binding into one mapping', () => {
+    const ports = toInspectPorts({
+      '80/tcp': [
+        { HostIp: '0.0.0.0', HostPort: '8080' },
+        { HostIp: '::', HostPort: '8080' }
+      ]
+    })
+
+    expect(ports).toHaveLength(1)
+  })
+
+  it('survives a malformed key rather than emitting a junk row', () => {
+    expect(toInspectPorts({ 'not-a-port': null })).toEqual([])
+  })
+
+  it('handles a container with no ports at all', () => {
+    expect(toInspectPorts(undefined)).toEqual([])
+    expect(toInspectPorts(null)).toEqual([])
   })
 })
 

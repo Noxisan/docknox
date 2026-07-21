@@ -14,7 +14,7 @@ import { SystemPage } from './features/system/SystemPage'
 import { NetworksPage } from './features/networks/NetworksPage'
 import { VolumesPage } from './features/volumes/VolumesPage'
 import { useConnectionStore } from './store/connection'
-import { useLogsStore } from './store/logs'
+import { useContainerPanelStore } from './store/container-panel'
 
 const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
   containers: ContainersPage,
@@ -32,13 +32,13 @@ export function App(): ReactNode {
   const status = useConnectionStore((s) => s.state.status)
   const contexts = useConnectionStore((s) => s.contexts)
   const ready = useConnectionStore((s) => s.ready)
-  const logsTarget = useLogsStore((s) => s.target)
+  const panelTarget = useContainerPanelStore((s) => s.target)
 
-  // The log panel lives in the container list, so opening logs from anywhere else - the
-  // compose page, for instance - brings the view along rather than opening nothing.
+  // The panel lives in the container list, so opening it from anywhere else — the compose
+  // page, for instance — brings the view along rather than opening nothing.
   useEffect(() => {
-    if (logsTarget !== undefined) setActive('containers')
-  }, [logsTarget])
+    if (panelTarget !== undefined) setActive('containers')
+  }, [panelTarget])
 
   useEffect(() => {
     // The subscription is torn down on unmount so no listener outlives the window (§6).

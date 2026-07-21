@@ -16,8 +16,9 @@ import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useContainersStore } from '@renderer/store/containers'
 import { useDangerStore } from '@renderer/store/danger'
-import { useLogsStore } from '@renderer/store/logs'
+import { useContainerPanelStore } from '@renderer/store/container-panel'
 import { ContainerRow } from './ContainerRow'
+import { DetailPanel } from './DetailPanel'
 import { LogPanel } from './LogPanel'
 
 type SortKey = 'name' | 'state' | 'created'
@@ -130,11 +131,12 @@ export function ContainersPage(): ReactNode {
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('state')
   const [ascending, setAscending] = useState(true)
-  // The compose page opens logs too, so the target lives in a store rather than here.
-  const logsTarget = useLogsStore((s) => s.target)
-  const openLogs = useLogsStore((s) => s.open)
-  const closeLogs = useLogsStore((s) => s.close)
-  const logsForId = logsTarget?.id
+  // The compose page opens this panel too, so the target lives in a store rather than here.
+  const panelTarget = useContainerPanelStore((s) => s.target)
+  const panelView = useContainerPanelStore((s) => s.view)
+  const openPanel = useContainerPanelStore((s) => s.open)
+  const closePanel = useContainerPanelStore((s) => s.close)
+  const logsForId = panelTarget?.id
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -383,7 +385,10 @@ export function ContainersPage(): ReactNode {
           ) : (
             // Fixed column widths: a live status change or a new port must never re-measure
             // the table and shift rows under the pointer (§9).
-            <table className="w-full table-fixed border-collapse">
+            // A side panel takes roughly a third of the window, and fixed columns squeezed
+            // below their content overlap rather than shrink. The floor keeps the row
+            // readable and lets the list scroll under the panel instead.
+            <table className="w-full min-w-[52rem] table-fixed border-collapse">
               {/* Name is the column people scan, so it takes what is left; everything else
                   is held to the width its content actually needs. */}
               <colgroup>
@@ -414,7 +419,10 @@ export function ContainersPage(): ReactNode {
                     selected={logsForId === container.id}
                     onAct={runAction}
                     onShowLogs={(id) => {
-                      openLogs({ id, name: container.name })
+                      openPanel({ id, name: container.name }, 'logs')
+                    }}
+                    onShowDetails={(id) => {
+                      openPanel({ id, name: container.name }, 'details')
                     }}
                     onRemove={requestRemove}
                   />
@@ -428,12 +436,21 @@ export function ContainersPage(): ReactNode {
       {logsFor !== undefined ? (
         // Keyed on the container so switching rows restarts the stream rather than
         // appending one container's output to another's.
-        <LogPanel
-          key={logsFor.id}
-          containerId={logsFor.id}
-          containerName={logsFor.name}
-          onClose={closeLogs}
-        />
+        panelView === 'logs' ? (
+          <LogPanel
+            key={`logs-${logsFor.id}`}
+            containerId={logsFor.id}
+            containerName={logsFor.name}
+            onClose={closePanel}
+          />
+        ) : (
+          <DetailPanel
+            key={`details-${logsFor.id}`}
+            containerId={logsFor.id}
+            containerName={logsFor.name}
+            onClose={closePanel}
+          />
+        )
       ) : null}
     </div>
   )

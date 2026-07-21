@@ -145,7 +145,8 @@
       "unpause": "Fortsetzen",
       "remove": "Entfernen",
       "kill": "Abbrechen",
-      "logs": "Logs"
+      "logs": "Logs",
+      "details": "Details"
     },
     "morePorts": "+{{count}} weitere"
   },
@@ -423,6 +424,43 @@
     "lineCount_other": "{{count}} Zeilen",
     "truncated_one": "Es wird die letzte Zeile angezeigt; ältere Ausgaben wurden verworfen.",
     "truncated_other": "Es werden die letzten {{count}} Zeilen angezeigt; ältere Ausgaben wurden verworfen."
+  },
+  "panel": {
+    "views": "Panel-Ansichten",
+    "details": "Details",
+    "logs": "Logs",
+    "detailsFor": "Details zu {{name}}",
+    "close": "Panel schließen",
+    "loading": "Container-Details werden gelesen…",
+    "sections": {
+      "state": "Zustand",
+      "identity": "Identität",
+      "network": "Netzwerk",
+      "mounts": "Mounts",
+      "environment": "Umgebung"
+    },
+    "fields": {
+      "status": "Status",
+      "exitCode": "Exit-Code",
+      "oom": "Speicher",
+      "restarts": "Neustarts",
+      "started": "Gestartet",
+      "finished": "Beendet",
+      "id": "Container-ID",
+      "image": "Image",
+      "platform": "Plattform",
+      "created": "Erstellt",
+      "compose": "Compose",
+      "command": "Kommando",
+      "networks": "Netzwerke",
+      "ports": "Ports"
+    },
+    "oomKilled": "Wegen Speichermangel beendet",
+    "noMounts": "Nichts eingebunden — alles, was dieser Container schreibt, geht beim Entfernen verloren.",
+    "noEnv": "Keine Umgebungsvariablen gesetzt.",
+    "envHidden": "Nur Namen. Werte werden nie an die Oberfläche gesendet, da Container-Umgebungen regelmäßig Zugangsdaten enthalten.",
+    "readOnly": "nur lesen",
+    "readWrite": "lesen und schreiben"
   },
   "danger": {
     "title": {
