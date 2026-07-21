@@ -23,14 +23,22 @@ export const useConnectionStore = create<ConnectionStore>((set) => ({
   ready: false,
 
   initialise: async () => {
+    // The engine handshake runs while this snapshot is in flight, so a state can be pushed
+    // before the snapshot resolves. That push is the newer truth: applying the snapshot on
+    // top of it would roll the UI back to "not connected" for an engine already connected.
+    let pushed = false
+
     const unsubscribe = window.docknox.connection.onChanged((state) => {
+      pushed = true
       set({ state })
     })
+
     const [state, contexts] = await Promise.all([
       window.docknox.connection.status(),
       window.docknox.connection.listContexts()
     ])
-    set({ state, contexts, ready: true })
+
+    set({ contexts, ready: true, ...(pushed ? {} : { state }) })
     return unsubscribe
   },
 
