@@ -132,6 +132,7 @@ const api: DocknoxApi = {
     inspect: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_INSPECT, { id }),
     act: (action: ContainerAction) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_ACT, { action }),
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_REMOVE, input),
+    requestPrune: () => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_PRUNE),
     requestKill: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTAINERS_REQUEST_KILL, input)
   },
 

@@ -8,6 +8,7 @@
 
 export type DangerOperationKind =
   | 'container.remove'
+  | 'container.prune'
   | 'container.kill'
   | 'volume.remove'
   | 'image.remove'

@@ -135,6 +135,7 @@
     "runningSummary": "{{running}} von {{total}} laufen",
     "filterPlaceholder": "Nach Name, Image oder ID filtern",
     "filterByState": "Nach Status filtern",
+    "prune": "Gestoppte aufräumen",
     "filters": {
       "all": "Alle",
       "live": "Laufend",
@@ -509,7 +510,8 @@
     "title": {
       "container": {
         "remove": "Container entfernen?",
-        "kill": "Container hart beenden?"
+        "kill": "Container hart beenden?",
+        "prune": "Gestoppte Container entfernen?"
       },
       "volume": {
         "remove": "Volume entfernen?"
@@ -533,6 +535,8 @@
       "remove_other": "Dies entfernt {{count}} Container. Das lässt sich nicht rückgängig machen.",
       "removeWithVolumes_one": "Dies entfernt {{count}} Container samt seinen benannten Volumes und zerstört die darin gespeicherten Daten.",
       "removeWithVolumes_other": "Dies entfernt {{count}} Container samt ihren benannten Volumes und zerstört die darin gespeicherten Daten.",
+      "prune_one": "Das entfernt {{count}} gestoppten Container. Benannte Volumes bleiben, alles außerhalb davon ist weg.",
+      "prune_other": "Das entfernt {{count}} gestoppte Container. Benannte Volumes bleiben, alles außerhalb davon ist weg.",
       "kill_one": "Dies beendet {{count}} Container sofort. Laufende Arbeit darin geht verloren.",
       "kill_other": "Dies beendet {{count}} Container sofort. Laufende Arbeit darin geht verloren."
     },

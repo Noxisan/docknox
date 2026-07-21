@@ -131,6 +131,7 @@ export const ipcRequestSchemas = {
     force: z.boolean(),
     removeVolumes: z.boolean()
   }),
+  'containers:request-prune': z.void(),
   'containers:request-kill': z.strictObject({ ids: idListSchema }),
 
   'images:list': z.void(),

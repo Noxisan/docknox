@@ -303,6 +303,17 @@ export function mapInspect(raw: RawInspect): ContainerDetail {
   }
 }
 
+/**
+ * States that mean "this container is not doing anything".
+ *
+ * `paused` and `restarting` are deliberately absent: both still hold a live process.
+ */
+const STOPPED_STATES: ReadonlySet<ContainerState> = new Set<ContainerState>([
+  'created',
+  'exited',
+  'dead'
+])
+
 /* --------------------------------------------------------------------- service */
 
 export interface ContainerRemoveRequest {
@@ -467,7 +478,49 @@ export function createContainerService(guard: DangerGuard) {
     )
   }
 
-  return { list, inspect, act, proposeRemove, proposeKill }
+  /**
+   * Builds a plan to remove every stopped container.
+   *
+   * Only genuinely stopped states are eligible. A paused container still holds a running
+   * process and a restarting one is mid-recovery; sweeping either as "not running" would
+   * kill work the operator never offered up.
+   *
+   * Named volumes are left alone, so a database's data survives its container being swept.
+   * The container's own writable layer does not, which the confirmation says outright.
+   */
+  function proposePrune(handle: EngineHandle, known: readonly ContainerSummary[]): DangerPlan {
+    const eligible = known.filter((container) => STOPPED_STATES.has(container.state))
+    const withVolumes = eligible.filter((container) => container.hasNamedVolumes)
+
+    return guard.propose(
+      {
+        kind: 'container.prune',
+        targets: eligible.map((container) => describeTarget(container, false)),
+        summaryKey: 'danger.container.prune',
+        summaryParams: { count: eligible.length, withVolumes: withVolumes.length }
+      },
+      async () => {
+        const succeeded: string[] = []
+        const failed: { id: string; messageKey: string }[] = []
+
+        for (const container of eligible) {
+          try {
+            // Never forced and never with volumes: a container that started up again
+            // between the plan and the confirmation must fail loudly, and a sweep is not
+            // permission to delete anyone's data (§7).
+            await handle.client.getContainer(container.id).remove({ force: false, v: false })
+            succeeded.push(container.id)
+          } catch (cause) {
+            failed.push({ id: container.id, messageKey: toDockerError(cause).messageKey })
+          }
+        }
+
+        return ok({ kind: 'container.prune' as const, succeeded, failed })
+      }
+    )
+  }
+
+  return { list, inspect, act, proposeRemove, proposePrune, proposeKill }
 }
 
 export type ContainerService = ReturnType<typeof createContainerService>

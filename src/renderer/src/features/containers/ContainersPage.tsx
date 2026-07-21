@@ -5,7 +5,13 @@ import type { ContainerAction, ContainerState, ContainerSummary } from '@shared/
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { ErrorBanner } from '@renderer/components/ErrorBanner'
-import { FilterTabs, RefreshButton, SearchInput } from '@renderer/components/PageToolbar'
+import {
+  FilterTabs,
+  PruneButton,
+  RefreshButton,
+  SearchInput,
+  ToolbarDivider
+} from '@renderer/components/PageToolbar'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
 import { useConnectionStore } from '@renderer/store/connection'
@@ -196,6 +202,13 @@ export function ContainersPage(): ReactNode {
     })()
   }
 
+  const requestPrune = (): void => {
+    void (async () => {
+      const result = await window.docknox.containers.requestPrune()
+      if (result.ok) present(result.value)
+    })()
+  }
+
   const runAction = useCallback(
     (action: ContainerAction): void => {
       void act(action)
@@ -234,6 +247,14 @@ export function ContainersPage(): ReactNode {
               value={filter}
               onChange={setFilter}
               placeholder={t('containers.filterPlaceholder')}
+            />
+
+            <ToolbarDivider />
+
+            <PruneButton
+              label={t('containers.prune')}
+              count={items.length - liveCount}
+              onClick={requestPrune}
             />
 
             <RefreshButton onClick={() => void load()} busy={loading} />

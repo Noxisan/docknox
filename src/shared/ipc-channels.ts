@@ -36,6 +36,7 @@ export const IPC_CHANNELS = {
   /** Non-destructive lifecycle only. Removal and kill are not reachable here (§7). */
   CONTAINERS_ACT: 'containers:act',
   CONTAINERS_REQUEST_REMOVE: 'containers:request-remove',
+  CONTAINERS_REQUEST_PRUNE: 'containers:request-prune',
   CONTAINERS_REQUEST_KILL: 'containers:request-kill',
 
   IMAGES_LIST: 'images:list',
@@ -110,6 +111,7 @@ export interface IpcResponseMap {
   'containers:inspect': Result<ContainerDetail, DockerError>
   'containers:act': Result<void, DockerError>
   'containers:request-remove': Result<DangerPlan, DockerError>
+  'containers:request-prune': Result<DangerPlan, DockerError>
   'containers:request-kill': Result<DangerPlan, DockerError>
 
   'images:list': Result<readonly ImageSummary[], DockerError>
@@ -175,6 +177,8 @@ export interface DocknoxApi {
       force: boolean
       removeVolumes: boolean
     }): Promise<Result<DangerPlan, DockerError>>
+    /** Asks for a plan removing every stopped container, enumerated by name (§7). */
+    requestPrune(): Promise<Result<DangerPlan, DockerError>>
     requestKill(input: { ids: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
   }
   readonly images: {

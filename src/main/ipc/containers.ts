@@ -61,6 +61,10 @@ export function registerContainerHandlers(
     )
   )
 
+  registerHandler(IPC_CHANNELS.CONTAINERS_REQUEST_PRUNE, () =>
+    planFrom(manager, service, (handle, known) => service.proposePrune(handle, known))
+  )
+
   registerHandler(IPC_CHANNELS.CONTAINERS_REQUEST_KILL, ({ ids }) =>
     planFrom(manager, service, (handle, known) => service.proposeKill(handle, { ids }, known))
   )

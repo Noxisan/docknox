@@ -135,6 +135,7 @@
     "runningSummary": "{{running}} of {{total}} running",
     "filterPlaceholder": "Filter by name, image or id",
     "filterByState": "Filter by state",
+    "prune": "Prune stopped",
     "filters": {
       "all": "All",
       "live": "Running",
@@ -509,7 +510,8 @@
     "title": {
       "container": {
         "remove": "Remove container?",
-        "kill": "Kill container?"
+        "kill": "Kill container?",
+        "prune": "Remove stopped containers?"
       },
       "volume": {
         "remove": "Remove volume?"
@@ -533,6 +535,8 @@
       "remove_other": "This removes {{count}} containers. This cannot be undone.",
       "removeWithVolumes_one": "This removes {{count}} container and its named volumes, destroying the data they hold.",
       "removeWithVolumes_other": "This removes {{count}} containers and their named volumes, destroying the data they hold.",
+      "prune_one": "This removes {{count}} stopped container. Named volumes are kept, but anything it wrote outside them is gone.",
+      "prune_other": "This removes {{count}} stopped containers. Named volumes are kept, but anything they wrote outside them is gone.",
       "kill_one": "This immediately kills {{count}} container. Work in progress inside it is lost.",
       "kill_other": "This immediately kills {{count}} containers. Work in progress inside them is lost."
     },

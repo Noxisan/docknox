@@ -393,3 +393,127 @@ describe('container removal routes through the guard', () => {
     expect(kill).toHaveBeenCalledTimes(1)
   })
 })
+
+function fakeHandle(failOn?: string): {
+  handle: EngineHandle
+  removed: string[]
+  options: { force: boolean; v: boolean }[]
+} {
+  const removed: string[] = []
+  const options: { force: boolean; v: boolean }[] = []
+
+  const handle = {
+    client: {
+      getContainer: (id: string) => ({
+        remove: async (opts: { force: boolean; v: boolean }) => {
+          if (id === failOn) throw Object.assign(new Error('conflict'), { statusCode: 409 })
+          removed.push(id)
+          options.push(opts)
+        }
+      })
+    }
+  } as unknown as EngineHandle
+
+  return { handle, removed, options }
+}
+
+describe('container prune', () => {
+  const stopped = mapContainer({
+    ...rawContainer,
+    Id: 'stopped1',
+    Names: ['/stopped-one'],
+    State: 'exited'
+  })
+  const created = mapContainer({
+    ...rawContainer,
+    Id: 'created1',
+    Names: ['/created-one'],
+    State: 'created'
+  })
+  const dead = mapContainer({ ...rawContainer, Id: 'dead1', Names: ['/dead-one'], State: 'dead' })
+  const running = mapContainer({
+    ...rawContainer,
+    Id: 'running1',
+    Names: ['/running-one'],
+    State: 'running'
+  })
+  const paused = mapContainer({
+    ...rawContainer,
+    Id: 'paused1',
+    Names: ['/paused-one'],
+    State: 'paused'
+  })
+  const restarting = mapContainer({
+    ...rawContainer,
+    Id: 'restarting1',
+    Names: ['/restarting-one'],
+    State: 'restarting'
+  })
+
+  const known = [stopped, created, dead, running, paused, restarting]
+
+  it('enumerates only containers that are genuinely stopped', () => {
+    const service = createContainerService(new DangerGuard())
+    const { handle } = fakeHandle()
+
+    const plan = service.proposePrune(handle, known)
+
+    // A paused container still holds a process and a restarting one is mid-recovery;
+    // sweeping either as "not running" would kill work nobody offered up.
+    expect(plan.targets.map((target) => target.id)).toEqual(['stopped1', 'created1', 'dead1'])
+  })
+
+  it('does not claim to destroy data, because volumes are kept', () => {
+    const service = createContainerService(new DangerGuard())
+    const { handle } = fakeHandle()
+
+    expect(service.proposePrune(handle, known).destroysData).toBe(false)
+  })
+
+  it('touches nothing until the plan is confirmed', () => {
+    const guard = new DangerGuard()
+    const service = createContainerService(guard)
+    const { handle, removed } = fakeHandle()
+
+    service.proposePrune(handle, known)
+
+    expect(removed).toEqual([])
+    expect(guard.pendingCount()).toBe(1)
+  })
+
+  it('removes exactly the enumerated containers, unforced and without volumes', async () => {
+    const guard = new DangerGuard()
+    const service = createContainerService(guard)
+    const { handle, removed, options } = fakeHandle()
+
+    const plan = service.proposePrune(handle, known)
+    await guard.confirm(plan.token)
+
+    expect(removed).toEqual(['stopped1', 'created1', 'dead1'])
+    // A container that started again in the meantime must fail loudly rather than be
+    // torn out, and a sweep is not permission to delete anyone's data (§7).
+    expect(options.every((option) => option.force === false && option.v === false)).toBe(true)
+  })
+
+  it('reports a refusal instead of abandoning the sweep', async () => {
+    const guard = new DangerGuard()
+    const service = createContainerService(guard)
+    const { handle } = fakeHandle('created1')
+
+    const plan = service.proposePrune(handle, known)
+    const outcome = await guard.confirm(plan.token)
+
+    expect(outcome.ok).toBe(true)
+    if (outcome.ok) {
+      expect(outcome.value.succeeded).toEqual(['stopped1', 'dead1'])
+      expect(outcome.value.failed.map((f) => f.id)).toEqual(['created1'])
+    }
+  })
+
+  it('plans nothing when everything is running', () => {
+    const service = createContainerService(new DangerGuard())
+    const { handle } = fakeHandle()
+
+    expect(service.proposePrune(handle, [running, paused]).targets).toEqual([])
+  })
+})

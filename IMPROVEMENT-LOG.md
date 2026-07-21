@@ -36,6 +36,41 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 12 — prune stopped containers (2026-07-21)
+
+**Why this:** images, volumes and networks all have a prune button; containers did not, so
+clearing out a development machine meant removing stopped containers one at a time. The
+page already counted them for its "Stopped" filter tab — the number was on screen with no
+action attached to it.
+
+**Changed**
+
+- `proposePrune` on the container service, enumerating every stopped container by name.
+- **`paused` and `restarting` are deliberately not eligible.** Both still hold a live
+  process, and sweeping them as "not running" would kill work nobody offered up. Only
+  `created`, `exited` and `dead` qualify. This is the kind of definition that looks like a
+  detail until it deletes something.
+- Removal is unforced and never takes volumes: a container that started again between the
+  plan and the confirmation fails loudly rather than being torn out, and a sweep is not
+  permission to delete anyone's data. The confirmation says plainly that named volumes are
+  kept but the container's own writable layer is not.
+- New `container.prune` danger kind so the dialog is titled "Remove stopped containers?"
+  rather than borrowing the single-container wording.
+
+**Verified:** 426 tests (6 new), typecheck, lint, build clean. Against the live engine,
+read-only: 8 exited and 1 running container, a plan with exactly 8 targets, `destroysData`
+false, and **zero running or paused containers included** — the property that matters most,
+checked against real data rather than assumed. The plan was left unconfirmed, so nothing on
+the machine was touched.
+
+**Next up**
+
+1. **Sort by load** — the CPU column exists; sorting by it is a small follow-on.
+2. **System prune** — `system.prune` is still declared among the danger kinds and never
+   implemented. With per-resource prunes now complete for all four resources, the honest
+   options are a composed global sweep or deleting the dead kind.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 11 — CPU and memory in the container list (2026-07-21)
 
 **Why this:** "which container is eating my machine" is the question people open a Docker
