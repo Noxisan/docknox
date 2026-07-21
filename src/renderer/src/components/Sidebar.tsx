@@ -6,9 +6,8 @@ import { ICON_SIZE, ICON_STROKE, RESOURCE_ICONS, type ResourceKind } from './res
 /**
  * Resource navigation plus the always-visible engine indicator (§9).
  *
- * Only `system` is wired up so far; the remaining entries are shown disabled rather than
- * hidden, so the shape of the app is legible while the domain services are still being
- * built.
+ * Entries whose domain service does not exist yet are shown disabled rather than hidden,
+ * so the shape of the app stays legible while it is being built out.
  */
 const NAV_ORDER: readonly ResourceKind[] = [
   'containers',
@@ -19,7 +18,11 @@ const NAV_ORDER: readonly ResourceKind[] = [
   'system'
 ]
 
-const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>(['containers', 'system'])
+const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>([
+  'containers',
+  'images',
+  'system'
+])
 
 interface SidebarProps {
   readonly active: ResourceKind

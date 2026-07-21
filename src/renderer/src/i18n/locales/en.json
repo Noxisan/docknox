@@ -132,6 +132,43 @@
     },
     "morePorts": "+{{count}} more"
   },
+  "images": {
+    "summary_one": "{{count}} image · {{size}}",
+    "summary_other": "{{count}} images · {{size}}",
+    "sizeNote": "Layers shared between images are counted once per image, so this reads higher than the engine’s disk usage.",
+    "filterPlaceholder": "Filter by repository, tag or id",
+    "filterByUsage": "Filter by usage",
+    "filters": {
+      "all": "All",
+      "unused": "Unused",
+      "dangling": "Dangling"
+    },
+    "columns": {
+      "repository": "Repository",
+      "id": "Image ID",
+      "usage": "Usage",
+      "size": "Size",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "dangling": "Untagged",
+    "moreTags_one": "+{{count}} more tag",
+    "moreTags_other": "+{{count}} more tags",
+    "inUse_one": "In use by {{count}}",
+    "inUse_other": "In use by {{count}}",
+    "inUseTitle_one": "Used by {{count}} container",
+    "inUseTitle_other": "Used by {{count}} containers",
+    "unused": "Unused",
+    "pruneDangling": "Prune untagged",
+    "pruneUnused": "Prune unused",
+    "actions": {
+      "remove": "Remove"
+    },
+    "emptyTitle": "No images yet",
+    "emptyBody": "This engine has no images. Pull one, or build from a Dockerfile, and it will appear here.",
+    "noMatchesTitle": "No images match that filter",
+    "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
+  },
   "logs": {
     "title": "Logs",
     "regionLabel": "Logs for {{name}}",
@@ -160,7 +197,8 @@
         "remove": "Remove volume?"
       },
       "image": {
-        "remove": "Remove image?"
+        "remove": "Remove image?",
+        "prune": "Prune images?"
       },
       "network": {
         "remove": "Remove network?"
@@ -186,6 +224,16 @@
     "losesData": "loses data",
     "confirm": "Remove",
     "cancel": "Cancel",
-    "working": "Working…"
+    "working": "Working…",
+    "image": {
+      "remove_one": "This removes {{count}} image. Pulling it again restores it.",
+      "remove_other": "This removes {{count}} images. Pulling them again restores them.",
+      "removeUnrecoverable_one": "This removes {{count}} image. {{unrecoverable}} of them exists in no registry, so it cannot be pulled back.",
+      "removeUnrecoverable_other": "This removes {{count}} images. {{unrecoverable}} of them exist in no registry, so they cannot be pulled back.",
+      "pruneDangling_one": "This removes {{count}} untagged image left behind by a rebuild.",
+      "pruneDangling_other": "This removes {{count}} untagged images left behind by rebuilds.",
+      "pruneUnused_one": "This removes {{count}} image no container is using.",
+      "pruneUnused_other": "This removes {{count}} images no container is using."
+    }
   }
 }

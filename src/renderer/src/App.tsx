@@ -7,11 +7,13 @@ import type { ResourceKind } from './components/resource-icons'
 import { ContextPicker } from './features/connection/ContextPicker'
 import { ContainersPage } from './features/containers/ContainersPage'
 import { ConfirmDialog } from './features/danger/ConfirmDialog'
+import { ImagesPage } from './features/images/ImagesPage'
 import { SystemPage } from './features/system/SystemPage'
 import { useConnectionStore } from './store/connection'
 
 const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
   containers: ContainersPage,
+  images: ImagesPage,
   system: SystemPage
 }
 

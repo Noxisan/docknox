@@ -132,6 +132,43 @@
     },
     "morePorts": "+{{count}} weitere"
   },
+  "images": {
+    "summary_one": "{{count}} Image · {{size}}",
+    "summary_other": "{{count}} Images · {{size}}",
+    "sizeNote": "Geteilte Layer werden pro Image einzeln gezählt, deshalb liegt dieser Wert über der Belegung, die die Engine meldet.",
+    "filterPlaceholder": "Nach Repository, Tag oder ID filtern",
+    "filterByUsage": "Nach Verwendung filtern",
+    "filters": {
+      "all": "Alle",
+      "unused": "Unbenutzt",
+      "dangling": "Ohne Tag"
+    },
+    "columns": {
+      "repository": "Repository",
+      "id": "Image-ID",
+      "usage": "Verwendung",
+      "size": "Größe",
+      "created": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "dangling": "Ohne Tag",
+    "moreTags_one": "+{{count}} weiterer Tag",
+    "moreTags_other": "+{{count}} weitere Tags",
+    "inUse_one": "Benutzt von {{count}}",
+    "inUse_other": "Benutzt von {{count}}",
+    "inUseTitle_one": "Wird von {{count}} Container benutzt",
+    "inUseTitle_other": "Wird von {{count}} Containern benutzt",
+    "unused": "Unbenutzt",
+    "pruneDangling": "Ohne Tag aufräumen",
+    "pruneUnused": "Unbenutzte aufräumen",
+    "actions": {
+      "remove": "Entfernen"
+    },
+    "emptyTitle": "Noch keine Images",
+    "emptyBody": "Diese Engine hat keine Images. Hole eines per Pull oder baue eines aus einem Dockerfile, dann erscheint es hier.",
+    "noMatchesTitle": "Keine Images passen zum Filter",
+    "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
+  },
   "logs": {
     "title": "Logs",
     "regionLabel": "Logs von {{name}}",
@@ -160,7 +197,8 @@
         "remove": "Volume entfernen?"
       },
       "image": {
-        "remove": "Image entfernen?"
+        "remove": "Image entfernen?",
+        "prune": "Images aufräumen?"
       },
       "network": {
         "remove": "Netzwerk entfernen?"
@@ -186,6 +224,16 @@
     "losesData": "verliert Daten",
     "confirm": "Entfernen",
     "cancel": "Abbrechen",
-    "working": "Wird ausgeführt…"
+    "working": "Wird ausgeführt…",
+    "image": {
+      "remove_one": "Das entfernt {{count}} Image. Ein erneuter Pull stellt es wieder her.",
+      "remove_other": "Das entfernt {{count}} Images. Ein erneuter Pull stellt sie wieder her.",
+      "removeUnrecoverable_one": "Das entfernt {{count}} Image. {{unrecoverable}} davon liegt in keiner Registry und lässt sich nicht zurückholen.",
+      "removeUnrecoverable_other": "Das entfernt {{count}} Images. {{unrecoverable}} davon liegen in keiner Registry und lassen sich nicht zurückholen.",
+      "pruneDangling_one": "Das entfernt {{count}} Image ohne Tag, das bei einem Rebuild übrig geblieben ist.",
+      "pruneDangling_other": "Das entfernt {{count}} Images ohne Tag, die bei Rebuilds übrig geblieben sind.",
+      "pruneUnused_one": "Das entfernt {{count}} Image, das kein Container benutzt.",
+      "pruneUnused_other": "Das entfernt {{count}} Images, die kein Container benutzt."
+    }
   }
 }
