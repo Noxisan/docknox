@@ -5,7 +5,14 @@ import { CATALOGUE, CATEGORIES, type CatalogueService } from '@shared/catalogue/
 import type { HubImage } from '@shared/types/hub'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
+import { useRovingFocus } from '@renderer/hooks/useRovingFocus'
 import { formatCount } from '@renderer/lib/format'
+
+/** Where blocks can come from. Order matters: it is the arrow-key order too. */
+const SOURCES = ['catalogue', 'hub'] as const
+
+/** The list these tabs switch between, so each tab can name what it controls. */
+const PALETTE_BODY_ID = 'wizard-palette-body'
 
 /** The payload a dragged block carries, so the canvas knows what was dropped. */
 export const DRAG_TYPE = 'application/x-docknox-block'
@@ -105,6 +112,7 @@ export function CataloguePalette({
   const describeError = useDockerErrorMessage()
 
   const [tab, setTab] = useState<'catalogue' | 'hub'>('catalogue')
+  const { itemProps } = useRovingFocus(SOURCES, tab, setTab)
   const [filter, setFilter] = useState('')
   const [hubQuery, setHubQuery] = useState('')
   const [hubResults, setHubResults] = useState<readonly HubImage[]>([])
@@ -147,12 +155,14 @@ export function CataloguePalette({
   return (
     <div className="flex min-h-0 w-72 shrink-0 flex-col border-e border-border-subtle">
       <div role="tablist" aria-label={t('wizard.sources')} className="flex gap-1 p-2">
-        {(['catalogue', 'hub'] as const).map((value) => (
+        {SOURCES.map((value, index) => (
           <button
             key={value}
             type="button"
             role="tab"
             aria-selected={tab === value}
+            aria-controls={PALETTE_BODY_ID}
+            {...itemProps(index)}
             onClick={() => {
               setTab(value)
             }}
@@ -190,7 +200,7 @@ export function CataloguePalette({
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-2 pb-2">
+          <div id={PALETTE_BODY_ID} role="tabpanel" className="flex-1 overflow-y-auto px-2 pb-2">
             {grouped.map((group) => (
               <section key={group.category} className="mb-3">
                 <h3 className="mb-1 px-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
@@ -254,7 +264,7 @@ export function CataloguePalette({
             </p>
           </form>
 
-          <div className="flex-1 overflow-y-auto px-2 pb-2">
+          <div id={PALETTE_BODY_ID} role="tabpanel" className="flex-1 overflow-y-auto px-2 pb-2">
             {hubError !== undefined ? (
               <p
                 role="alert"

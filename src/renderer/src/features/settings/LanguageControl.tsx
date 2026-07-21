@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES, LANGUAGE_PREFERENCES } from '@shared/types/settings'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
+import { useRovingFocus } from '@renderer/hooks/useRovingFocus'
 import { useSettingsStore } from '@renderer/store/settings'
 
 /**
@@ -17,6 +18,14 @@ export function LanguageControl(): ReactNode {
   const { t } = useTranslation()
   const language = useSettingsStore((s) => s.settings.language)
   const setLanguage = useSettingsStore((s) => s.setLanguage)
+  const { itemProps } = useRovingFocus(
+    LANGUAGE_PREFERENCES,
+    language,
+    (value) => {
+      void setLanguage(value)
+    },
+    { activateOnFocus: true }
+  )
 
   return (
     <div
@@ -24,7 +33,7 @@ export function LanguageControl(): ReactNode {
       aria-label={t('settings.language.label')}
       className="inline-flex items-center gap-0.5 rounded-lg border border-border-subtle p-0.5"
     >
-      {LANGUAGE_PREFERENCES.map((preference) => {
+      {LANGUAGE_PREFERENCES.map((preference, index) => {
         const selected = language === preference
 
         return (
@@ -32,6 +41,7 @@ export function LanguageControl(): ReactNode {
             key={preference}
             type="button"
             role="radio"
+            {...itemProps(index)}
             aria-checked={selected}
             // The label is not in the interface language, so state the language it selects.
             aria-label={

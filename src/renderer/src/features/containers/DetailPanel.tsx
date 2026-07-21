@@ -8,6 +8,7 @@ import { useDockerErrorMessage } from '@renderer/features/connection/useDockerEr
 import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { PanelHeader } from './PanelHeader'
+import { PANEL_BODY_ID } from './PanelTabs'
 import { StatusBadge } from './StatusBadge'
 
 /**
@@ -96,7 +97,7 @@ export function DetailPanel({
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto">
+      <div id={PANEL_BODY_ID} role="tabpanel" className="flex-1 overflow-y-auto">
         {loading ? (
           <p className="px-4 py-3 text-text-muted">{t('panel.loading')}</p>
         ) : error !== undefined ? (

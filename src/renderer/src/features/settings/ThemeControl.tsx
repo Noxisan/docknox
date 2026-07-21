@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { THEME_PREFERENCES, type ThemePreference } from '@shared/types/settings'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
+import { useRovingFocus } from '@renderer/hooks/useRovingFocus'
 import { useSettingsStore } from '@renderer/store/settings'
 
 const ICONS: Record<ThemePreference, LucideIcon> = {
@@ -23,6 +24,14 @@ export function ThemeControl(): ReactNode {
   const { t } = useTranslation()
   const theme = useSettingsStore((s) => s.settings.theme)
   const setTheme = useSettingsStore((s) => s.setTheme)
+  const { itemProps } = useRovingFocus(
+    THEME_PREFERENCES,
+    theme,
+    (value) => {
+      void setTheme(value)
+    },
+    { activateOnFocus: true }
+  )
 
   return (
     <div
@@ -30,7 +39,7 @@ export function ThemeControl(): ReactNode {
       aria-label={t('settings.theme.label')}
       className="inline-flex items-center gap-0.5 rounded-lg border border-border-subtle p-0.5"
     >
-      {THEME_PREFERENCES.map((preference) => {
+      {THEME_PREFERENCES.map((preference, index) => {
         const Icon = ICONS[preference]
         const selected = theme === preference
 
@@ -39,6 +48,7 @@ export function ThemeControl(): ReactNode {
             key={preference}
             type="button"
             role="radio"
+            {...itemProps(index)}
             aria-checked={selected}
             onClick={() => {
               void setTheme(preference)

@@ -36,6 +36,45 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 15 — composite widgets keep their keyboard promise (2026-07-21)
+
+**Why this:** the other half of §9's quality floor. Contrast was measurable; so is this.
+The audit found **five ARIA composite widgets and not one of them implemented the keyboard
+behaviour its role announces** — no arrow-key navigation anywhere, and none of the three
+tab lists referenced a `tabpanel`. A screen reader says "tab list, 4 items", the user
+presses an arrow, and nothing happens. That is worse than plain buttons, because it
+describes an interface that does not exist.
+
+**Two different defects, not one**
+
+- **Wrong role.** The resource-page filter groups were `role="tablist"`, but they filter a
+  table rather than switching panels — there is no tabpanel for them to control. They are
+  now a `role="group"` of `aria-pressed` toggle buttons, which is what they actually are.
+  Fixing the role removes the obligation rather than implementing a pattern that never fit.
+- **Missing behaviour.** The panel tabs, the wizard's source tabs and the two settings
+  radio groups are genuine composite widgets. They now share `useRovingFocus`: one Tab
+  stop, arrows in both axes, Home and End, and each tab points at the region it controls.
+
+**The verification changed the design.** My first implementation had selection follow
+focus, which is the usual default. Driving it in the built app showed focus being dropped
+after the first arrow: switching view unmounts the whole panel, tab strip included, so the
+button being arrowed from ceases to exist. Worse, the same behaviour meant **arrowing
+across the terminal tab would start a shell inside the container**. Tabs now use manual
+activation — arrows move focus, Enter or Space commits, which a button does natively — and
+radio groups keep automatic activation, where nothing unmounts and switching is free.
+
+**Verified:** 457 tests (5 new), typecheck, lint, build clean. Driven in the built app:
+one tab stop, arrow moves focus while selection stays put, End reaches the terminal tab
+without starting anything, ArrowRight from the last wraps to the first, and the filter
+groups report `role="group"` with `aria-pressed` and zero leftover tab roles.
+
+**Next up**
+
+1. **Sort by load** — the CPU column still cannot be sorted while its neighbours can.
+2. **Focus order through a page** — this covered composite widgets; whether Tab reaches
+   everything in a sensible order is still unmeasured.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 14 — the light theme was not actually legible (2026-07-21)
 
 **Why this:** §9 sets a quality floor — "meets WCAG AA contrast in both themes" — that I had

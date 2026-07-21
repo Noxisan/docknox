@@ -6,6 +6,7 @@ import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { PanelHeader } from './PanelHeader'
+import { PANEL_BODY_ID } from './PanelTabs'
 import { LOG_BUFFER_LIMIT, useContainerLogs } from './useContainerLogs'
 
 /** How close to the bottom still counts as "following" after a manual scroll. */
@@ -168,6 +169,9 @@ export function LogPanel({
         ref={viewport}
         onScroll={onScroll}
         tabIndex={0}
+        id={PANEL_BODY_ID}
+        // `log` over `tabpanel`: this region announces new output as it arrives, which is
+        // the more useful of the two roles here, and the tab still points at it by id.
         role="log"
         aria-live="off"
         aria-label={t('logs.outputLabel')}

@@ -6,6 +6,7 @@ import { useDockerErrorMessage } from '@renderer/features/connection/useDockerEr
 import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
 import { formatBytes } from '@renderer/lib/format'
 import { PanelHeader } from './PanelHeader'
+import { PANEL_BODY_ID } from './PanelTabs'
 import { useContainerStats } from './useContainerStats'
 
 /**
@@ -101,7 +102,7 @@ export function StatsPanel({
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div id={PANEL_BODY_ID} role="tabpanel" className="flex-1 overflow-y-auto p-4">
         {error !== undefined ? (
           <p role="alert" className="flex items-start gap-2 text-status-error">
             <TriangleAlert

@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useRovingFocus } from '@renderer/hooks/useRovingFocus'
 import type { PanelView } from '@renderer/store/container-panel'
+
+/** The id of the region these tabs switch, so each tab can point at what it controls. */
+export const PANEL_BODY_ID = 'container-panel-body'
 
 const VIEWS: readonly PanelView[] = ['details', 'stats', 'logs', 'exec']
 
@@ -22,6 +26,7 @@ export function PanelTabs({
   onChange: (view: PanelView) => void
 }): ReactNode {
   const { t } = useTranslation()
+  const { itemProps } = useRovingFocus(VIEWS, view, onChange)
 
   return (
     <div
@@ -29,7 +34,7 @@ export function PanelTabs({
       aria-label={t('panel.views')}
       className="flex items-center gap-0.5 rounded-md border border-border-subtle p-0.5"
     >
-      {VIEWS.map((value) => {
+      {VIEWS.map((value, index) => {
         const selected = view === value
         // A session that died while open stays reachable, so its last output and exit code
         // remain readable rather than vanishing the moment the container stops.
@@ -41,7 +46,9 @@ export function PanelTabs({
             type="button"
             role="tab"
             aria-selected={selected}
+            aria-controls={PANEL_BODY_ID}
             disabled={unavailable}
+            {...itemProps(index)}
             title={unavailable ? t('panel.execUnavailable') : undefined}
             onClick={() => {
               onChange(value)

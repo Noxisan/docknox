@@ -8,6 +8,7 @@ import type { StreamSubscription } from '@shared/ipc-channels'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { PanelHeader } from './PanelHeader'
+import { PANEL_BODY_ID } from './PanelTabs'
 import '@xterm/xterm/css/xterm.css'
 
 /**
@@ -214,7 +215,13 @@ export function ExecPanel({
       ) : null}
 
       {/* xterm owns everything inside this element. */}
-      <div ref={host} className="min-h-0 flex-1 bg-surface-base p-2" />
+      <div
+        ref={host}
+        id={PANEL_BODY_ID}
+        role="tabpanel"
+        tabIndex={-1}
+        className="min-h-0 flex-1 bg-surface-base p-2"
+      />
     </aside>
   )
 }

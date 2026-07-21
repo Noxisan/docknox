@@ -17,6 +17,14 @@ export interface FilterOption<T extends string> {
   readonly count: number
 }
 
+/**
+ * A set of mutually exclusive list filters.
+ *
+ * Deliberately *not* `role="tablist"`. These filter the table below rather than switching
+ * between panels, there is no tabpanel for them to control, and claiming the tab pattern
+ * would promise arrow-key navigation between views that do not exist. Toggle buttons
+ * describe what they actually are, and each stays an ordinary stop in the Tab order.
+ */
 export function FilterTabs<T extends string>({
   label,
   options,
@@ -30,7 +38,7 @@ export function FilterTabs<T extends string>({
 }): ReactNode {
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label={label}
       className="flex items-center gap-0.5 rounded-lg border border-border-subtle p-0.5"
     >
@@ -41,8 +49,7 @@ export function FilterTabs<T extends string>({
           <button
             key={option.value}
             type="button"
-            role="tab"
-            aria-selected={selected}
+            aria-pressed={selected}
             onClick={() => {
               onChange(option.value)
             }}
