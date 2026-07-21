@@ -191,6 +191,37 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('volumes:request-prune', () => {
+    const schema = ipcRequestSchemas['volumes:request-prune']
+
+    it('accepts the two scopes', () => {
+      expect(schema.safeParse({ scope: 'anonymous' }).success).toBe(true)
+      expect(schema.safeParse({ scope: 'unused' }).success).toBe(true)
+    })
+
+    it('rejects anything else rather than widening the sweep', () => {
+      // A typo must not silently become "delete more than you meant" (§7).
+      expect(schema.safeParse({ scope: 'all' }).success).toBe(false)
+      expect(schema.safeParse({}).success).toBe(false)
+      expect(schema.safeParse({ scope: 'unused', names: ['x'] }).success).toBe(false)
+    })
+  })
+
+  describe('volumes:request-remove', () => {
+    const schema = ipcRequestSchemas['volumes:request-remove']
+
+    it('accepts a bounded list of names', () => {
+      expect(schema.safeParse({ names: ['shop_mysql_data'] }).success).toBe(true)
+    })
+
+    it('rejects an empty or unbounded batch', () => {
+      expect(schema.safeParse({ names: [] }).success).toBe(false)
+      expect(schema.safeParse({ names: Array.from({ length: 501 }, () => 'v') }).success).toBe(
+        false
+      )
+    })
+  })
+
   describe('stacks:create', () => {
     const schema = ipcRequestSchemas['stacks:create']
 

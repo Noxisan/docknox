@@ -1,6 +1,7 @@
 import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
 import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { HubImage } from './types/hub'
+import type { VolumePruneScope, VolumeSummary } from './types/volume'
 import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
@@ -37,6 +38,10 @@ export const IPC_CHANNELS = {
   IMAGES_LIST: 'images:list',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
+
+  VOLUMES_LIST: 'volumes:list',
+  VOLUMES_REQUEST_REMOVE: 'volumes:request-remove',
+  VOLUMES_REQUEST_PRUNE: 'volumes:request-prune',
 
   /** Builds a reviewed blueprint into running containers (§7 — explicit intent, no guard). */
   STACKS_CREATE: 'stacks:create',
@@ -85,6 +90,10 @@ export interface IpcResponseMap {
   'images:list': Result<readonly ImageSummary[], DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'volumes:list': Result<readonly VolumeSummary[], DockerError>
+  'volumes:request-remove': Result<DangerPlan, DockerError>
+  'volumes:request-prune': Result<DangerPlan, DockerError>
 
   'stacks:create': Result<StackResult, DockerError>
   'hub:search': Result<readonly HubImage[], DockerError>
@@ -140,6 +149,12 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly volumes: {
+    list(): Promise<Result<readonly VolumeSummary[], DockerError>>
+    /** Asks for permission to remove; a volume's data has no other copy (§7). */
+    requestRemove(input: { names: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
+    requestPrune(input: { scope: VolumePruneScope }): Promise<Result<DangerPlan, DockerError>>
   }
   readonly stacks: {
     /**

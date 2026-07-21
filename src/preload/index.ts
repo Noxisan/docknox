@@ -122,6 +122,12 @@ const api: DocknoxApi = {
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
   },
 
+  volumes: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_LIST),
+    requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_REQUEST_REMOVE, input),
+    requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_REQUEST_PRUNE, input)
+  },
+
   stacks: {
     create: (blueprint: StackBlueprint) =>
       ipcRenderer.invoke(IPC_CHANNELS.STACKS_CREATE, { blueprint }),

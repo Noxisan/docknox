@@ -129,6 +129,10 @@ export const ipcRequestSchemas = {
   // arbitrary deletion list under the cover of a prune.
   'images:request-prune': z.strictObject({ scope: z.enum(['dangling', 'unused']) }),
 
+  'volumes:list': z.void(),
+  'volumes:request-remove': z.strictObject({ names: idListSchema }),
+  'volumes:request-prune': z.strictObject({ scope: z.enum(['anonymous', 'unused']) }),
+
   'stacks:create': z.strictObject({ blueprint: blueprintSchema }),
   // Bounded so a runaway input cannot become a giant outbound request (§8).
   'hub:search': z.strictObject({ query: z.string().min(1).max(120) }),
