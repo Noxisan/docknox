@@ -8,7 +8,7 @@ import { create } from 'zustand'
  * deliberately: two panels competing for the same edge of the window would be noise, and
  * they are two views of one container rather than two separate things.
  */
-export type PanelView = 'details' | 'logs'
+export type PanelView = 'details' | 'logs' | 'stats'
 
 export interface PanelTarget {
   readonly id: string

@@ -9,11 +9,12 @@ import type { EngineTransport } from './engine'
  * can always be torn down precisely.
  */
 
-/** Extended as stats and exec land; the plumbing is shape-agnostic. */
+/** Extended as exec lands; the plumbing is shape-agnostic. */
 export type StreamRequest =
   | { readonly kind: 'events' }
   /** `tail` is how much history the engine replays before following live output. */
   | { readonly kind: 'logs'; readonly containerId: string; readonly tail: number }
+  | { readonly kind: 'stats'; readonly containerId: string }
 
 export type StreamKind = StreamRequest['kind']
 
@@ -40,11 +41,34 @@ export interface LogLine {
   readonly text: string
 }
 
+/**
+ * One sample of a container's resource use.
+ *
+ * The engine reports raw counters; these are the derived figures a person reads. CPU is a
+ * percentage of the whole host across all cores, matching what `docker stats` prints.
+ */
+export interface ContainerStats {
+  readonly cpuPercent: number
+  /** Working set: usage minus reclaimable page cache, which is what the process really holds. */
+  readonly memoryBytes: number
+  /** The container's limit, or the host's memory when it has none. */
+  readonly memoryLimitBytes: number
+  readonly memoryPercent: number
+  readonly networkRxBytes: number
+  readonly networkTxBytes: number
+  readonly blockReadBytes: number
+  readonly blockWriteBytes: number
+  /** Processes inside the container; 0 when the engine does not report it. */
+  readonly pids: number
+  readonly sampledAtMs: number
+}
+
 export type StreamFrame =
   | { readonly type: 'open' }
   | { readonly type: 'event'; readonly event: EngineEvent }
   /** Lines are batched per engine chunk so a chatty container costs one message, not one per line. */
   | { readonly type: 'log'; readonly lines: readonly LogLine[] }
+  | { readonly type: 'stats'; readonly stats: ContainerStats }
   /** The engine stream failed; the subscription is finished and will send nothing more. */
   | { readonly type: 'error'; readonly error: DockerError }
   | { readonly type: 'closed' }

@@ -3,7 +3,12 @@ import type { MessagePortMain } from 'electron'
 import type { EngineTransport } from '@shared/types/engine'
 import type { StreamFrame, StreamRequest, WorkerCommand, WorkerNotice } from '@shared/types/stream'
 import { toDockerError } from '../docker/errors'
-import { createEventDecoder, createLogDecoder, type FrameDecoder } from '../streams/decoders'
+import {
+  createEventDecoder,
+  createLogDecoder,
+  createStatsDecoder,
+  type FrameDecoder
+} from '../streams/decoders'
 
 /**
  * Stream worker (§3).
@@ -47,13 +52,20 @@ function notify(notice: WorkerNotice): void {
 /**
  * Which subscribers may share one engine stream.
  *
- * Events are a broadcast: every watcher wants the same frames from the moment they attach,
- * so one connection serves all of them. Logs are not — a viewer opening a log stream
- * expects its own `tail` of history replayed, which a stream already in flight cannot give
- * it. So log streams are keyed per subscription and never shared.
+ * Events and stats are broadcasts: every watcher wants the same samples from the moment
+ * they attach, so one engine connection serves all of them. Logs are not — a viewer opening
+ * a log stream expects its own `tail` of history replayed, which a stream already in flight
+ * cannot give it. So log streams are keyed per subscription and never shared.
  */
 function streamKey(subscriptionId: string, request: StreamRequest): string {
-  return request.kind === 'events' ? 'events' : `logs:${subscriptionId}`
+  switch (request.kind) {
+    case 'events':
+      return 'events'
+    case 'stats':
+      return `stats:${request.containerId}`
+    case 'logs':
+      return `logs:${subscriptionId}`
+  }
 }
 
 function send(port: MessagePortMain, frame: StreamFrame): void {
@@ -82,6 +94,12 @@ async function openEngineStream(
   if (request.kind === 'events') {
     const raw = await engine.getEvents({})
     return { stream: raw as unknown as NodeStream, decoder: createEventDecoder() }
+  }
+
+  if (request.kind === 'stats') {
+    // `stream: true` keeps the engine sampling roughly once a second until we let go.
+    const raw = await engine.getContainer(request.containerId).stats({ stream: true })
+    return { stream: raw as unknown as NodeStream, decoder: createStatsDecoder() }
   }
 
   const container = engine.getContainer(request.containerId)

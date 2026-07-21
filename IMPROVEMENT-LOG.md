@@ -36,6 +36,45 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 3 — live container stats (2026-07-21)
+
+**Why this, not exec:** the log said exec next, but exec needs a new runtime dependency
+*and* bidirectional worker plumbing, and its first half ships nothing a user can see. Stats
+reuses the streaming pattern already built, adds no dependency, and drops straight into the
+panel from iteration 2. Higher value per unit of risk; exec keeps its place after it.
+
+**Changed**
+
+- `createStatsDecoder` plus the arithmetic that makes engine counters readable: CPU as a
+  percentage of the whole host (delta against the previous sample, scaled by cores) and
+  memory as a working set (raw `usage` counts reclaimable page cache, which makes an idle
+  container look like it holds hundreds of megabytes — cgroup v2 calls it `inactive_file`,
+  v1 `cache`).
+- Stats streams are **shared per container**, unlike logs. Every watcher wants the same
+  samples from the moment they attach, so one engine connection serves all of them; logs
+  stay per-subscription because a joiner expects its own `tail` replayed.
+- `StatsPanel` as a third tab: CPU, memory against limit, network and disk totals, a CPU
+  sparkline drawn from the session's own samples, and process count. Values update in place
+  with tabular figures so nothing shifts as they change.
+
+**Verified:** 377 tests (17 new), typecheck, lint, build clean. Sampled the running Shopware
+container on the live engine: 1190 MB of 33.6 GB (3.5%), 157 processes, real CPU deltas.
+
+**A test caught a real bug in my own code.** With `precpu_stats` absent — the first sample of
+any stream — the delta was computed against zero, measuring usage against the machine's
+entire uptime and producing a confident, fabricated 8%. Now returns 0, because there is no
+rate without a baseline. The live run shows exactly that: first sample 0.00%, then 2.12%.
+This is the kind of error that never surfaces as a crash; it just quietly lies.
+
+**Next up**
+
+1. **Exec terminal** — transport first (worker streams are one-way today), then xterm.js UI.
+   The dependency is already named in the project's own stack, so it is pre-sanctioned.
+2. **Persistence** — `better-sqlite3` for saved connections and UI prefs; still unused, so
+   nothing survives a restart.
+3. **Stats in the container list** — a CPU column now that the plumbing exists.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 2 — container details (2026-07-21)
 
 **Why this:** `containers:inspect` was fully built and unreachable — channel, Zod schema,

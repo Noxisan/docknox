@@ -429,6 +429,7 @@
     "views": "Panel views",
     "details": "Details",
     "logs": "Logs",
+    "stats": "Stats",
     "detailsFor": "Details for {{name}}",
     "close": "Close panel",
     "loading": "Reading container details…",
@@ -460,7 +461,23 @@
     "noEnv": "No environment variables set.",
     "envHidden": "Names only. Values are never sent to the interface, since container environments routinely hold credentials.",
     "readOnly": "read-only",
-    "readWrite": "read-write"
+    "readWrite": "read-write",
+    "statsFor": "Resource use for {{name}}",
+    "statsWaiting": "Waiting for the first sample…",
+    "statsNone": "This container reports no resource use — it is not running.",
+    "metrics": {
+      "cpu": "CPU",
+      "cpuHint": "of the whole host",
+      "memory": "Memory",
+      "ofLimit": "{{percent}} % of {{limit}}",
+      "network": "Network",
+      "block": "Disk",
+      "cpuTrace": "CPU, last minute",
+      "samples_one": "{{count}} sample",
+      "samples_other": "{{count}} samples",
+      "processes_one": "{{count}} process inside the container",
+      "processes_other": "{{count}} processes inside the container"
+    }
   },
   "danger": {
     "title": {

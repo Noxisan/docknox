@@ -1,5 +1,5 @@
 import { StringDecoder } from 'node:string_decoder'
-import type { EngineEvent, LogLine, StreamFrame } from '@shared/types/stream'
+import type { ContainerStats, EngineEvent, LogLine, StreamFrame } from '@shared/types/stream'
 
 /**
  * Wire decoders for engine streams (§6).
@@ -183,6 +183,137 @@ export function createLogDecoder(options: { readonly tty: boolean }): FrameDecod
       pending = Buffer.alloc(0)
 
       return lines.length === 0 ? [] : [{ type: 'log', lines }]
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------- stats */
+
+interface RawCpu {
+  cpu_usage?: { total_usage?: number }
+  system_cpu_usage?: number
+  online_cpus?: number
+}
+
+interface RawStats {
+  cpu_stats?: RawCpu
+  precpu_stats?: RawCpu
+  memory_stats?: {
+    usage?: number
+    limit?: number
+    stats?: Record<string, number>
+  }
+  networks?: Record<string, { rx_bytes?: number; tx_bytes?: number }> | null
+  blkio_stats?: { io_service_bytes_recursive?: { op?: string; value?: number }[] | null } | null
+  pids_stats?: { current?: number }
+}
+
+function num(value: number | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
+/**
+ * CPU as a percentage of the whole host, the way `docker stats` reports it.
+ *
+ * The engine gives cumulative counters, so a sample on its own means nothing — the figure
+ * comes from the delta against the previous sample, scaled by core count. The very first
+ * sample of a stream has no meaningful delta, and a restarted container can report a
+ * counter that went backwards; both yield 0 rather than a nonsense spike.
+ */
+export function cpuPercent(raw: RawStats): number {
+  const previousSystem = num(raw.precpu_stats?.system_cpu_usage)
+  // No previous sample means no rate to compute. Treating an absent baseline as zero would
+  // measure the delta against the machine's entire uptime and invent a plausible number.
+  if (previousSystem <= 0) return 0
+
+  const cpuDelta =
+    num(raw.cpu_stats?.cpu_usage?.total_usage) - num(raw.precpu_stats?.cpu_usage?.total_usage)
+  const systemDelta = num(raw.cpu_stats?.system_cpu_usage) - previousSystem
+  if (cpuDelta <= 0 || systemDelta <= 0) return 0
+
+  const cores = num(raw.cpu_stats?.online_cpus) || 1
+  return (cpuDelta / systemDelta) * cores * 100
+}
+
+/**
+ * The memory a container actually holds.
+ *
+ * Raw `usage` counts reclaimable page cache, which makes an idle container look like it is
+ * consuming hundreds of megabytes. cgroup v2 reports that as `inactive_file`, v1 as
+ * `cache`; subtracting it gives the working set the CLI shows.
+ */
+export function workingSetBytes(raw: RawStats): number {
+  const usage = num(raw.memory_stats?.usage)
+  const stats = raw.memory_stats?.stats ?? {}
+  const reclaimable = num(stats['inactive_file']) || num(stats['cache'])
+  return Math.max(0, usage - reclaimable)
+}
+
+export function mapStats(raw: RawStats, sampledAtMs: number): ContainerStats {
+  const memoryBytes = workingSetBytes(raw)
+  const memoryLimitBytes = num(raw.memory_stats?.limit)
+
+  let networkRxBytes = 0
+  let networkTxBytes = 0
+  for (const iface of Object.values(raw.networks ?? {})) {
+    networkRxBytes += num(iface.rx_bytes)
+    networkTxBytes += num(iface.tx_bytes)
+  }
+
+  let blockReadBytes = 0
+  let blockWriteBytes = 0
+  for (const entry of raw.blkio_stats?.io_service_bytes_recursive ?? []) {
+    const op = (entry.op ?? '').toLowerCase()
+    if (op === 'read') blockReadBytes += num(entry.value)
+    else if (op === 'write') blockWriteBytes += num(entry.value)
+  }
+
+  return {
+    cpuPercent: cpuPercent(raw),
+    memoryBytes,
+    memoryLimitBytes,
+    memoryPercent: memoryLimitBytes > 0 ? (memoryBytes / memoryLimitBytes) * 100 : 0,
+    networkRxBytes,
+    networkTxBytes,
+    blockReadBytes,
+    blockWriteBytes,
+    pids: num(raw.pids_stats?.current),
+    sampledAtMs
+  }
+}
+
+/**
+ * Decodes the engine's stats stream, which is newline-delimited JSON at roughly one sample
+ * per second. Each sample already carries the previous one, so no state is kept here.
+ */
+export function createStatsDecoder(now: () => number = Date.now): FrameDecoder {
+  const text = new StringDecoder('utf8')
+  let partial = ''
+
+  function consume(input: string): StreamFrame[] {
+    partial += input
+    const lines = partial.split('\n')
+    partial = lines.pop() ?? ''
+
+    const frames: StreamFrame[] = []
+    for (const line of lines) {
+      const trimmed = line.trim()
+      if (trimmed.length === 0) continue
+      try {
+        frames.push({ type: 'stats', stats: mapStats(JSON.parse(trimmed) as RawStats, now()) })
+      } catch {
+        // A malformed sample is skipped; the next one is a second away.
+      }
+    }
+    return frames
+  }
+
+  return {
+    push: (chunk) => consume(text.write(chunk)),
+    flush: () => {
+      partial = ''
+      text.end()
+      return []
     }
   }
 }

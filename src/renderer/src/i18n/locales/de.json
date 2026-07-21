@@ -429,6 +429,7 @@
     "views": "Panel-Ansichten",
     "details": "Details",
     "logs": "Logs",
+    "stats": "Auslastung",
     "detailsFor": "Details zu {{name}}",
     "close": "Panel schließen",
     "loading": "Container-Details werden gelesen…",
@@ -460,7 +461,23 @@
     "noEnv": "Keine Umgebungsvariablen gesetzt.",
     "envHidden": "Nur Namen. Werte werden nie an die Oberfläche gesendet, da Container-Umgebungen regelmäßig Zugangsdaten enthalten.",
     "readOnly": "nur lesen",
-    "readWrite": "lesen und schreiben"
+    "readWrite": "lesen und schreiben",
+    "statsFor": "Auslastung von {{name}}",
+    "statsWaiting": "Warte auf den ersten Messwert…",
+    "statsNone": "Dieser Container meldet keine Auslastung — er läuft nicht.",
+    "metrics": {
+      "cpu": "CPU",
+      "cpuHint": "des gesamten Hosts",
+      "memory": "Speicher",
+      "ofLimit": "{{percent}} % von {{limit}}",
+      "network": "Netzwerk",
+      "block": "Festplatte",
+      "cpuTrace": "CPU, letzte Minute",
+      "samples_one": "{{count}} Messwert",
+      "samples_other": "{{count}} Messwerte",
+      "processes_one": "{{count}} Prozess im Container",
+      "processes_other": "{{count}} Prozesse im Container"
+    }
   },
   "danger": {
     "title": {

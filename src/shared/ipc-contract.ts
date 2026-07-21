@@ -35,7 +35,8 @@ const streamRequestSchema = z.discriminatedUnion('kind', [
     // Replaying an unbounded history would hand the renderer a stall dressed up as a
     // stream; the viewer keeps a comparable window in memory anyway.
     tail: z.number().int().min(0).max(5000)
-  })
+  }),
+  z.strictObject({ kind: z.literal('stats'), containerId: idSchema })
 ])
 
 /**
