@@ -4,6 +4,7 @@ import type { ConnectionState } from '@shared/types/engine'
 import type { ContainerAction } from '@shared/types/container'
 import type { StreamFrame, StreamRequest } from '@shared/types/stream'
 import type { StackBlueprint, StackProgress } from '@shared/types/stack'
+import type { ComposeAction } from '@shared/types/compose'
 import type { DockerError } from '@shared/types/docker-error'
 import type { Result } from '@shared/types/result'
 
@@ -120,6 +121,12 @@ const api: DocknoxApi = {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_LIST),
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, input),
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
+  },
+
+  compose: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.COMPOSE_LIST),
+    act: (action: ComposeAction) => ipcRenderer.invoke(IPC_CHANNELS.COMPOSE_ACT, { action }),
+    requestDown: (input) => ipcRenderer.invoke(IPC_CHANNELS.COMPOSE_REQUEST_DOWN, input)
   },
 
   networks: {

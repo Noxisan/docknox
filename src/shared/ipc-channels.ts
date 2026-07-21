@@ -3,6 +3,7 @@ import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { HubImage } from './types/hub'
 import type { VolumePruneScope, VolumeSummary } from './types/volume'
 import type { NetworkSummary } from './types/network'
+import type { ComposeAction, ComposeProject } from './types/compose'
 import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
@@ -39,6 +40,11 @@ export const IPC_CHANNELS = {
   IMAGES_LIST: 'images:list',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
+
+  COMPOSE_LIST: 'compose:list',
+  /** Run-state only: start, stop, restart. Taking a project down is not reachable here (§7). */
+  COMPOSE_ACT: 'compose:act',
+  COMPOSE_REQUEST_DOWN: 'compose:request-down',
 
   NETWORKS_LIST: 'networks:list',
   NETWORKS_REQUEST_REMOVE: 'networks:request-remove',
@@ -95,6 +101,10 @@ export interface IpcResponseMap {
   'images:list': Result<readonly ImageSummary[], DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'compose:list': Result<readonly ComposeProject[], DockerError>
+  'compose:act': Result<void, DockerError>
+  'compose:request-down': Result<DangerPlan, DockerError>
 
   'networks:list': Result<readonly NetworkSummary[], DockerError>
   'networks:request-remove': Result<DangerPlan, DockerError>
@@ -158,6 +168,15 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly compose: {
+    list(): Promise<Result<readonly ComposeProject[], DockerError>>
+    act(action: ComposeAction): Promise<Result<void, DockerError>>
+    /** Asks for a plan enumerating every container, network and volume that would go. */
+    requestDown(input: {
+      project: string
+      removeVolumes: boolean
+    }): Promise<Result<DangerPlan, DockerError>>
   }
   readonly networks: {
     list(): Promise<Result<readonly NetworkSummary[], DockerError>>

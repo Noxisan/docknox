@@ -129,6 +129,18 @@ export const ipcRequestSchemas = {
   // arbitrary deletion list under the cover of a prune.
   'images:request-prune': z.strictObject({ scope: z.enum(['dangling', 'unused']) }),
 
+  'compose:list': z.void(),
+  'compose:act': z.strictObject({
+    action: z.strictObject({
+      kind: z.enum(['start', 'stop', 'restart']),
+      project: composeNameSchema
+    })
+  }),
+  'compose:request-down': z.strictObject({
+    project: composeNameSchema,
+    removeVolumes: z.boolean()
+  }),
+
   'networks:list': z.void(),
   'networks:request-remove': z.strictObject({ ids: idListSchema }),
   'networks:request-prune': z.void(),

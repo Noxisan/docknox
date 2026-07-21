@@ -6,6 +6,7 @@ import { ConnectionManager } from './docker/connection'
 import { createContainerService } from './docker/containers'
 import { createImageService } from './docker/images'
 import { createStackService } from './docker/stacks'
+import { createComposeService } from './docker/compose'
 import { createNetworkService } from './docker/networks'
 import { createVolumeService } from './docker/volumes'
 import { DangerGuard } from './docker/guard/danger-guard'
@@ -21,6 +22,7 @@ const manager = new ConnectionManager()
 const guard = new DangerGuard()
 const containers = createContainerService(guard)
 const images = createImageService(guard)
+const compose = createComposeService(guard)
 const networks = createNetworkService(guard)
 const volumes = createVolumeService(guard)
 const stacks = createStackService()
@@ -187,7 +189,17 @@ void app.whenReady().then(async () => {
     applySecurityPolicies()
     startup.complete('security')
 
-    registerIpcHandlers({ manager, containers, images, networks, volumes, stacks, guard, hub })
+    registerIpcHandlers({
+      manager,
+      containers,
+      images,
+      compose,
+      networks,
+      volumes,
+      stacks,
+      guard,
+      hub
+    })
     manager.subscribe(broadcastConnectionState)
     manager.subscribe(syncStreamWorker)
     startup.complete('ipc')
