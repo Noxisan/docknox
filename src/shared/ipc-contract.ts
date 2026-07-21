@@ -28,7 +28,14 @@ const containerActionSchema = z.discriminatedUnion('kind', [
 ])
 
 const streamRequestSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('events') })
+  z.strictObject({ kind: z.literal('events') }),
+  z.strictObject({
+    kind: z.literal('logs'),
+    containerId: idSchema,
+    // Replaying an unbounded history would hand the renderer a stall dressed up as a
+    // stream; the viewer keeps a comparable window in memory anyway.
+    tail: z.number().int().min(0).max(5000)
+  })
 ])
 
 export const ipcRequestSchemas = {

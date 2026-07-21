@@ -171,5 +171,29 @@ describe('destructive request schemas', () => {
         false
       )
     })
+
+    const logs = (request: Record<string, unknown>): boolean =>
+      schema.safeParse({ subscriptionId: TOKEN, request }).success
+
+    it('accepts a log subscription', () => {
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 500 })).toBe(true)
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 0 })).toBe(true)
+    })
+
+    it('rejects a log subscription without a container', () => {
+      expect(logs({ kind: 'logs', tail: 500 })).toBe(false)
+      expect(logs({ kind: 'logs', containerId: '', tail: 500 })).toBe(false)
+    })
+
+    it('rejects a tail that is negative, fractional or unbounded', () => {
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: -1 })).toBe(false)
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 1.5 })).toBe(false)
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 5001 })).toBe(false)
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 'all' })).toBe(false)
+    })
+
+    it('rejects extra keys smuggled into a log subscription', () => {
+      expect(logs({ kind: 'logs', containerId: 'abc123', tail: 10, since: 0 })).toBe(false)
+    })
   })
 })

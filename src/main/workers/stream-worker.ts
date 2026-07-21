@@ -1,14 +1,9 @@
 import Docker from 'dockerode'
 import type { MessagePortMain } from 'electron'
 import type { EngineTransport } from '@shared/types/engine'
-import type {
-  EngineEvent,
-  StreamFrame,
-  StreamRequest,
-  WorkerCommand,
-  WorkerNotice
-} from '@shared/types/stream'
+import type { StreamFrame, StreamRequest, WorkerCommand, WorkerNotice } from '@shared/types/stream'
 import { toDockerError } from '../docker/errors'
+import { createEventDecoder, createLogDecoder, type FrameDecoder } from '../streams/decoders'
 
 /**
  * Stream worker (§3).
@@ -31,10 +26,10 @@ interface NodeStream {
 
 interface SharedStream {
   readonly key: string
+  readonly request: StreamRequest
   stream: NodeStream | undefined
+  decoder: FrameDecoder | undefined
   readonly subscribers: Map<string, MessagePortMain>
-  /** Buffers partial lines between chunks — JSON objects can straddle a chunk boundary. */
-  buffer: string
   closed: boolean
 }
 
@@ -49,8 +44,16 @@ function notify(notice: WorkerNotice): void {
   parentPort.postMessage(notice)
 }
 
-function streamKey(request: StreamRequest): string {
-  return request.kind
+/**
+ * Which subscribers may share one engine stream.
+ *
+ * Events are a broadcast: every watcher wants the same frames from the moment they attach,
+ * so one connection serves all of them. Logs are not — a viewer opening a log stream
+ * expects its own `tail` of history replayed, which a stream already in flight cannot give
+ * it. So log streams are keyed per subscription and never shared.
+ */
+function streamKey(subscriptionId: string, request: StreamRequest): string {
+  return request.kind === 'events' ? 'events' : `logs:${subscriptionId}`
 }
 
 function send(port: MessagePortMain, frame: StreamFrame): void {
@@ -67,48 +70,40 @@ function broadcast(shared: SharedStream, frame: StreamFrame): void {
   }
 }
 
-let eventSequence = 0
-
-function toEngineEvent(raw: Record<string, unknown>): EngineEvent {
-  const actor = (raw['Actor'] ?? {}) as { ID?: string; Attributes?: Record<string, string> }
-  const timeNano = typeof raw['timeNano'] === 'number' ? raw['timeNano'] : undefined
-  const time = typeof raw['time'] === 'number' ? raw['time'] : undefined
-
-  eventSequence += 1
-
-  return {
-    // The engine can emit several events in the same nanosecond, so a local sequence
-    // guarantees the id is actually unique for keying.
-    id: `${String(timeNano ?? time ?? 0)}-${eventSequence}`,
-    type: typeof raw['Type'] === 'string' ? raw['Type'] : 'unknown',
-    action: typeof raw['Action'] === 'string' ? raw['Action'] : 'unknown',
-    actorId: actor.ID ?? '',
-    actorName: actor.Attributes?.['name'],
-    timestampMs: timeNano !== undefined ? Math.floor(timeNano / 1e6) : (time ?? 0) * 1000
-  }
+function broadcastAll(shared: SharedStream, frames: readonly StreamFrame[]): void {
+  for (const frame of frames) broadcast(shared, frame)
 }
 
-function handleChunk(shared: SharedStream, chunk: Buffer): void {
-  shared.buffer += chunk.toString('utf8')
-
-  // The engine emits newline-delimited JSON; the final fragment stays buffered.
-  const lines = shared.buffer.split('\n')
-  shared.buffer = lines.pop() ?? ''
-
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (trimmed.length === 0) continue
-    try {
-      const parsed = JSON.parse(trimmed) as Record<string, unknown>
-      broadcast(shared, { type: 'event', event: toEngineEvent(parsed) })
-    } catch {
-      // A malformed frame is skipped rather than killing an otherwise healthy stream.
-    }
+/** Opens the engine stream for a request and builds the decoder that matches its wire format. */
+async function openEngineStream(
+  engine: Docker,
+  request: StreamRequest
+): Promise<{ stream: NodeStream; decoder: FrameDecoder }> {
+  if (request.kind === 'events') {
+    const raw = await engine.getEvents({})
+    return { stream: raw as unknown as NodeStream, decoder: createEventDecoder() }
   }
+
+  const container = engine.getContainer(request.containerId)
+  // Whether output is multiplexed depends on the container's TTY setting, so the decoder
+  // cannot be chosen until the engine has told us which shape to expect.
+  const inspected = (await container.inspect()) as { Config?: { Tty?: boolean } }
+  const tty = inspected.Config?.Tty === true
+
+  const raw = await container.logs({
+    follow: true,
+    stdout: true,
+    stderr: true,
+    tail: request.tail,
+    timestamps: true
+  })
+
+  return { stream: raw as unknown as NodeStream, decoder: createLogDecoder({ tty }) }
 }
 
 async function openStream(shared: SharedStream): Promise<void> {
-  if (client === undefined) {
+  const engine = client
+  if (engine === undefined) {
     broadcast(shared, {
       type: 'error',
       error: {
@@ -121,18 +116,29 @@ async function openStream(shared: SharedStream): Promise<void> {
   }
 
   try {
-    const raw = await client.getEvents({})
-    const stream = raw as unknown as NodeStream
+    const { stream, decoder } = await openEngineStream(engine, shared.request)
+
+    // The last subscriber may have left while the engine was being asked; nothing should
+    // be attached to a stream nobody is listening to.
+    if (shared.closed || shared.subscribers.size === 0) {
+      stream.destroy()
+      return
+    }
+
     shared.stream = stream
+    shared.decoder = decoder
 
     stream.on('data', (chunk) => {
-      handleChunk(shared, chunk)
+      broadcastAll(shared, decoder.push(chunk))
     })
     stream.on('error', (error) => {
       broadcast(shared, { type: 'error', error: toDockerError(error) })
       teardownStream(shared.key)
     })
     stream.on('end', () => {
+      // A container that exits ends its log stream; the tail of a partial line is still
+      // real output and must not be swallowed by teardown.
+      broadcastAll(shared, decoder.flush())
       broadcast(shared, { type: 'closed' })
       teardownStream(shared.key)
     })
@@ -156,6 +162,7 @@ function teardownStream(key: string): void {
   shared.closed = true
   shared.stream?.destroy()
   shared.stream = undefined
+  shared.decoder = undefined
 
   for (const [subscriptionId, port] of shared.subscribers) {
     port.close()
@@ -167,14 +174,21 @@ function teardownStream(key: string): void {
 }
 
 function subscribe(subscriptionId: string, request: StreamRequest, port: MessagePortMain): void {
-  const key = streamKey(request)
+  const key = streamKey(subscriptionId, request)
   port.start()
 
   let shared = streams.get(key)
   const isNew = shared === undefined
 
   if (shared === undefined) {
-    shared = { key, stream: undefined, subscribers: new Map(), buffer: '', closed: false }
+    shared = {
+      key,
+      request,
+      stream: undefined,
+      decoder: undefined,
+      subscribers: new Map(),
+      closed: false
+    }
     streams.set(key, shared)
   }
 
