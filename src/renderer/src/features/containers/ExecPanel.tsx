@@ -22,8 +22,16 @@ import '@xterm/xterm/css/xterm.css'
  * because a shell that silently comes back is not the same shell.
  */
 
-/** `sh` exists in every image worth execing into; `bash` is the nicer one when present. */
-const SHELLS = ['/bin/sh', '/bin/bash', '/bin/ash'] as const
+/**
+ * What "Auto" tries, in order: the nicest shell first, then the ones that are always there.
+ * bash on Debian-ish images, sh everywhere, ash on Alpine.
+ */
+const AUTO_SHELLS = ['/bin/bash', '/bin/sh', '/bin/ash'] as const
+
+/** Explicit choices, for when a specific shell is wanted rather than the best available. */
+const SHELL_CHOICES = ['auto', ...AUTO_SHELLS] as const
+
+type ShellChoice = (typeof SHELL_CHOICES)[number]
 
 export function ExecPanel({
   containerId,
@@ -41,7 +49,9 @@ export function ExecPanel({
 
   const host = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
-  const [shell, setShell] = useState<string>(SHELLS[0])
+  const [choice, setChoice] = useState<ShellChoice>('auto')
+  // Which shell the engine actually accepted, reported once the session opens.
+  const [shell, setShell] = useState<string | undefined>(undefined)
   const [error, setError] = useState<DockerError | undefined>(undefined)
   const [exitCode, setExitCode] = useState<number | undefined>(undefined)
   const [running, setRunning] = useState(false)
@@ -89,12 +99,20 @@ export function ExecPanel({
     setRunning(true)
     setExitCode(undefined)
     setError(undefined)
+    setShell(undefined)
 
     void window.docknox.streams
       .subscribe(
-        { kind: 'exec', containerId, command: [shell], cols: terminal.cols, rows: terminal.rows },
+        {
+          kind: 'exec',
+          containerId,
+          shells: choice === 'auto' ? [...AUTO_SHELLS] : [choice],
+          cols: terminal.cols,
+          rows: terminal.rows
+        },
         (frame) => {
-          if (frame.type === 'exec-output') terminal.write(frame.data)
+          if (frame.type === 'exec-ready') setShell(frame.shell)
+          else if (frame.type === 'exec-output') terminal.write(frame.data)
           else if (frame.type === 'exec-exit') {
             setExitCode(frame.exitCode)
             setRunning(false)
@@ -132,7 +150,7 @@ export function ExecPanel({
       subscription?.dispose()
       terminal.dispose()
     }
-  }, [containerId, shell])
+  }, [containerId, choice])
 
   return (
     <aside
@@ -142,11 +160,13 @@ export function ExecPanel({
       <PanelHeader
         title={containerName}
         subtitle={
-          running
+          running && shell !== undefined
             ? t('panel.execRunning', { shell })
-            : exitCode === undefined
-              ? t('panel.exec')
-              : t('panel.execExited', { code: exitCode })
+            : running
+              ? t('panel.execConnecting')
+              : exitCode === undefined
+                ? t('panel.exec')
+                : t('panel.execExited', { code: exitCode })
         }
         view="exec"
         running={containerRunning}
@@ -159,15 +179,15 @@ export function ExecPanel({
             </label>
             <select
               id="exec-shell"
-              value={shell}
+              value={choice}
               onChange={(e) => {
-                setShell(e.target.value)
+                setChoice(e.target.value as ShellChoice)
               }}
               className="dk-mono rounded border border-border-subtle bg-surface-base px-1.5 py-0.5 text-[11px] text-text-primary focus:border-accent"
             >
-              {SHELLS.map((candidate) => (
+              {SHELL_CHOICES.map((candidate) => (
                 <option key={candidate} value={candidate}>
-                  {candidate}
+                  {candidate === 'auto' ? t('panel.execAuto') : candidate}
                 </option>
               ))}
             </select>
@@ -187,7 +207,8 @@ export function ExecPanel({
             className="mt-0.5 shrink-0 text-status-error"
           />
           <p className="text-text-primary">
-            {describeError(error)} {t('panel.execShellHint')}
+            {describeError(error)}{' '}
+            {choice === 'auto' ? t('panel.execNoShell') : t('panel.execShellHint')}
           </p>
         </div>
       ) : null}

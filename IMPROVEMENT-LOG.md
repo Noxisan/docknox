@@ -36,6 +36,59 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 10 — the terminal picks a shell that exists (2026-07-21)
+
+**Why this:** the terminal made the operator guess. Pick `/bin/bash`, and on an Alpine image
+you get the engine's "no such file or directory" and a hint to try another. The app knows
+the candidates; it should try them.
+
+**The interesting part: my first implementation was wrong, and the tests agreed with it.**
+
+The obvious design is to start the session and catch the failure. I built that, wrote six
+unit tests against a fake that threw for a missing shell, and all of them passed. Then I
+checked the premise against a live engine:
+
+```
+ASSUMPTION BROKEN: starting a missing binary resolved
+fallback: tried [/bin/docknox-definitely-absent] -> connected via /bin/docknox-definitely-absent
+```
+
+The engine *accepts* the start of an exec whose binary is missing and reports the failure
+afterwards. Shipped, auto mode would have handed back a dead terminal that looked
+connected — strictly worse than the error it replaced. The tests passed because the fake
+encoded my belief rather than the engine's behaviour, which is the failure mode of any test
+written from an assumption instead of an observation.
+
+**What the engine actually does**, established by probing it: a missing shell leaves
+`Running: false, ExitCode: 127`, and a non-interactive probe (`[shell, '-c', 'exit 0']`)
+returns 127 for absent, 0 for present. Deterministic, no race.
+
+**Changed**
+
+- `selectShell` probes each candidate with a throwaway non-interactive exec and takes the
+  first that exits 0. One fast round trip per candidate buys a definite answer instead of a
+  race against a session that may or may not have died yet. 126 — found but not executable —
+  counts as a no, as does an unreadable exit code.
+- The exec request now carries `shells`, a candidate list, rather than an argv command. That
+  is also a narrower surface: the renderer opens terminals, it does not name arbitrary
+  commands to run.
+- An `exec-ready` frame reports which shell won, so the header says `Connected · /bin/bash`
+  rather than repeating what the user asked for.
+- The picker defaults to Auto (bash → sh → ash) and keeps explicit choices. When nothing is
+  available, the message says so plainly instead of suggesting another guess.
+
+**Verified:** 413 tests (9 rewritten around the real signal), typecheck, lint, build clean.
+Against the live engine: auto resolves to `/bin/bash` in the Shopware container, a missing
+shell placed first is skipped in favour of `/bin/sh`, and a list of only-absent shells is
+refused rather than resolving.
+
+**Next up**
+
+1. **Stats in the container list** — a CPU column, now that the plumbing exists.
+2. **System prune** — `system.prune` is declared among the danger kinds and never
+   implemented; either build it or drop the dead kind.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 9 — Escape stops stealing keypresses it does not own (2026-07-21)
 
 **Why this:** flagged while auditing last iteration, and confirmed by reproducing it before

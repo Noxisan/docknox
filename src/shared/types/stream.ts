@@ -21,7 +21,11 @@ export type StreamRequest =
   | {
       readonly kind: 'exec'
       readonly containerId: string
-      readonly command: readonly string[]
+      /**
+       * Shell paths to try, in preference order. Paths rather than a command line: the
+       * renderer opens terminals, it does not get to name arbitrary commands (§8).
+       */
+      readonly shells: readonly string[]
       readonly cols: number
       readonly rows: number
     }
@@ -79,6 +83,8 @@ export type StreamFrame =
   /** Lines are batched per engine chunk so a chatty container costs one message, not one per line. */
   | { readonly type: 'log'; readonly lines: readonly LogLine[] }
   | { readonly type: 'stats'; readonly stats: ContainerStats }
+  /** Which shell actually started, once a candidate has been accepted. */
+  | { readonly type: 'exec-ready'; readonly shell: string }
   /** Raw terminal output, already decoded to text. */
   | { readonly type: 'exec-output'; readonly data: string }
   /** The command finished; the session is over and the port will close. */

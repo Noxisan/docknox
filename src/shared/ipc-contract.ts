@@ -40,9 +40,9 @@ const streamRequestSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('exec'),
     containerId: idSchema,
-    // A command is an argv array, never a string to be split by a shell here: bounded in
-    // both length and count so nothing unbounded reaches the engine (§8).
-    command: z.array(z.string().min(1).max(1024)).min(1).max(32),
+    // Shell paths, never a command line to be split here. Bounded in both length and
+    // count so nothing unbounded reaches the engine (§8).
+    shells: z.array(z.string().min(1).max(1024)).min(1).max(8),
     cols: z.number().int().min(1).max(1000),
     rows: z.number().int().min(1).max(1000)
   })

@@ -498,6 +498,9 @@
     "execRunning": "Connected · {{shell}}",
     "execExited": "Session ended with exit code {{code}}",
     "execShell": "Shell",
+    "execAuto": "Auto",
+    "execConnecting": "Opening a shell…",
+    "execNoShell": "This image ships none of bash, sh or ash — there is no shell to attach to.",
     "execShellHint": "Try another shell — some images ship only /bin/sh.",
     "execUnavailable": "Not running — a terminal needs a live container. Start it first."
   },

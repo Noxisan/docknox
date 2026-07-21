@@ -498,6 +498,9 @@
     "execRunning": "Verbunden · {{shell}}",
     "execExited": "Sitzung mit Exit-Code {{code}} beendet",
     "execShell": "Shell",
+    "execAuto": "Automatisch",
+    "execConnecting": "Shell wird geöffnet…",
+    "execNoShell": "Dieses Image bringt weder bash noch sh oder ash mit — es gibt keine Shell zum Verbinden.",
     "execShellHint": "Probiere eine andere Shell — manche Images haben nur /bin/sh.",
     "execUnavailable": "Läuft nicht — ein Terminal braucht einen laufenden Container. Starte ihn zuerst."
   },

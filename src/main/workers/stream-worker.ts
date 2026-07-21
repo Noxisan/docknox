@@ -9,6 +9,7 @@ import type {
   WorkerNotice
 } from '@shared/types/stream'
 import { toDockerError } from '../docker/errors'
+import { selectShell } from '../streams/exec'
 import {
   createEventDecoder,
   createExecDecoder,
@@ -34,6 +35,13 @@ interface NodeStream {
   on(event: 'error', listener: (error: Error) => void): void
   on(event: 'end', listener: () => void): void
   destroy(): void
+}
+
+/** The slice of dockerode's exec handle this worker uses. */
+interface ExecHandle {
+  start(options: object): Promise<unknown>
+  inspect(): Promise<unknown>
+  resize(options: { w: number; h: number }): Promise<unknown>
 }
 
 /** An exec session also accepts keystrokes and terminal resizes. */
@@ -105,21 +113,59 @@ function broadcastAll(shared: SharedStream, frames: readonly StreamFrame[]): voi
   for (const frame of frames) broadcast(shared, frame)
 }
 
+/**
+ * Runs a throwaway command with a candidate shell and reports its exit code.
+ *
+ * Non-interactive on purpose: it must finish on its own so the exit code is readable,
+ * where an interactive session would sit waiting for input that never comes.
+ */
+async function probeShell(
+  container: { exec(options: object): Promise<ExecHandle> },
+  shell: string
+): Promise<number | undefined> {
+  const exec = await container.exec({
+    Cmd: [shell, '-c', 'exit 0'],
+    AttachStdout: true,
+    AttachStderr: true
+  })
+
+  const stream = (await exec.start({})) as unknown as NodeJS.ReadableStream
+  await new Promise<void>((resolve) => {
+    stream.on('end', resolve)
+    stream.on('close', resolve)
+    // Drained rather than read: the probe cares about the exit code, not the output.
+    stream.resume()
+  })
+
+  const inspected = (await exec.inspect()) as { ExitCode?: number | null }
+  return typeof inspected.ExitCode === 'number' ? inspected.ExitCode : undefined
+}
+
 /** Opens the engine stream for a request and builds the decoder that matches its wire format. */
 async function openEngineStream(
   engine: Docker,
   request: StreamRequest
-): Promise<{ stream: NodeStream; decoder: FrameDecoder; session?: ExecSession }> {
+): Promise<{
+  stream: NodeStream
+  decoder: FrameDecoder
+  session?: ExecSession
+  /** Sent alongside `open`, for streams that have something to say about themselves. */
+  openFrame?: StreamFrame
+}> {
   if (request.kind === 'events') {
     const raw = await engine.getEvents({})
     return { stream: raw as unknown as NodeStream, decoder: createEventDecoder() }
   }
 
   if (request.kind === 'exec') {
+    const container = engine.getContainer(request.containerId)
+
+    const shell = await selectShell(request.shells, (candidate) => probeShell(container, candidate))
+
     // A TTY is what makes this a terminal rather than a pipe: it gives the process a
     // controlling terminal, so shells prompt, editors draw, and Ctrl-C reaches the child.
-    const exec = await engine.getContainer(request.containerId).exec({
-      Cmd: [...request.command],
+    const exec = await container.exec({
+      Cmd: [shell],
       AttachStdin: true,
       AttachStdout: true,
       AttachStderr: true,
@@ -137,6 +183,7 @@ async function openEngineStream(
     return {
       stream,
       decoder: createExecDecoder(),
+      openFrame: { type: 'exec-ready', shell },
       session: {
         write: (data) => {
           stream.write(data)
@@ -190,7 +237,7 @@ async function openStream(shared: SharedStream): Promise<void> {
   }
 
   try {
-    const { stream, decoder, session } = await openEngineStream(engine, shared.request)
+    const { stream, decoder, session, openFrame } = await openEngineStream(engine, shared.request)
 
     // The last subscriber may have left while the engine was being asked; nothing should
     // be attached to a stream nobody is listening to.
@@ -235,6 +282,7 @@ async function openStream(shared: SharedStream): Promise<void> {
     })
 
     broadcast(shared, { type: 'open' })
+    if (openFrame !== undefined) broadcast(shared, openFrame)
   } catch (cause) {
     const error = toDockerError(cause)
     broadcast(shared, { type: 'error', error })

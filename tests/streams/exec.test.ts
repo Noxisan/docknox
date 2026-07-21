@@ -64,7 +64,7 @@ describe('exec subscription contract', () => {
     request: {
       kind: 'exec',
       containerId: 'abc123',
-      command: ['/bin/sh'],
+      shells: ['/bin/sh'],
       cols: 80,
       rows: 24,
       ...overrides
@@ -75,14 +75,20 @@ describe('exec subscription contract', () => {
     expect(schema.safeParse(request()).success).toBe(true)
   })
 
-  it('takes a command as argv, never a string to be split later', () => {
-    expect(schema.safeParse(request({ command: '/bin/sh -c whoami' })).success).toBe(false)
+  it('accepts several candidates to try in order', () => {
+    expect(
+      schema.safeParse(request({ shells: ['/bin/bash', '/bin/sh', '/bin/ash'] })).success
+    ).toBe(true)
   })
 
-  it('rejects an empty or unbounded command', () => {
-    expect(schema.safeParse(request({ command: [] })).success).toBe(false)
+  it('takes shell paths, never a command line to be split later', () => {
+    expect(schema.safeParse(request({ shells: '/bin/sh -c whoami' })).success).toBe(false)
+  })
+
+  it('rejects an empty or unbounded candidate list', () => {
+    expect(schema.safeParse(request({ shells: [] })).success).toBe(false)
     expect(
-      schema.safeParse(request({ command: Array.from({ length: 33 }, () => 'x') })).success
+      schema.safeParse(request({ shells: Array.from({ length: 9 }, () => 'x') })).success
     ).toBe(false)
   })
 
