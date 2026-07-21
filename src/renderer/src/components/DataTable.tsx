@@ -91,17 +91,22 @@ export function DataTable({
   children: ReactNode
 }): ReactNode {
   return (
-    <table className="w-full min-w-[58rem] table-fixed border-collapse">
-      <colgroup>
-        {columns.map((width, index) => (
-          // Columns are positional and never reorder, so the index is the identity.
-          <col key={`${index}-${width}`} className={width} />
-        ))}
-      </colgroup>
-      <thead className="sticky top-0 z-10 bg-surface-base text-[11px] tracking-wide text-text-muted">
-        <tr className="border-b border-border-subtle">{head}</tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
+    // The gutter puts the first column's text on the same vertical line as the page title
+    // above it (the row's own ps-3 plus its 2px selection edge make up the rest). A list
+    // that starts a few pixels left of its own heading is what reads as "assembled".
+    <div className="px-2.5">
+      <table className="w-full min-w-[58rem] table-fixed border-collapse">
+        <colgroup>
+          {columns.map((width, index) => (
+            // Columns are positional and never reorder, so the index is the identity.
+            <col key={`${index}-${width}`} className={width} />
+          ))}
+        </colgroup>
+        <thead className="sticky top-0 z-10 bg-surface-base text-[11px] tracking-wide text-text-muted">
+          <tr className="border-b border-border-subtle">{head}</tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
   )
 }

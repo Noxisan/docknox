@@ -6,6 +6,7 @@ import type { StreamFrame, StreamInput, StreamRequest } from '@shared/types/stre
 import type { StackBlueprint, StackProgress } from '@shared/types/stack'
 import type { ComposeAction } from '@shared/types/compose'
 import type { AppSettings } from '@shared/types/settings'
+import type { WindowState } from '@shared/ipc-channels'
 import type { DockerError } from '@shared/types/docker-error'
 import type { Result } from '@shared/types/result'
 
@@ -154,6 +155,22 @@ const api: DocknoxApi = {
     },
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, input),
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
+  },
+
+  window: {
+    minimize: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MINIMIZE),
+    toggleMaximize: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_TOGGLE_MAXIMIZE),
+    close: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_CLOSE),
+    state: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_STATE),
+    onStateChanged: (listener: (state: WindowState) => void) => {
+      const wrapped = (_event: IpcRendererEvent, state: WindowState): void => {
+        listener(state)
+      }
+      ipcRenderer.on(IPC_EVENTS.WINDOW_STATE_CHANGED, wrapped)
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.WINDOW_STATE_CHANGED, wrapped)
+      }
+    }
   },
 
   settings: {

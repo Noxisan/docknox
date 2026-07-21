@@ -47,6 +47,12 @@ export const IPC_CHANNELS = {
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
 
+  /** Window controls, since the app draws its own title bar rather than using the OS one. */
+  WINDOW_MINIMIZE: 'window:minimize',
+  WINDOW_TOGGLE_MAXIMIZE: 'window:toggle-maximize',
+  WINDOW_CLOSE: 'window:close',
+  WINDOW_STATE: 'window:state',
+
   SETTINGS_GET: 'settings:get',
   SETTINGS_UPDATE: 'settings:update',
 
@@ -83,6 +89,8 @@ export const IPC_EVENTS = {
   CONNECTION_CHANGED: 'connection:changed',
   /** Carries a transferred MessagePort for one subscription. */
   STREAM_PORT: 'streams:port',
+  /** The window was maximised or restored, so the control can show the right glyph. */
+  WINDOW_STATE_CHANGED: 'window:state-changed',
   /** Startup progress, sent to the splash window only. */
   STARTUP_PROGRESS: 'startup:progress',
   /** Pull and creation progress while the wizard builds a stack. */
@@ -97,6 +105,11 @@ export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]
 export interface StreamSubscription {
   dispose(): void
   send(input: StreamInput): void
+}
+
+/** What the title bar needs to know about the window it is drawing. */
+export interface WindowState {
+  readonly maximized: boolean
 }
 
 export interface IpcResponseMap {
@@ -121,6 +134,11 @@ export interface IpcResponseMap {
   'images:pull': Result<void, DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'window:minimize': void
+  'window:toggle-maximize': void
+  'window:close': void
+  'window:state': WindowState
 
   'settings:get': AppSettings
   'settings:update': AppSettings
@@ -199,6 +217,14 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly window: {
+    minimize(): Promise<void>
+    toggleMaximize(): Promise<void>
+    close(): Promise<void>
+    state(): Promise<WindowState>
+    /** Fires when the window is maximised or restored; returns an unsubscribe function. */
+    onStateChanged(listener: (state: WindowState) => void): () => void
   }
   readonly settings: {
     get(): Promise<AppSettings>

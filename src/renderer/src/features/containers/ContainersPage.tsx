@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import type { ContainerAction, ContainerState, ContainerSummary } from '@shared/types/container'
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { ErrorBanner } from '@renderer/components/ErrorBanner'
 import {
   FilterTabs,
   PruneButton,
   RefreshButton,
-  SearchInput,
-  ToolbarDivider
+  SearchInput
 } from '@renderer/components/PageToolbar'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
@@ -219,15 +219,11 @@ export function ContainersPage(): ReactNode {
   return (
     <div className="flex h-full overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-base font-medium text-text-primary">{t('nav.containers')}</h1>
-            <p className="text-[11px] text-text-muted">
-              {t('containers.runningSummary', { running: liveCount, total: items.length })}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <PageHeader
+          icon={ContainerIcon}
+          title={t('nav.containers')}
+          summary={t('containers.runningSummary', { running: liveCount, total: items.length })}
+          filters={
             <FilterTabs
               label={t('containers.filterByState')}
               value={stateFilter}
@@ -242,24 +238,25 @@ export function ContainersPage(): ReactNode {
                 }
               ]}
             />
-
+          }
+          search={
             <SearchInput
               value={filter}
               onChange={setFilter}
               placeholder={t('containers.filterPlaceholder')}
             />
-
-            <ToolbarDivider />
-
-            <PruneButton
-              label={t('containers.prune')}
-              count={items.length - liveCount}
-              onClick={requestPrune}
-            />
-
-            <RefreshButton onClick={() => void load()} busy={loading} />
-          </div>
-        </header>
+          }
+          actions={
+            <>
+              <PruneButton
+                label={t('containers.prune')}
+                count={items.length - liveCount}
+                onClick={requestPrune}
+              />
+              <RefreshButton onClick={() => void load()} busy={loading} />
+            </>
+          }
+        />
 
         {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
 

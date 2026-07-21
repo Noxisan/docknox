@@ -54,6 +54,8 @@ function createWindow(): BrowserWindow {
     minWidth: 940,
     minHeight: 600,
     show: false,
+    // docknox draws its own title bar, so the OS frame would be a second, mismatched one.
+    frame: false,
     autoHideMenuBar: true,
     backgroundColor: '#0B1220', // matches --surface-base so startup has no white flash
     webPreferences: {
@@ -69,6 +71,17 @@ function createWindow(): BrowserWindow {
 
   // Deliberately not shown on `ready-to-show`: the splash owns the screen until startup
   // has actually finished, and `revealMainWindow` hands over exactly once.
+
+  // The title bar draws the maximise glyph from this, and the window can also be
+  // maximised by the desktop itself — a double-click on the drag region, a tiling shortcut
+  // — so the state is pushed rather than only answered on request.
+  const reportWindowState = (): void => {
+    if (!window.isDestroyed()) {
+      window.webContents.send(IPC_EVENTS.WINDOW_STATE_CHANGED, { maximized: window.isMaximized() })
+    }
+  }
+  window.on('maximize', reportWindowState)
+  window.on('unmaximize', reportWindowState)
 
   // The renderer subscribes to connection changes as it mounts, which can be after the
   // engine handshake already finished. Re-stating the current state once the document has

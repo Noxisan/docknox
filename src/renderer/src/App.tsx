@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from './components/EmptyState'
 import { Sidebar } from './components/Sidebar'
+import { TitleBar } from './components/TitleBar'
 import type { ResourceKind } from './components/resource-icons'
 import { ContextPicker } from './features/connection/ContextPicker'
 import { ComposePage } from './features/compose/ComposePage'
@@ -62,27 +63,31 @@ export function App(): ReactNode {
   const connected = status === 'connected'
 
   return (
-    <div className="flex h-full">
-      <Sidebar active={active} onSelect={setActive} />
-      <main className="flex-1 overflow-hidden">
-        {connected ? (
-          <Page />
-        ) : !ready ? null : contexts.length === 0 ? (
-          <EmptyState
-            icon={ServerOff}
-            title={t('connection.noSocketTitle')}
-            body={t('connection.noSocketBody')}
-          />
-        ) : (
-          <EmptyState
-            icon={PlugZap}
-            title={t('connection.notConnectedTitle')}
-            body={t('connection.notConnectedBody')}
-          >
-            <ContextPicker />
-          </EmptyState>
-        )}
-      </main>
+    <div className="flex h-full flex-col">
+      <TitleBar />
+
+      <div className="flex min-h-0 flex-1">
+        <Sidebar active={active} onSelect={setActive} />
+        <main className="flex-1 overflow-hidden">
+          {connected ? (
+            <Page />
+          ) : !ready ? null : contexts.length === 0 ? (
+            <EmptyState
+              icon={ServerOff}
+              title={t('connection.noSocketTitle')}
+              body={t('connection.noSocketBody')}
+            />
+          ) : (
+            <EmptyState
+              icon={PlugZap}
+              title={t('connection.notConnectedTitle')}
+              body={t('connection.notConnectedBody')}
+            >
+              <ContextPicker />
+            </EmptyState>
+          )}
+        </main>
+      </div>
 
       {/* Mounted once at the root: a destructive confirmation is global, not per-page (§7). */}
       <ConfirmDialog />

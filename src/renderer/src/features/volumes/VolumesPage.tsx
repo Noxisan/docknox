@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import type { VolumePruneScope, VolumeSummary } from '@shared/types/volume'
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { ErrorBanner } from '@renderer/components/ErrorBanner'
 import {
   FilterTabs,
   PruneButton,
   RefreshButton,
-  SearchInput,
-  ToolbarDivider
+  SearchInput
 } from '@renderer/components/PageToolbar'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
@@ -146,18 +146,14 @@ export function VolumesPage(): ReactNode {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-base font-medium text-text-primary">{t('nav.volumes')}</h1>
-          <p className="text-[11px] text-text-muted">
-            {t('volumes.summary', {
-              count: items.length,
-              size: formatBytes(totalBytes, locale)
-            })}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        icon={HardDrive}
+        title={t('nav.volumes')}
+        summary={t('volumes.summary', {
+          count: items.length,
+          size: formatBytes(totalBytes, locale)
+        })}
+        filters={
           <FilterTabs
             label={t('volumes.filterByUsage')}
             value={volumeFilter}
@@ -168,24 +164,27 @@ export function VolumesPage(): ReactNode {
               { value: 'anonymous', label: t('volumes.filters.anonymous'), count: counts.anonymous }
             ]}
           />
-
+        }
+        search={
           <SearchInput
             value={filter}
             onChange={setFilter}
             placeholder={t('volumes.filterPlaceholder')}
           />
-
-          <ToolbarDivider />
-
-          <PruneButton
-            label={pruneScope === 'unused' ? t('volumes.pruneUnused') : t('volumes.pruneAnonymous')}
-            count={pruneCount}
-            onClick={requestPrune}
-          />
-
-          <RefreshButton onClick={() => void load()} busy={loading} />
-        </div>
-      </header>
+        }
+        actions={
+          <>
+            <PruneButton
+              label={
+                pruneScope === 'unused' ? t('volumes.pruneUnused') : t('volumes.pruneAnonymous')
+              }
+              count={pruneCount}
+              onClick={requestPrune}
+            />
+            <RefreshButton onClick={() => void load()} busy={loading} />
+          </>
+        }
+      />
 
       {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
 

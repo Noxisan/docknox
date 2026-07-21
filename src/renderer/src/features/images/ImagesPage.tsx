@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import type { ImagePruneScope, ImageSummary } from '@shared/types/image'
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { ErrorBanner } from '@renderer/components/ErrorBanner'
 import {
   FilterTabs,
   PruneButton,
   RefreshButton,
   SearchInput,
-  ToolbarDivider
+  ToolbarButton
 } from '@renderer/components/PageToolbar'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
@@ -163,17 +164,15 @@ export function ImagesPage(): ReactNode {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-base font-medium text-text-primary">{t('nav.images')}</h1>
-          {/* Layers shared between images are counted once per image, so this total reads
-              high against `docker system df`; the tooltip says so rather than pretending. */}
-          <p className="text-[11px] text-text-muted" title={t('images.sizeNote')}>
-            {t('images.summary', { count: items.length, size: formatBytes(totalBytes, locale) })}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        icon={Layers}
+        title={t('nav.images')}
+        summary={t('images.summary', {
+          count: items.length,
+          size: formatBytes(totalBytes, locale)
+        })}
+        summaryTitle={t('images.sizeNote')}
+        filters={
           <FilterTabs
             label={t('images.filterByUsage')}
             value={imageFilter}
@@ -184,35 +183,32 @@ export function ImagesPage(): ReactNode {
               { value: 'dangling', label: t('images.filters.dangling'), count: counts.dangling }
             ]}
           />
-
+        }
+        search={
           <SearchInput
             value={filter}
             onChange={setFilter}
             placeholder={t('images.filterPlaceholder')}
           />
-
-          <button
-            type="button"
-            onClick={() => {
-              setPullOpen(true)
-            }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-2.5 py-1.5 text-text-muted transition-colors hover:border-accent hover:text-text-primary"
-          >
-            <Download size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {t('images.pull.action')}
-          </button>
-
-          <ToolbarDivider />
-
-          <PruneButton
-            label={pruneScope === 'unused' ? t('images.pruneUnused') : t('images.pruneDangling')}
-            count={pruneCount}
-            onClick={requestPrune}
-          />
-
-          <RefreshButton onClick={() => void load()} busy={loading} />
-        </div>
-      </header>
+        }
+        actions={
+          <>
+            <ToolbarButton
+              icon={Download}
+              label={t('images.pull.action')}
+              onClick={() => {
+                setPullOpen(true)
+              }}
+            />
+            <PruneButton
+              label={pruneScope === 'unused' ? t('images.pruneUnused') : t('images.pruneDangling')}
+              count={pruneCount}
+              onClick={requestPrune}
+            />
+            <RefreshButton onClick={() => void load()} busy={loading} />
+          </>
+        }
+      />
 
       {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
 

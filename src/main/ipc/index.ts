@@ -16,6 +16,7 @@ import { registerStackHandlers } from './stacks'
 import { registerComposeHandlers } from './compose'
 import { registerNetworkHandlers } from './networks'
 import { registerSettingsHandlers } from './settings'
+import { registerWindowHandlers } from './window'
 import { registerVolumeHandlers } from './volumes'
 import { registerStreamHandlers } from './streams'
 import { registerSystemHandlers } from './system'
@@ -55,6 +56,7 @@ export function registerIpcHandlers({
   registerNetworkHandlers(manager, networks)
   registerVolumeHandlers(manager, volumes)
   registerSettingsHandlers(settings)
+  registerWindowHandlers()
   registerStackHandlers(manager, stacks)
   registerDangerHandlers(guard)
   registerStreamHandlers(hub)

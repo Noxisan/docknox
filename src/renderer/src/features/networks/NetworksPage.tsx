@@ -10,13 +10,13 @@ import { useTranslation } from 'react-i18next'
 import type { NetworkSummary } from '@shared/types/network'
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { ErrorBanner } from '@renderer/components/ErrorBanner'
 import {
   FilterTabs,
   PruneButton,
   RefreshButton,
-  SearchInput,
-  ToolbarDivider
+  SearchInput
 } from '@renderer/components/PageToolbar'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
@@ -144,15 +144,11 @@ export function NetworksPage(): ReactNode {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-base font-medium text-text-primary">{t('nav.networks')}</h1>
-          <p className="text-[11px] text-text-muted">
-            {t('networks.summary', { count: items.length, custom: counts.custom })}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        icon={NetworkIcon}
+        title={t('nav.networks')}
+        summary={t('networks.summary', { count: items.length, custom: counts.custom })}
+        filters={
           <FilterTabs
             label={t('networks.filterByKind')}
             value={networkFilter}
@@ -163,20 +159,21 @@ export function NetworksPage(): ReactNode {
               { value: 'unused', label: t('networks.filters.unused'), count: counts.unused }
             ]}
           />
-
+        }
+        search={
           <SearchInput
             value={filter}
             onChange={setFilter}
             placeholder={t('networks.filterPlaceholder')}
           />
-
-          <ToolbarDivider />
-
-          <PruneButton label={t('networks.prune')} count={counts.unused} onClick={requestPrune} />
-
-          <RefreshButton onClick={() => void load()} busy={loading} />
-        </div>
-      </header>
+        }
+        actions={
+          <>
+            <PruneButton label={t('networks.prune')} count={counts.unused} onClick={requestPrune} />
+            <RefreshButton onClick={() => void load()} busy={loading} />
+          </>
+        }
+      />
 
       {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
 

@@ -7,7 +7,18 @@
     "networks": "Networks",
     "compose": "Compose",
     "system": "System",
-    "notYetAvailable": "Not built yet"
+    "notYetAvailable": "Not built yet",
+    "groups": {
+      "workloads": "Workloads",
+      "resources": "Resources",
+      "engine": "Engine"
+    }
+  },
+  "window": {
+    "minimize": "Minimise",
+    "maximize": "Maximise",
+    "restore": "Restore",
+    "close": "Close"
   },
   "splash": {
     "starting": "Starting docknox…",
