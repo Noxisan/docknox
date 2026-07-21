@@ -137,6 +137,33 @@ describe('mapContainer', () => {
   it('drops malformed port entries rather than emitting junk rows', () => {
     expect(mapContainer({ ...rawContainer, Ports: [{ Type: 'tcp' }] }).ports).toEqual([])
   })
+
+  it('collapses the same published port bound on IPv4 and IPv6', () => {
+    const ports = mapContainer({
+      ...rawContainer,
+      Ports: [
+        { PrivatePort: 80, PublicPort: 8080, Type: 'tcp', IP: '0.0.0.0' },
+        { PrivatePort: 80, PublicPort: 8080, Type: 'tcp', IP: '::' }
+      ]
+    }).ports
+
+    // One published port, reported twice by the engine, is one port to the operator.
+    expect(ports).toHaveLength(1)
+    expect(ports[0]?.hostIp).toBe('0.0.0.0')
+  })
+
+  it('keeps ports that differ in protocol or target', () => {
+    const ports = mapContainer({
+      ...rawContainer,
+      Ports: [
+        { PrivatePort: 53, PublicPort: 53, Type: 'tcp' },
+        { PrivatePort: 53, PublicPort: 53, Type: 'udp' },
+        { PrivatePort: 53, Type: 'tcp' }
+      ]
+    }).ports
+
+    expect(ports).toHaveLength(3)
+  })
 })
 
 describe('mapInspect', () => {

@@ -136,6 +136,22 @@ function toPort(raw: RawPort): PortMapping | undefined {
   }
 }
 
+/**
+ * Collapses the duplicate the engine reports when a port is published on both IPv4 and
+ * IPv6: two entries that differ only by host IP are one published port to the operator,
+ * and showing "8080→80/tcp" twice reads as a mistake in the UI.
+ */
+export function dedupePorts(ports: readonly PortMapping[]): PortMapping[] {
+  const seen = new Map<string, PortMapping>()
+
+  for (const port of ports) {
+    const key = `${port.publicPort ?? ''}:${port.privatePort}/${port.protocol}`
+    if (!seen.has(key)) seen.set(key, port)
+  }
+
+  return [...seen.values()]
+}
+
 function toMount(raw: RawMount): MountSummary {
   return {
     type: raw.Type ?? 'unknown',
@@ -170,7 +186,9 @@ function primaryName(names: string[] | null | undefined, fallbackId: string): st
 export function mapContainer(raw: RawContainer): ContainerSummary {
   const id = raw.Id ?? ''
   const mounts = (raw.Mounts ?? []).map(toMount)
-  const ports = (raw.Ports ?? []).map(toPort).filter((p): p is PortMapping => p !== undefined)
+  const ports = dedupePorts(
+    (raw.Ports ?? []).map(toPort).filter((p): p is PortMapping => p !== undefined)
+  )
   const compose = toComposeRef(raw.Labels)
 
   return {
