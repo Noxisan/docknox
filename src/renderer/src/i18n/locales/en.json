@@ -339,8 +339,8 @@
     "alreadyAdded": "Already in the stack",
     "fromHub": "Docker Hub",
     "removeService": "Remove from stack",
-    "emptyTitle": "Drag blocks here",
-    "emptyBody": "Drop a service from the left, or press its + button. Pick a template below to start from a working stack.",
+    "emptyTitle": "Nothing in the stack yet",
+    "emptyBody": "Press + on a block to the left, or drag one here. Every block stays editable after you add it.",
     "templatesTitle": "Templates",
     "serviceCount_one": "{{count}} service",
     "serviceCount_other": "{{count}} services",
@@ -439,6 +439,19 @@
       "queue": "RabbitMQ and Redis with a Node worker.",
       "observability": "Prometheus scraping into Grafana.",
       "dev-tools": "Mailpit, MinIO, Adminer and PostgreSQL."
+    },
+    "steps": {
+      "pick": "Pick blocks",
+      "assemble": "Assemble the stack",
+      "build": "Review and build"
+    },
+    "nameHint": "e.g. {{example}}",
+    "templatesLead": "Start from a working stack",
+    "plan": {
+      "containers_one": "{{count}} container",
+      "containers_other": "{{count}} containers",
+      "volumes_one": "{{count}} volume",
+      "volumes_other": "{{count}} volumes"
     }
   },
   "logs": {

@@ -7,6 +7,7 @@ import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useRovingFocus } from '@renderer/hooks/useRovingFocus'
 import { formatCount } from '@renderer/lib/format'
+import { StepLabel } from './StepLabel'
 
 /** Where blocks can come from. Order matters: it is the arrow-key order too. */
 const SOURCES = ['catalogue', 'hub'] as const
@@ -154,6 +155,11 @@ export function CataloguePalette({
 
   return (
     <div className="flex min-h-0 w-72 shrink-0 flex-col border-e border-border-subtle">
+      {/* Same height as the canvas's own step row, so the two headings sit on one line. */}
+      <div className="border-b border-border-subtle px-3 py-3">
+        <StepLabel step={1} label={t('wizard.steps.pick')} />
+      </div>
+
       <div role="tablist" aria-label={t('wizard.sources')} className="flex gap-1 p-2">
         {SOURCES.map((value, index) => (
           <button

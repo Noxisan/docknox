@@ -339,8 +339,8 @@
     "alreadyAdded": "Bereits im Stack",
     "fromHub": "Docker Hub",
     "removeService": "Aus dem Stack entfernen",
-    "emptyTitle": "Bausteine hierher ziehen",
-    "emptyBody": "Ziehe einen Dienst von links hierher oder nutze sein +. Eine Vorlage unten startet mit einem fertigen Stack.",
+    "emptyTitle": "Noch nichts im Stack",
+    "emptyBody": "Drücke + an einem Baustein links oder zieh ihn hierher. Jeder Baustein bleibt danach bearbeitbar.",
     "templatesTitle": "Vorlagen",
     "serviceCount_one": "{{count}} Dienst",
     "serviceCount_other": "{{count}} Dienste",
@@ -439,6 +439,19 @@
       "queue": "RabbitMQ und Redis mit Node-Worker.",
       "observability": "Prometheus, das in Grafana einspeist.",
       "dev-tools": "Mailpit, MinIO, Adminer und PostgreSQL."
+    },
+    "steps": {
+      "pick": "Bausteine wählen",
+      "assemble": "Stack zusammenstellen",
+      "build": "Prüfen und bauen"
+    },
+    "nameHint": "z. B. {{example}}",
+    "templatesLead": "Mit einem fertigen Stack starten",
+    "plan": {
+      "containers_one": "{{count}} Container",
+      "containers_other": "{{count}} Container",
+      "volumes_one": "{{count}} Volume",
+      "volumes_other": "{{count}} Volumes"
     }
   },
   "logs": {
