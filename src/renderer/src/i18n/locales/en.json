@@ -9,6 +9,17 @@
     "system": "System",
     "notYetAvailable": "Not built yet"
   },
+  "splash": {
+    "starting": "Starting docknox…",
+    "steps": {
+      "security": "Applying security policy",
+      "ipc": "Registering channels",
+      "window": "Preparing the window",
+      "engine": "Looking for a Docker engine",
+      "streams": "Starting the stream worker",
+      "interface": "Loading the interface"
+    }
+  },
   "connection": {
     "connected": "Connected",
     "connecting": "Connecting…",

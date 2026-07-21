@@ -50,7 +50,9 @@ export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
 export const IPC_EVENTS = {
   CONNECTION_CHANGED: 'connection:changed',
   /** Carries a transferred MessagePort for one subscription. */
-  STREAM_PORT: 'streams:port'
+  STREAM_PORT: 'streams:port',
+  /** Startup progress, sent to the splash window only. */
+  STARTUP_PROGRESS: 'startup:progress'
 } as const
 
 export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]

@@ -8,6 +8,7 @@ import { createImageService } from './docker/images'
 import { DangerGuard } from './docker/guard/danger-guard'
 import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
+import { createSplashWindow, StartupReporter } from './windows/splash'
 import { contentSecurityPolicy } from './security/csp'
 
 const isDev = !app.isPackaged
@@ -56,8 +57,14 @@ function createWindow(): BrowserWindow {
     }
   })
 
-  window.on('ready-to-show', () => {
-    window.show()
+  // Deliberately not shown on `ready-to-show`: the splash owns the screen until startup
+  // has actually finished, and `revealMainWindow` hands over exactly once.
+
+  // The renderer subscribes to connection changes as it mounts, which can be after the
+  // engine handshake already finished. Re-stating the current state once the document has
+  // loaded means a reload — or a slow start — never leaves the UI showing a stale engine.
+  window.webContents.on('did-finish-load', () => {
+    broadcastConnectionState(manager.getState())
   })
 
   // A closed or reloaded window must leave no stream running behind it (§6).
@@ -127,27 +134,88 @@ function syncStreamWorker(state: ConnectionState): void {
   }
 }
 
+/** Resolves when the renderer has loaded, or gives up so a stalled load cannot hide the app. */
+function rendererLoaded(window: BrowserWindow, timeoutMs = 10_000): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.webContents.isLoading() === false) {
+      resolve(true)
+      return
+    }
+
+    const timer = setTimeout(() => {
+      resolve(false)
+    }, timeoutMs)
+
+    const settle = (loaded: boolean) => () => {
+      clearTimeout(timer)
+      resolve(loaded)
+    }
+
+    window.webContents.once('did-finish-load', settle(true))
+    window.webContents.once('did-fail-load', settle(false))
+    window.once('closed', settle(false))
+  })
+}
+
+function wait(ms: number): Promise<void> {
+  return ms <= 0 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/** Hands the screen from the splash to the app. Safe to call more than once. */
+function revealMainWindow(startup: StartupReporter): void {
+  startup.close()
+  if (mainWindow !== undefined && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
+    mainWindow.show()
+  }
+}
+
 void app.whenReady().then(async () => {
   app.setAppUserModelId('dev.nox.docknox')
-  applySecurityPolicies()
 
-  registerIpcHandlers({ manager, containers, images, guard, hub })
-  manager.subscribe(broadcastConnectionState)
-  manager.subscribe(syncStreamWorker)
+  // The splash goes up before any of the slow work so there is something on screen from
+  // the first moment, and it reports each step as it lands rather than animating a guess.
+  const splash = createSplashWindow(isDev ? RENDERER_DEV_URL : undefined)
+  const startup = new StartupReporter(splash)
 
-  mainWindow = createWindow()
+  try {
+    applySecurityPolicies()
+    startup.complete('security')
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      mainWindow = createWindow()
-    }
-  })
+    registerIpcHandlers({ manager, containers, images, guard, hub })
+    manager.subscribe(broadcastConnectionState)
+    manager.subscribe(syncStreamWorker)
+    startup.complete('ipc')
 
-  // Attempt the local socket once at startup. This only ever touches a local unix socket
-  // (§7) and degrades to a "not connected" state rather than failing if none is present.
-  await manager.autoConnect()
-  syncStreamWorker(manager.getState())
-  broadcastConnectionState(manager.getState())
+    mainWindow = createWindow()
+    // Started before the engine work so the renderer loads in parallel with the handshake.
+    const loading = rendererLoaded(mainWindow)
+    startup.complete('window')
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        mainWindow = createWindow()
+        mainWindow.show()
+      }
+    })
+
+    // Attempt the local socket once at startup. This only ever touches a local unix socket
+    // (§7) and degrades to a "not connected" state rather than failing if none is present.
+    const state = await manager.autoConnect()
+    startup.complete('engine', { failed: state.status !== 'connected' })
+
+    syncStreamWorker(manager.getState())
+    startup.complete('streams')
+    broadcastConnectionState(manager.getState())
+
+    const loaded = await loading
+    startup.complete('interface', { failed: !loaded })
+
+    await wait(startup.remainingVisibleMs())
+  } finally {
+    // Whatever happened above, the app must end up on screen: a failed step is a state to
+    // show, never a reason to leave the user looking at a splash (§5).
+    revealMainWindow(startup)
+  }
 })
 
 app.on('window-all-closed', () => {

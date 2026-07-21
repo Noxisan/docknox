@@ -61,6 +61,16 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
     resolve: {
       alias: { '@shared': shared }
+    },
+    build: {
+      rollupOptions: {
+        // The splash window gets its own minimal bridge rather than the app's (§8).
+        input: {
+          index: resolve('src/preload/index.ts'),
+          splash: resolve('src/preload/splash.ts')
+        },
+        output: { entryFileNames: '[name].js' }
+      }
     }
   },
   renderer: {
@@ -74,7 +84,10 @@ export default defineConfig({
     },
     build: {
       rollupOptions: {
-        input: resolve('src/renderer/index.html')
+        input: {
+          index: resolve('src/renderer/index.html'),
+          splash: resolve('src/renderer/splash.html')
+        }
       }
     }
   }

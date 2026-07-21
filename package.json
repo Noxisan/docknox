@@ -21,7 +21,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "npm run typecheck && electron-vite build",
+    "build": "npm run typecheck && electron-vite build && node scripts/verify-preload.mjs",
     "package": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder --linux AppImage deb rpm"
   },

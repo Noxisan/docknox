@@ -1,0 +1,82 @@
+@import '../styles/tokens.css';
+
+/**
+ * Splash styling (§9).
+ *
+ * Standalone rather than Tailwind: this window loads before anything else and has one
+ * layout, so a handful of rules beats shipping a utility framework to draw three elements.
+ * Every colour still comes from the shared token file.
+ */
+
+html,
+body {
+  block-size: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+#splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  block-size: 100%;
+  padding: 2rem;
+  box-sizing: border-box;
+
+  background-color: var(--surface-base);
+  /* A quiet lift behind the mark so the window reads as a card, not a flat rectangle. */
+  background-image: radial-gradient(circle at 50% 38%, var(--surface-overlay), transparent 62%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.splash-logo {
+  inline-size: 232px;
+  max-inline-size: 100%;
+  block-size: auto;
+  -webkit-user-drag: none;
+}
+
+.splash-track {
+  inline-size: 232px;
+  max-inline-size: 100%;
+  block-size: 3px;
+  border-radius: 999px;
+  background-color: var(--surface-overlay);
+  overflow: hidden;
+}
+
+.splash-fill {
+  inline-size: 0%;
+  block-size: 100%;
+  border-radius: inherit;
+  background-color: var(--accent);
+  /* Eased so a step landing does not snap; progress is one of the few places §9 allows
+     motion, and it should read as filling rather than jumping. */
+  transition: inline-size 240ms ease-out;
+}
+
+.splash-label {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  min-block-size: 1.2em;
+}
+
+.splash-label--failed {
+  color: var(--status-paused);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-fill {
+    transition-duration: 0.01ms;
+  }
+}
