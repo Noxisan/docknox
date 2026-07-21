@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  createPullTracker,
-  createStackService,
-  orderServices,
-  toCreateOptions
-} from '../../src/main/docker/stacks'
+import { createStackService, orderServices, toCreateOptions } from '../../src/main/docker/stacks'
 import { containerName, networkName, volumeName } from '../../src/shared/stack-naming'
 import type { EngineHandle } from '../../src/main/docker/connection'
 import type { StackService } from '../../src/shared/types/stack'
@@ -127,38 +122,6 @@ describe('toCreateOptions', () => {
     }
 
     expect(networking.EndpointsConfig['shop_default']?.Aliases).toEqual(['web'])
-  })
-})
-
-describe('createPullTracker', () => {
-  it('reports progress as a fraction of all layers', () => {
-    const tracker = createPullTracker()
-
-    tracker.push({ id: 'a', progressDetail: { current: 0, total: 100 } })
-    expect(tracker.push({ id: 'b', progressDetail: { current: 50, total: 100 } })).toBeCloseTo(0.25)
-  })
-
-  it('replaces a layer rather than accumulating when it is re-reported', () => {
-    const tracker = createPullTracker()
-
-    tracker.push({ id: 'a', progressDetail: { current: 30, total: 100 } })
-    const ratio = tracker.push({ id: 'a', progressDetail: { current: 90, total: 100 } })
-
-    // Summing repeats would put a single-layer pull past 100%.
-    expect(ratio).toBeCloseTo(0.9)
-  })
-
-  it('ignores frames with no measurable progress', () => {
-    const tracker = createPullTracker()
-
-    expect(tracker.push({ status: 'Pulling fs layer', id: 'a' })).toBeUndefined()
-    expect(tracker.push({ id: 'a', progressDetail: { current: 5, total: 0 } })).toBeUndefined()
-  })
-
-  it('never exceeds one', () => {
-    const tracker = createPullTracker()
-
-    expect(tracker.push({ id: 'a', progressDetail: { current: 200, total: 100 } })).toBe(1)
   })
 })
 

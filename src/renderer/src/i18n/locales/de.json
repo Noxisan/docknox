@@ -178,6 +178,20 @@
     "unused": "Unbenutzt",
     "pruneDangling": "Ohne Tag aufräumen",
     "pruneUnused": "Unbenutzte aufräumen",
+    "pull": {
+      "action": "Image holen",
+      "title": "Image holen",
+      "subtitle": "Lädt das Image aus seiner Registry auf diese Engine.",
+      "close": "Schließen",
+      "reference": "Image-Referenz",
+      "tagHint": "Ohne Tag wird :latest geholt.",
+      "start": "Holen",
+      "pulling": "Wird geholt…",
+      "progress": "Layer werden geladen — {{percent}} %",
+      "progressLabel": "Fortschritt",
+      "done": "Erfolgreich geholt.",
+      "finish": "Fertig"
+    },
     "actions": {
       "remove": "Entfernen"
     },

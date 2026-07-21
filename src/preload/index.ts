@@ -119,6 +119,19 @@ const api: DocknoxApi = {
 
   images: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_LIST),
+    pull: (reference: string) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_PULL, { reference }),
+    onPullProgress: (listener: (progress: { reference: string; ratio: number }) => void) => {
+      const wrapped = (
+        _event: IpcRendererEvent,
+        progress: { reference: string; ratio: number }
+      ): void => {
+        listener(progress)
+      }
+      ipcRenderer.on(IPC_EVENTS.IMAGE_PULL_PROGRESS, wrapped)
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.IMAGE_PULL_PROGRESS, wrapped)
+      }
+    },
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, input),
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
   },

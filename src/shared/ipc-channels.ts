@@ -38,6 +38,8 @@ export const IPC_CHANNELS = {
   CONTAINERS_REQUEST_KILL: 'containers:request-kill',
 
   IMAGES_LIST: 'images:list',
+  /** Reaches a registry, so it only ever runs on an explicit reference (§7, §8). */
+  IMAGES_PULL: 'images:pull',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
 
@@ -77,7 +79,9 @@ export const IPC_EVENTS = {
   /** Startup progress, sent to the splash window only. */
   STARTUP_PROGRESS: 'startup:progress',
   /** Pull and creation progress while the wizard builds a stack. */
-  STACK_PROGRESS: 'stacks:progress'
+  STACK_PROGRESS: 'stacks:progress',
+  /** Layer progress while an image is pulled from the images page. */
+  IMAGE_PULL_PROGRESS: 'images:pull-progress'
 } as const
 
 export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]
@@ -99,6 +103,7 @@ export interface IpcResponseMap {
   'containers:request-kill': Result<DangerPlan, DockerError>
 
   'images:list': Result<readonly ImageSummary[], DockerError>
+  'images:pull': Result<void, DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
 
@@ -161,6 +166,10 @@ export interface DocknoxApi {
   }
   readonly images: {
     list(): Promise<Result<readonly ImageSummary[], DockerError>>
+    /** Pulls a reference, resolving when the engine has it or the pull failed. */
+    pull(reference: string): Promise<Result<void, DockerError>>
+    /** Layer progress (0–1) for the running pull; returns an unsubscribe function. */
+    onPullProgress(listener: (progress: { reference: string; ratio: number }) => void): () => void
     /** Asks for permission to remove; nothing is deleted until the plan is confirmed (§7). */
     requestRemove(input: {
       ids: readonly string[]

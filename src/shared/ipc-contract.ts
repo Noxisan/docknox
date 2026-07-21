@@ -124,6 +124,14 @@ export const ipcRequestSchemas = {
   'containers:request-kill': z.strictObject({ ids: idListSchema }),
 
   'images:list': z.void(),
+  // A reference is a registry path, not a shell string: no whitespace, bounded length.
+  'images:pull': z.strictObject({
+    reference: z
+      .string()
+      .min(1)
+      .max(255)
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/)
+  }),
   'images:request-remove': z.strictObject({ ids: idListSchema, force: z.boolean() }),
   // The scope names a policy, not a set of ids: the renderer cannot hand the engine an
   // arbitrary deletion list under the cover of a prune.

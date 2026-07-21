@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowUp, Layers, RefreshCw, Search, Trash2, TriangleAlert } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  Download,
+  Layers,
+  RefreshCw,
+  Search,
+  Trash2,
+  TriangleAlert
+} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImagePruneScope, ImageSummary } from '@shared/types/image'
@@ -11,6 +20,7 @@ import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
 import { useImagesStore } from '@renderer/store/images'
 import { ImageRow } from './ImageRow'
+import { PullDialog } from './PullDialog'
 
 type SortKey = 'name' | 'size' | 'created'
 type ImageFilter = 'all' | 'unused' | 'dangling'
@@ -91,6 +101,7 @@ export function ImagesPage(): ReactNode {
   const [imageFilter, setImageFilter] = useState<ImageFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('size')
   const [ascending, setAscending] = useState(false)
+  const [pullOpen, setPullOpen] = useState(false)
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -304,6 +315,17 @@ export function ImagesPage(): ReactNode {
             />
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              setPullOpen(true)
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-2.5 py-1.5 text-text-muted transition-colors hover:border-accent hover:text-text-primary"
+          >
+            <Download size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            {t('images.pull.action')}
+          </button>
+
           {/* Separated from the benign controls, and disabled when there is nothing to
               sweep — a prune that would delete nothing should not look available (§9). */}
           <span aria-hidden="true" className="mx-1 h-5 w-px bg-border-subtle" />
@@ -358,7 +380,20 @@ export function ImagesPage(): ReactNode {
             icon={Layers}
             title={items.length === 0 ? t('images.emptyTitle') : t('images.noMatchesTitle')}
             body={items.length === 0 ? t('images.emptyBody') : t('images.noMatchesBody')}
-          />
+          >
+            {items.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setPullOpen(true)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-surface-base transition-colors hover:bg-accent-strong"
+              >
+                <Download size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                {t('images.pull.action')}
+              </button>
+            ) : null}
+          </EmptyState>
         ) : (
           <table className="w-full table-fixed border-collapse">
             <colgroup>
@@ -387,6 +422,16 @@ export function ImagesPage(): ReactNode {
           </table>
         )}
       </div>
+
+      <PullDialog
+        open={pullOpen}
+        onClose={() => {
+          setPullOpen(false)
+        }}
+        onPulled={() => {
+          void load()
+        }}
+      />
     </div>
   )
 }

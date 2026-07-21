@@ -1,4 +1,4 @@
-import { IPC_CHANNELS } from '@shared/ipc-contract'
+import { IPC_CHANNELS, IPC_EVENTS } from '@shared/ipc-contract'
 import type { DangerPlan } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
 import type { ImageSummary } from '@shared/types/image'
@@ -43,6 +43,17 @@ async function planFrom(
 
 export function registerImageHandlers(manager: ConnectionManager, service: ImageService): void {
   registerHandler(IPC_CHANNELS.IMAGES_LIST, () => withHandle(manager, (h) => service.list(h)))
+
+  registerHandler(IPC_CHANNELS.IMAGES_PULL, ({ reference }, event) =>
+    withHandle(manager, (handle) =>
+      service.pull(handle, reference, (ratio) => {
+        // Straight back to the window that asked, never broadcast.
+        if (!event.sender.isDestroyed()) {
+          event.sender.send(IPC_EVENTS.IMAGE_PULL_PROGRESS, { reference, ratio })
+        }
+      })
+    )
+  )
 
   registerHandler(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, ({ ids, force }) =>
     planFrom(manager, service, (handle, known) =>

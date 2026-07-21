@@ -5,6 +5,7 @@ import { err, ok, type Result } from '@shared/types/result'
 import type { EngineHandle } from './connection'
 import type { RawContainer } from './containers'
 import { toDockerError } from './errors'
+import { normalizeReference, pullImage, type PullProgressSink } from './pull'
 import type { DangerGuard } from './guard/danger-guard'
 
 /**
@@ -244,7 +245,23 @@ export function createImageService(guard: DangerGuard) {
     )
   }
 
-  return { list, proposeRemove, proposePrune }
+  /**
+   * Pulls an image by reference.
+   *
+   * Not guarded: pulling creates, it never destroys. It is also the one action that
+   * reaches a registry, so it happens only when someone explicitly asks for a reference —
+   * never as a side effect of viewing a page (§7).
+   */
+  async function pull(
+    handle: EngineHandle,
+    input: string,
+    onProgress: PullProgressSink
+  ): Promise<Result<void, DockerError>> {
+    const { reference } = normalizeReference(input)
+    return pullImage(handle, reference, onProgress)
+  }
+
+  return { list, pull, proposeRemove, proposePrune }
 }
 
 export type ImageService = ReturnType<typeof createImageService>

@@ -178,6 +178,20 @@
     "unused": "Unused",
     "pruneDangling": "Prune untagged",
     "pruneUnused": "Prune unused",
+    "pull": {
+      "action": "Pull image",
+      "title": "Pull an image",
+      "subtitle": "Fetches the image from its registry onto this engine.",
+      "close": "Close",
+      "reference": "Image reference",
+      "tagHint": "Without a tag, :latest is pulled.",
+      "start": "Pull",
+      "pulling": "Pulling…",
+      "progress": "Pulling layers — {{percent}}%",
+      "progressLabel": "Pull progress",
+      "done": "Pulled successfully.",
+      "finish": "Done"
+    },
     "actions": {
       "remove": "Remove"
     },

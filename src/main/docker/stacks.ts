@@ -2,6 +2,7 @@ import type { DockerError } from '@shared/types/docker-error'
 import { err, ok, type Result } from '@shared/types/result'
 import type { StackBlueprint, StackProgress, StackResult, StackService } from '@shared/types/stack'
 import { containerName, networkName, volumeName } from '@shared/stack-naming'
+import { pullImage } from './pull'
 import type { EngineHandle } from './connection'
 import { toDockerError } from './errors'
 
@@ -124,54 +125,9 @@ export function toCreateOptions(
   }
 }
 
-/* -------------------------------------------------------------- pull progress */
-
-interface PullLayer {
-  current: number
-  total: number
-}
-
-/**
- * Aggregates the engine's per-layer pull output into one ratio.
- *
- * The engine reports each layer separately and repeats totals as they are revised, so
- * layers are tracked by id and summed rather than accumulated — otherwise a re-reported
- * layer would push progress past 100%.
- */
-export function createPullTracker(): {
-  push(frame: Record<string, unknown>): number | undefined
-} {
-  const layers = new Map<string, PullLayer>()
-
-  return {
-    push(frame) {
-      const id = typeof frame['id'] === 'string' ? frame['id'] : undefined
-      const detail = frame['progressDetail']
-      if (id === undefined || typeof detail !== 'object' || detail === null) return undefined
-
-      const { current, total } = detail as { current?: number; total?: number }
-      if (typeof total !== 'number' || total <= 0) return undefined
-
-      layers.set(id, { current: typeof current === 'number' ? current : 0, total })
-
-      let done = 0
-      let size = 0
-      for (const layer of layers.values()) {
-        done += layer.current
-        size += layer.total
-      }
-
-      return size === 0 ? undefined : Math.min(1, done / size)
-    }
-  }
-}
-
 /* --------------------------------------------------------------------- service */
 
 export type ProgressSink = (progress: StackProgress) => void
-
-/** Progress is coalesced onto this interval; layer frames arrive far faster than any UI needs. */
-const PROGRESS_INTERVAL_MS = 120
 
 export function createStackService() {
   async function ensureNetwork(
@@ -203,41 +159,6 @@ export function createStackService() {
     }
   }
 
-  /** Pulls an image, reporting an aggregate ratio while layers arrive. */
-  async function pullImage(
-    handle: EngineHandle,
-    reference: string,
-    serviceId: string,
-    onProgress: ProgressSink
-  ): Promise<Result<void, DockerError>> {
-    try {
-      const stream = (await handle.client.pull(reference)) as NodeJS.ReadableStream
-      const tracker = createPullTracker()
-      let lastSent = 0
-
-      await new Promise<void>((resolve, reject) => {
-        handle.client.modem.followProgress(
-          stream,
-          (error: Error | null) => {
-            if (error === null) resolve()
-            else reject(error)
-          },
-          (frame: Record<string, unknown>) => {
-            const ratio = tracker.push(frame)
-            const now = Date.now()
-            if (ratio === undefined || now - lastSent < PROGRESS_INTERVAL_MS) return
-            lastSent = now
-            onProgress({ phase: 'pulling', serviceId, ratio })
-          }
-        )
-      })
-
-      return ok(undefined)
-    } catch (cause) {
-      return err(toDockerError(cause))
-    }
-  }
-
   /**
    * Creates and starts every service in the blueprint.
    *
@@ -263,7 +184,9 @@ export function createStackService() {
       if (await hasImage(handle, reference)) continue
 
       onProgress({ phase: 'pulling', serviceId: service.id, ratio: 0 })
-      const pulled = await pullImage(handle, reference, service.id, onProgress)
+      const pulled = await pullImage(handle, reference, (ratio) => {
+        onProgress({ phase: 'pulling', serviceId: service.id, ratio })
+      })
       if (!pulled.ok) return err(pulled.error)
     }
 

@@ -171,6 +171,34 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('images:pull', () => {
+    const schema = ipcRequestSchemas['images:pull']
+
+    it('accepts the reference shapes people actually type', () => {
+      for (const reference of [
+        'nginx',
+        'nginx:1.27',
+        'library/nginx:latest',
+        'ghcr.io/shopware/docker-dev:php8.3-node22-caddy',
+        'localhost:5000/team/app:2.1',
+        'nginx@sha256:aaaa'
+      ]) {
+        expect(schema.safeParse({ reference }).success).toBe(true)
+      }
+    })
+
+    it('rejects whitespace and shell punctuation', () => {
+      // A reference is a registry path; anything that looks like a command is not one.
+      for (const reference of ['nginx 1.27', 'nginx; rm -rf /', 'nginx$(id)', '`nginx`', '']) {
+        expect(schema.safeParse({ reference }).success).toBe(false)
+      }
+    })
+
+    it('rejects an unbounded reference', () => {
+      expect(schema.safeParse({ reference: 'n'.repeat(256) }).success).toBe(false)
+    })
+  })
+
   describe('images:request-remove', () => {
     const schema = ipcRequestSchemas['images:request-remove']
 
