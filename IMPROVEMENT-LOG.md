@@ -36,6 +36,48 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 6 — shared table and toolbar primitives (2026-07-21)
+
+**Why this:** four pages — Containers, Images, Volumes, Networks — each carried its own copy
+of `Th`, `FilterTab` and `SortHeader`, plus the search box, refresh button, prune button and
+error banner. Four copies is well past where extraction pays for itself, and the next page
+would have made it five. Nothing was broken, so this is priority 3: code quality that makes
+future work cheaper and keeps the pages from drifting apart.
+
+**Changed**
+
+- `components/DataTable.tsx` — `Th`, `SortHeader`, and a `DataTable` frame owning the
+  `table-fixed` layout, the column widths and the min-width floor that stops columns
+  overlapping under a side panel.
+- `components/PageToolbar.tsx` — `FilterTabs`, `SearchInput`, `RefreshButton`,
+  `PruneButton`, `ToolbarDivider`. The arrangement itself is the thing being shared:
+  filters, search, then the destructive sweep held apart from the benign controls.
+- `components/ErrorBanner.tsx` — takes a resolved message rather than a `DockerError`, so
+  phrasing stays with the caller and this stays presentation.
+- All four pages migrated. **1855 lines → 1568**, including the 293 lines of new shared
+  components, so roughly 580 lines of duplication removed.
+
+**Method note.** The first attempt stripped the local definitions from three pages with
+regex before replacing their usages, which broke the build. I restored from git rather than
+patching forward, then rewrote one page in full to prove the API, and only then applied
+anchored edits to the rest. Reverting to a known-good state cost less than repairing a
+half-migrated file, and the rule about never ending an iteration broken applies mid-flight
+too, not just at the end.
+
+**Verified:** 401 tests, typecheck, lint, build clean. A refactor is only safe if behaviour
+is unchanged, so all four pages were driven in the built app and probed: row counts, column
+headings, filter tabs with their counts, which column reports itself sorted, and the prune
+label and disabled state. Each page kept its own defaults — Images, Volumes and Containers
+sort by size or status, Networks by name — and its own prune scope wording.
+
+**Next up**
+
+1. **Language preference** — i18n detects the system language with no override; the
+   settings surface now exists to host it.
+2. **Exec polish** — try bash and fall back to sh, rather than asking after a failure.
+3. **Stats in the container list** — a CPU column, now that the plumbing exists.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 5 — interactive exec terminal (2026-07-21)
 
 **Why now:** deferred twice for genuine breakage, but it is the largest capability missing

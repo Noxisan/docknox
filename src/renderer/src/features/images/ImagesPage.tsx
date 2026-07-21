@@ -1,17 +1,17 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  Layers,
-  RefreshCw,
-  Search,
-  Trash2,
-  TriangleAlert
-} from 'lucide-react'
+import { Download, Layers } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImagePruneScope, ImageSummary } from '@shared/types/image'
+import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { ErrorBanner } from '@renderer/components/ErrorBanner'
+import {
+  FilterTabs,
+  PruneButton,
+  RefreshButton,
+  SearchInput,
+  ToolbarDivider
+} from '@renderer/components/PageToolbar'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
@@ -32,61 +32,6 @@ const CONTAINER_ACTIONS = new Set(['create', 'destroy'])
 function primaryName(image: ImageSummary): string {
   const first = image.tags[0]
   return first === undefined ? image.shortId : `${first.repository}:${first.tag}`
-}
-
-function FilterTab({
-  label,
-  count,
-  selected,
-  onSelect
-}: {
-  label: string
-  count: number
-  selected: boolean
-  onSelect: () => void
-}): ReactNode {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onClick={onSelect}
-      className={`rounded-md px-2.5 py-1 transition-colors ${
-        selected
-          ? 'bg-surface-overlay text-text-primary'
-          : 'text-text-muted hover:text-text-primary'
-      }`}
-    >
-      {label}
-      <span className={`ms-1.5 text-[11px] ${selected ? 'text-accent' : 'text-text-muted'}`}>
-        {count}
-      </span>
-    </button>
-  )
-}
-
-function Th({
-  children,
-  align = 'start',
-  first = false,
-  sortState
-}: {
-  children: ReactNode
-  align?: 'start' | 'end'
-  first?: boolean
-  sortState?: 'ascending' | 'descending' | 'none'
-}): ReactNode {
-  return (
-    <th
-      scope="col"
-      aria-sort={sortState}
-      className={`py-2 pe-3 font-medium uppercase ${align === 'end' ? 'text-end' : 'text-start'} ${
-        first ? 'ps-3' : ''
-      }`}
-    >
-      {children}
-    </th>
-  )
 }
 
 export function ImagesPage(): ReactNode {
@@ -216,40 +161,6 @@ export function ImagesPage(): ReactNode {
     })()
   }
 
-  const SortHeader = ({
-    label,
-    sortKey: key,
-    first = false
-  }: {
-    label: string
-    sortKey: SortKey
-    first?: boolean
-  }): ReactNode => (
-    <Th
-      first={first}
-      sortState={sortKey === key ? (ascending ? 'ascending' : 'descending') : 'none'}
-    >
-      <button
-        type="button"
-        onClick={() => {
-          toggleSort(key)
-        }}
-        className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-text-primary ${
-          sortKey === key ? 'text-text-primary' : ''
-        }`}
-      >
-        {label}
-        {sortKey === key ? (
-          ascending ? (
-            <ArrowUp size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          ) : (
-            <ArrowDown size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          )
-        ) : null}
-      </button>
-    </Th>
-  )
-
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
@@ -263,57 +174,22 @@ export function ImagesPage(): ReactNode {
         </div>
 
         <div className="flex items-center gap-2">
-          <div
-            role="tablist"
-            aria-label={t('images.filterByUsage')}
-            className="flex items-center gap-0.5 rounded-lg border border-border-subtle p-0.5"
-          >
-            <FilterTab
-              label={t('images.filters.all')}
-              count={counts.all}
-              selected={imageFilter === 'all'}
-              onSelect={() => {
-                setImageFilter('all')
-              }}
-            />
-            <FilterTab
-              label={t('images.filters.unused')}
-              count={counts.unused}
-              selected={imageFilter === 'unused'}
-              onSelect={() => {
-                setImageFilter('unused')
-              }}
-            />
-            <FilterTab
-              label={t('images.filters.dangling')}
-              count={counts.dangling}
-              selected={imageFilter === 'dangling'}
-              onSelect={() => {
-                setImageFilter('dangling')
-              }}
-            />
-          </div>
+          <FilterTabs
+            label={t('images.filterByUsage')}
+            value={imageFilter}
+            onChange={setImageFilter}
+            options={[
+              { value: 'all', label: t('images.filters.all'), count: counts.all },
+              { value: 'unused', label: t('images.filters.unused'), count: counts.unused },
+              { value: 'dangling', label: t('images.filters.dangling'), count: counts.dangling }
+            ]}
+          />
 
-          <div className="relative">
-            <Search
-              size={14}
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-text-muted"
-              style={{ insetInlineStart: '0.5rem' }}
-            />
-            <input
-              type="search"
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-              }}
-              placeholder={t('images.filterPlaceholder')}
-              aria-label={t('images.filterPlaceholder')}
-              className="w-56 rounded-md border border-border-subtle bg-surface-raised py-1.5 pe-2 text-text-primary placeholder:text-text-muted focus:border-accent"
-              style={{ paddingInlineStart: '1.75rem' }}
-            />
-          </div>
+          <SearchInput
+            value={filter}
+            onChange={setFilter}
+            placeholder={t('images.filterPlaceholder')}
+          />
 
           <button
             type="button"
@@ -326,53 +202,19 @@ export function ImagesPage(): ReactNode {
             {t('images.pull.action')}
           </button>
 
-          {/* Separated from the benign controls, and disabled when there is nothing to
-              sweep — a prune that would delete nothing should not look available (§9). */}
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-border-subtle" />
+          <ToolbarDivider />
 
-          <button
-            type="button"
+          <PruneButton
+            label={pruneScope === 'unused' ? t('images.pruneUnused') : t('images.pruneDangling')}
+            count={pruneCount}
             onClick={requestPrune}
-            disabled={pruneCount === 0}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-2.5 py-1.5 text-status-error/80 transition-colors hover:border-status-error hover:text-status-error disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-text-muted disabled:opacity-40"
-          >
-            <Trash2 size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {pruneScope === 'unused' ? t('images.pruneUnused') : t('images.pruneDangling')}
-            <span className="text-[11px]">{pruneCount}</span>
-          </button>
+          />
 
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={loading}
-            aria-label={t('system.refresh')}
-            title={t('system.refresh')}
-            className="rounded-md border border-border-subtle p-2 text-text-muted transition-colors hover:border-accent hover:text-text-primary disabled:opacity-40"
-          >
-            <RefreshCw
-              size={ICON_SIZE.inline}
-              strokeWidth={ICON_STROKE}
-              className={loading ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
-          </button>
+          <RefreshButton onClick={() => void load()} busy={loading} />
         </div>
       </header>
 
-      {error !== undefined ? (
-        <div
-          role="alert"
-          className="mx-6 mt-4 flex items-start gap-2 rounded-md border border-status-error bg-surface-raised p-3"
-        >
-          <TriangleAlert
-            size={ICON_SIZE.inline}
-            strokeWidth={ICON_STROKE}
-            className="mt-0.5 shrink-0 text-status-error"
-            aria-hidden="true"
-          />
-          <p className="text-text-primary">{describeError(error)}</p>
-        </div>
-      ) : null}
+      {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
 
       <div className="flex-1 overflow-auto">
         {visible.length === 0 ? (
@@ -395,31 +237,45 @@ export function ImagesPage(): ReactNode {
             ) : null}
           </EmptyState>
         ) : (
-          <table className="w-full table-fixed border-collapse">
-            <colgroup>
-              <col />
-              <col className="w-[8rem]" />
-              <col className="w-[9rem]" />
-              <col className="w-[7rem]" />
-              <col className="w-[7.5rem]" />
-              <col className="w-[5rem]" />
-            </colgroup>
-            <thead className="sticky top-0 z-10 bg-surface-base text-[11px] tracking-wide text-text-muted">
-              <tr className="border-b border-border-subtle">
-                <SortHeader label={t('images.columns.repository')} sortKey="name" first />
+          <DataTable
+            columns={['', 'w-[8rem]', 'w-[9rem]', 'w-[7rem]', 'w-[7.5rem]', 'w-[5rem]']}
+            head={
+              <>
+                <SortHeader
+                  first
+                  label={t('images.columns.repository')}
+                  active={sortKey === 'name'}
+                  ascending={ascending}
+                  onToggle={() => {
+                    toggleSort('name')
+                  }}
+                />
                 <Th>{t('images.columns.id')}</Th>
                 <Th>{t('images.columns.usage')}</Th>
-                <SortHeader label={t('images.columns.size')} sortKey="size" />
-                <SortHeader label={t('images.columns.created')} sortKey="created" />
+                <SortHeader
+                  label={t('images.columns.size')}
+                  active={sortKey === 'size'}
+                  ascending={ascending}
+                  onToggle={() => {
+                    toggleSort('size')
+                  }}
+                />
+                <SortHeader
+                  label={t('images.columns.created')}
+                  active={sortKey === 'created'}
+                  ascending={ascending}
+                  onToggle={() => {
+                    toggleSort('created')
+                  }}
+                />
                 <Th align="end">{t('images.columns.actions')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((image) => (
-                <ImageRow key={image.id} image={image} locale={locale} onRemove={requestRemove} />
-              ))}
-            </tbody>
-          </table>
+              </>
+            }
+          >
+            {visible.map((image) => (
+              <ImageRow key={image.id} image={image} locale={locale} onRemove={requestRemove} />
+            ))}
+          </DataTable>
         )}
       </div>
 
