@@ -73,6 +73,16 @@
     "warnings": "Engine-Warnungen",
     "refresh": "Aktualisieren"
   },
+  "settings": {
+    "title": "Einstellungen",
+    "theme": {
+      "label": "Erscheinungsbild",
+      "hint": "Dem System folgen oder hell bzw. dunkel festlegen.",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    }
+  },
   "errors": {
     "docker": {
       "socketUnreachable": "Der Docker-Socket ist nicht erreichbar. Prüfe, ob der Daemon läuft.",

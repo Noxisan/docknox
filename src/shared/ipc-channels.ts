@@ -4,6 +4,7 @@ import type { HubImage } from './types/hub'
 import type { VolumePruneScope, VolumeSummary } from './types/volume'
 import type { NetworkSummary } from './types/network'
 import type { ComposeAction, ComposeProject } from './types/compose'
+import type { AppSettings } from './types/settings'
 import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
@@ -42,6 +43,9 @@ export const IPC_CHANNELS = {
   IMAGES_PULL: 'images:pull',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
+
+  SETTINGS_GET: 'settings:get',
+  SETTINGS_UPDATE: 'settings:update',
 
   COMPOSE_LIST: 'compose:list',
   /** Run-state only: start, stop, restart. Taking a project down is not reachable here (§7). */
@@ -106,6 +110,9 @@ export interface IpcResponseMap {
   'images:pull': Result<void, DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'settings:get': AppSettings
+  'settings:update': AppSettings
 
   'compose:list': Result<readonly ComposeProject[], DockerError>
   'compose:act': Result<void, DockerError>
@@ -177,6 +184,11 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly settings: {
+    get(): Promise<AppSettings>
+    /** Merges a partial update and returns the stored result. */
+    update(patch: Partial<AppSettings>): Promise<AppSettings>
   }
   readonly compose: {
     list(): Promise<Result<readonly ComposeProject[], DockerError>>

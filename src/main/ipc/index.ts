@@ -5,6 +5,7 @@ import type { StackService_ } from '../docker/stacks'
 import type { ComposeService_ } from '../docker/compose'
 import type { NetworkService } from '../docker/networks'
 import type { VolumeService } from '../docker/volumes'
+import type { SettingsStore } from '../services/settings'
 import type { DangerGuard } from '../docker/guard/danger-guard'
 import type { StreamHub } from '../streams/hub'
 import { registerConnectionHandlers } from './connection'
@@ -14,6 +15,7 @@ import { registerImageHandlers } from './images'
 import { registerStackHandlers } from './stacks'
 import { registerComposeHandlers } from './compose'
 import { registerNetworkHandlers } from './networks'
+import { registerSettingsHandlers } from './settings'
 import { registerVolumeHandlers } from './volumes'
 import { registerStreamHandlers } from './streams'
 import { registerSystemHandlers } from './system'
@@ -27,6 +29,7 @@ export interface IpcDependencies {
   readonly compose: ComposeService_
   readonly networks: NetworkService
   readonly volumes: VolumeService
+  readonly settings: SettingsStore
   readonly stacks: StackService_
   readonly guard: DangerGuard
   readonly hub: StreamHub
@@ -39,6 +42,7 @@ export function registerIpcHandlers({
   compose,
   networks,
   volumes,
+  settings,
   stacks,
   guard,
   hub
@@ -50,6 +54,7 @@ export function registerIpcHandlers({
   registerComposeHandlers(manager, compose)
   registerNetworkHandlers(manager, networks)
   registerVolumeHandlers(manager, volumes)
+  registerSettingsHandlers(settings)
   registerStackHandlers(manager, stacks)
   registerDangerHandlers(guard)
   registerStreamHandlers(hub)

@@ -73,6 +73,16 @@
     "warnings": "Engine warnings",
     "refresh": "Refresh"
   },
+  "settings": {
+    "title": "Preferences",
+    "theme": {
+      "label": "Appearance",
+      "hint": "Follow the desktop, or pin light or dark.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
   "errors": {
     "docker": {
       "socketUnreachable": "The Docker socket could not be reached. Check that the daemon is running.",

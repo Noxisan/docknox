@@ -10,6 +10,7 @@ import { createComposeService } from './docker/compose'
 import { createNetworkService } from './docker/networks'
 import { createVolumeService } from './docker/volumes'
 import { DangerGuard } from './docker/guard/danger-guard'
+import { createSettingsStore } from './services/settings'
 import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
 import { createSplashWindow, StartupReporter } from './windows/splash'
@@ -27,6 +28,7 @@ const networks = createNetworkService(guard)
 const volumes = createVolumeService(guard)
 const stacks = createStackService()
 const hub = new StreamHub()
+const settings = createSettingsStore(app.getPath('userData'))
 let mainWindow: BrowserWindow | undefined
 
 function applySecurityPolicies(): void {
@@ -196,6 +198,7 @@ void app.whenReady().then(async () => {
       compose,
       networks,
       volumes,
+      settings,
       stacks,
       guard,
       hub

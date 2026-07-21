@@ -138,6 +138,12 @@ export const ipcRequestSchemas = {
   // arbitrary deletion list under the cover of a prune.
   'images:request-prune': z.strictObject({ scope: z.enum(['dangling', 'unused']) }),
 
+  'settings:get': z.void(),
+  // Partial on purpose: a caller changing one preference must not have to restate the rest.
+  'settings:update': z.strictObject({
+    theme: z.enum(['system', 'light', 'dark']).optional()
+  }),
+
   'compose:list': z.void(),
   'compose:act': z.strictObject({
     action: z.strictObject({

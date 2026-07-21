@@ -15,6 +15,7 @@ import { NetworksPage } from './features/networks/NetworksPage'
 import { VolumesPage } from './features/volumes/VolumesPage'
 import { useConnectionStore } from './store/connection'
 import { useContainerPanelStore } from './store/container-panel'
+import { useSettingsStore } from './store/settings'
 
 const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
   containers: ContainersPage,
@@ -33,6 +34,12 @@ export function App(): ReactNode {
   const contexts = useConnectionStore((s) => s.contexts)
   const ready = useConnectionStore((s) => s.ready)
   const panelTarget = useContainerPanelStore((s) => s.target)
+  const loadSettings = useSettingsStore((s) => s.load)
+
+  // Preferences are read once at boot; the theme is applied to the document as they land.
+  useEffect(() => {
+    void loadSettings()
+  }, [loadSettings])
 
   // The panel lives in the container list, so opening it from anywhere else — the compose
   // page, for instance — brings the view along rather than opening nothing.

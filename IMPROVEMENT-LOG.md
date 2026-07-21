@@ -36,6 +36,49 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 4 — settings service and a reachable light theme (2026-07-21)
+
+**Why this, not exec:** exec needs a dependency install *and* new bidirectional plumbing.
+While sizing it I checked the theme system and found something worse than a missing
+feature: `index.html` hardcoded `data-theme="dark"` on `<html>`, which permanently
+neutralises the stylesheet's `prefers-color-scheme` query. A complete light palette existed
+as dead code, and a user whose desktop is in light mode silently got dark anyway. §9
+promises both themes; the app delivered neither the choice nor system-following.
+
+**Changed**
+
+- `src/main/services/settings.ts` — the first piece of the persistence layer §4 planned.
+  Backed by JSON rather than SQLite: better-sqlite3 is listed as a default *to confirm
+  before adding*, and it is a native module needing an ABI rebuild. Adding one unattended
+  is not a call to make in a loop, and the interface is narrow enough that swapping the
+  backing store later touches one file. Writes go through a temp file and a rename, so a
+  crash mid-write leaves either the old contents or the new, never a truncated file.
+- A corrupt, hand-edited or unknown-shaped file falls back to defaults instead of throwing.
+  Settings are read before anything else starts, so the failure that matters is not a wrong
+  value but an app that will not open.
+- Theme preference with three options — system, light, dark. Not a two-state toggle:
+  "follow the desktop" is a real preference a toggle cannot express, and pinning whatever
+  the user happened to be looking at is not the same thing.
+- Removed the hardcoded `data-theme`, so absence of the attribute now means "follow the
+  system", which is exactly what the stylesheet was already written for.
+
+**Verified:** 387 tests (10 new), typecheck, lint, build clean. Rendered under a simulated
+light desktop: with the preference on `system` the body computed to `#F6F8FC` — the light
+palette rendering for the first time — and choosing Dark pinned `#0B1220`. The light theme
+looks right: white cards, readable hierarchy, status colours intact.
+
+The splash keeps its hardcoded dark on purpose. It is a branded moment built around a logo
+with a glow drawn for a navy background.
+
+**Next up**
+
+1. **Exec terminal** — now genuinely next. Transport first (worker streams are one-way),
+   then xterm.js, which the project's own stack already names.
+2. **Language preference** — i18n detects the system language with no way to override it;
+   the settings surface now exists to host the choice.
+3. **Stats in the container list** — a CPU column, now that the plumbing exists.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 3 — live container stats (2026-07-21)
 
 **Why this, not exec:** the log said exec next, but exec needs a new runtime dependency
