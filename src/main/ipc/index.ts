@@ -2,6 +2,7 @@ import type { ConnectionManager } from '../docker/connection'
 import type { ContainerService } from '../docker/containers'
 import type { ImageService } from '../docker/images'
 import type { StackService_ } from '../docker/stacks'
+import type { NetworkService } from '../docker/networks'
 import type { VolumeService } from '../docker/volumes'
 import type { DangerGuard } from '../docker/guard/danger-guard'
 import type { StreamHub } from '../streams/hub'
@@ -10,6 +11,7 @@ import { registerContainerHandlers } from './containers'
 import { registerDangerHandlers } from './danger'
 import { registerImageHandlers } from './images'
 import { registerStackHandlers } from './stacks'
+import { registerNetworkHandlers } from './networks'
 import { registerVolumeHandlers } from './volumes'
 import { registerStreamHandlers } from './streams'
 import { registerSystemHandlers } from './system'
@@ -20,6 +22,7 @@ export interface IpcDependencies {
   readonly manager: ConnectionManager
   readonly containers: ContainerService
   readonly images: ImageService
+  readonly networks: NetworkService
   readonly volumes: VolumeService
   readonly stacks: StackService_
   readonly guard: DangerGuard
@@ -30,6 +33,7 @@ export function registerIpcHandlers({
   manager,
   containers,
   images,
+  networks,
   volumes,
   stacks,
   guard,
@@ -39,6 +43,7 @@ export function registerIpcHandlers({
   registerSystemHandlers(manager)
   registerContainerHandlers(manager, containers)
   registerImageHandlers(manager, images)
+  registerNetworkHandlers(manager, networks)
   registerVolumeHandlers(manager, volumes)
   registerStackHandlers(manager, stacks)
   registerDangerHandlers(guard)

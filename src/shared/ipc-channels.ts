@@ -2,6 +2,7 @@ import type { ContainerAction, ContainerDetail, ContainerSummary } from './types
 import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { HubImage } from './types/hub'
 import type { VolumePruneScope, VolumeSummary } from './types/volume'
+import type { NetworkSummary } from './types/network'
 import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
@@ -38,6 +39,10 @@ export const IPC_CHANNELS = {
   IMAGES_LIST: 'images:list',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
+
+  NETWORKS_LIST: 'networks:list',
+  NETWORKS_REQUEST_REMOVE: 'networks:request-remove',
+  NETWORKS_REQUEST_PRUNE: 'networks:request-prune',
 
   VOLUMES_LIST: 'volumes:list',
   VOLUMES_REQUEST_REMOVE: 'volumes:request-remove',
@@ -90,6 +95,10 @@ export interface IpcResponseMap {
   'images:list': Result<readonly ImageSummary[], DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'networks:list': Result<readonly NetworkSummary[], DockerError>
+  'networks:request-remove': Result<DangerPlan, DockerError>
+  'networks:request-prune': Result<DangerPlan, DockerError>
 
   'volumes:list': Result<readonly VolumeSummary[], DockerError>
   'volumes:request-remove': Result<DangerPlan, DockerError>
@@ -149,6 +158,12 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly networks: {
+    list(): Promise<Result<readonly NetworkSummary[], DockerError>>
+    /** Asks for permission to remove; the plan names what would be disconnected (§7). */
+    requestRemove(input: { ids: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
+    requestPrune(): Promise<Result<DangerPlan, DockerError>>
   }
   readonly volumes: {
     list(): Promise<Result<readonly VolumeSummary[], DockerError>>
