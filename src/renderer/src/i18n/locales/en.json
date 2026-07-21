@@ -186,6 +186,36 @@
     "noMatchesTitle": "No images match that filter",
     "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
   },
+  "volumes": {
+    "summary_one": "{{count}} volume · {{size}}",
+    "summary_other": "{{count}} volumes · {{size}}",
+    "filterPlaceholder": "Filter by name, container or project",
+    "filterByUsage": "Filter by usage",
+    "filters": {
+      "all": "All",
+      "unused": "Unused",
+      "anonymous": "Anonymous"
+    },
+    "columns": {
+      "name": "Name",
+      "usedBy": "Used by",
+      "driver": "Driver",
+      "size": "Size",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "anonymous": "Anonymous",
+    "unused": "Not mounted",
+    "pruneAnonymous": "Prune anonymous",
+    "pruneUnused": "Prune unused",
+    "actions": {
+      "remove": "Remove"
+    },
+    "emptyTitle": "No volumes yet",
+    "emptyBody": "Volumes appear here once a container creates one, or when you build a stack that stores data.",
+    "noMatchesTitle": "No volumes match that filter",
+    "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
+  },
   "wizard": {
     "newStack": "New stack",
     "title": "Container wizard",
@@ -376,6 +406,16 @@
       "pruneDangling_other": "This removes {{count}} untagged images left behind by rebuilds.",
       "pruneUnused_one": "This removes {{count}} image no container is using.",
       "pruneUnused_other": "This removes {{count}} images no container is using."
+    },
+    "volume": {
+      "remove_one": "This permanently deletes {{count}} volume and everything stored in it. Nothing restores it.",
+      "remove_other": "This permanently deletes {{count}} volumes and everything stored in them. Nothing restores them.",
+      "removeInUse_one": "This deletes {{count}} volume that {{containers}} is still using, and everything stored in it.",
+      "removeInUse_other": "This deletes {{count}} volumes still in use by {{containers}}, and everything stored in them.",
+      "pruneAnonymous_one": "This deletes {{count}} anonymous volume no container is using, and its contents.",
+      "pruneAnonymous_other": "This deletes {{count}} anonymous volumes no container is using, and their contents.",
+      "pruneUnused_one": "This deletes {{count}} unmounted volume and its contents — {{named}} of them was named deliberately.",
+      "pruneUnused_other": "This deletes {{count}} unmounted volumes and their contents — {{named}} of them were named deliberately."
     }
   }
 }

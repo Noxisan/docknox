@@ -24,6 +24,7 @@ const NAV_ORDER: readonly ResourceKind[] = [
 const AVAILABLE: ReadonlySet<ResourceKind> = new Set<ResourceKind>([
   'containers',
   'images',
+  'volumes',
   'system'
 ])
 

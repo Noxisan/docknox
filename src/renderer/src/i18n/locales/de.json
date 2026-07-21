@@ -186,6 +186,36 @@
     "noMatchesTitle": "Keine Images passen zum Filter",
     "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
   },
+  "volumes": {
+    "summary_one": "{{count}} Volume · {{size}}",
+    "summary_other": "{{count}} Volumes · {{size}}",
+    "filterPlaceholder": "Nach Name, Container oder Projekt filtern",
+    "filterByUsage": "Nach Verwendung filtern",
+    "filters": {
+      "all": "Alle",
+      "unused": "Unbenutzt",
+      "anonymous": "Anonym"
+    },
+    "columns": {
+      "name": "Name",
+      "usedBy": "Benutzt von",
+      "driver": "Treiber",
+      "size": "Größe",
+      "created": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "anonymous": "Anonym",
+    "unused": "Nicht eingebunden",
+    "pruneAnonymous": "Anonyme aufräumen",
+    "pruneUnused": "Unbenutzte aufräumen",
+    "actions": {
+      "remove": "Entfernen"
+    },
+    "emptyTitle": "Noch keine Volumes",
+    "emptyBody": "Volumes erscheinen hier, sobald ein Container eines anlegt oder du einen Stack mit Datenspeicher baust.",
+    "noMatchesTitle": "Keine Volumes passen zum Filter",
+    "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
+  },
   "wizard": {
     "newStack": "Neuer Stack",
     "title": "Container-Assistent",
@@ -376,6 +406,16 @@
       "pruneDangling_other": "Das entfernt {{count}} Images ohne Tag, die bei Rebuilds übrig geblieben sind.",
       "pruneUnused_one": "Das entfernt {{count}} Image, das kein Container benutzt.",
       "pruneUnused_other": "Das entfernt {{count}} Images, die kein Container benutzt."
+    },
+    "volume": {
+      "remove_one": "Das löscht {{count}} Volume und alles darin dauerhaft. Nichts stellt es wieder her.",
+      "remove_other": "Das löscht {{count}} Volumes und alles darin dauerhaft. Nichts stellt sie wieder her.",
+      "removeInUse_one": "Das löscht {{count}} Volume, das {{containers}} noch benutzt, samt allem darin.",
+      "removeInUse_other": "Das löscht {{count}} Volumes, die {{containers}} noch benutzen, samt allem darin.",
+      "pruneAnonymous_one": "Das löscht {{count}} anonymes Volume, das kein Container benutzt, samt Inhalt.",
+      "pruneAnonymous_other": "Das löscht {{count}} anonyme Volumes, die kein Container benutzt, samt Inhalt.",
+      "pruneUnused_one": "Das löscht {{count}} nicht eingebundenes Volume samt Inhalt — {{named}} davon wurde bewusst benannt.",
+      "pruneUnused_other": "Das löscht {{count}} nicht eingebundene Volumes samt Inhalt — {{named}} davon wurden bewusst benannt."
     }
   }
 }
