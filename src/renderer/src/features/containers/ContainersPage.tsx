@@ -2,34 +2,28 @@ import {
   ArrowDown,
   ArrowUp,
   Container as ContainerIcon,
-  Pause,
-  Play,
   RefreshCw,
-  RotateCw,
-  ScrollText,
   Search,
-  Square,
-  Trash2,
   TriangleAlert
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContainerAction, ContainerSummary } from '@shared/types/container'
+import type { ContainerAction, ContainerState, ContainerSummary } from '@shared/types/container'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
-import { formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useContainersStore } from '@renderer/store/containers'
 import { useDangerStore } from '@renderer/store/danger'
+import { ContainerRow } from './ContainerRow'
 import { LogPanel } from './LogPanel'
-import { StatusBadge } from './StatusBadge'
 
 type SortKey = 'name' | 'state' | 'created'
+type StateFilter = 'all' | 'live' | 'stopped'
 
 /** Running first, then anything transitional, then the inert states. */
-const STATE_ORDER: Record<ContainerSummary['state'], number> = {
+const STATE_ORDER: Record<ContainerState, number> = {
   running: 0,
   restarting: 1,
   removing: 2,
@@ -38,6 +32,14 @@ const STATE_ORDER: Record<ContainerSummary['state'], number> = {
   exited: 5,
   dead: 6
 }
+
+/** "Live" is anything with a container process the engine is still holding, paused included. */
+const LIVE_STATES: ReadonlySet<ContainerState> = new Set<ContainerState>([
+  'running',
+  'paused',
+  'restarting',
+  'removing'
+])
 
 /** Events that change what the list should show. */
 const RELEVANT_ACTIONS = new Set([
@@ -54,43 +56,64 @@ const RELEVANT_ACTIONS = new Set([
   'update'
 ])
 
-function IconButton({
-  icon: Icon,
+function FilterTab({
   label,
-  onClick,
-  disabled = false,
-  destructive = false,
-  active
+  count,
+  selected,
+  onSelect
 }: {
-  icon: typeof Play
   label: string
-  onClick: () => void
-  disabled?: boolean
-  destructive?: boolean
-  /**
-   * Set only on toggle-like actions whose surface can be open. Left undefined elsewhere so
-   * one-shot actions are not announced as pressable toggles.
-   */
-  active?: boolean
+  count: number
+  selected: boolean
+  onSelect: () => void
 }): ReactNode {
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={label}
-      aria-label={label}
-      aria-pressed={active}
-      className={`rounded p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
-        destructive
-          ? 'text-text-muted hover:bg-status-error/15 hover:text-status-error'
-          : active === true
-            ? 'bg-surface-overlay text-accent'
-            : 'text-text-muted hover:bg-surface-overlay hover:text-text-primary'
+      role="tab"
+      aria-selected={selected}
+      onClick={onSelect}
+      className={`rounded-md px-2.5 py-1 transition-colors ${
+        selected
+          ? 'bg-surface-overlay text-text-primary'
+          : 'text-text-muted hover:text-text-primary'
       }`}
     >
-      <Icon size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
+      {label}
+      <span className={`ms-1.5 text-[11px] ${selected ? 'text-accent' : 'text-text-muted'}`}>
+        {count}
+      </span>
     </button>
+  )
+}
+
+/**
+ * A column header. The first column carries the same transparent 2px edge the rows use for
+ * their selection marker, so header and body stay on one grid.
+ */
+function Th({
+  children,
+  align = 'start',
+  first = false,
+  sortState
+}: {
+  children: ReactNode
+  align?: 'start' | 'end'
+  first?: boolean
+  sortState?: 'ascending' | 'descending' | 'none'
+}): ReactNode {
+  return (
+    <th
+      scope="col"
+      aria-sort={sortState}
+      // `uppercase` sits here rather than on the thead so a sortable header, whose label
+      // lives inside a button, is cased like the plain ones.
+      className={`py-2 pe-3 font-medium uppercase ${align === 'end' ? 'text-end' : 'text-start'} ${
+        first ? 'border-s-2 border-s-transparent ps-3' : ''
+      }`}
+    >
+      {children}
+    </th>
   )
 }
 
@@ -103,6 +126,7 @@ export function ContainersPage(): ReactNode {
   const describeError = useDockerErrorMessage()
 
   const [filter, setFilter] = useState('')
+  const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('state')
   const [ascending, setAscending] = useState(true)
   const [logsForId, setLogsForId] = useState<string | undefined>(undefined)
@@ -141,18 +165,23 @@ export function ContainersPage(): ReactNode {
     )
   )
 
+  const liveCount = useMemo(() => items.filter((c) => LIVE_STATES.has(c.state)).length, [items])
+
   const visible = useMemo(() => {
     const needle = filter.trim().toLowerCase()
-    const filtered =
-      needle.length === 0
-        ? items
-        : items.filter(
-            (c) =>
-              c.name.toLowerCase().includes(needle) ||
-              c.image.toLowerCase().includes(needle) ||
-              c.shortId.includes(needle) ||
-              (c.compose?.project.toLowerCase().includes(needle) ?? false)
-          )
+    const filtered = items.filter((container) => {
+      const live = LIVE_STATES.has(container.state)
+      if (stateFilter === 'live' && !live) return false
+      if (stateFilter === 'stopped' && live) return false
+      if (needle.length === 0) return true
+
+      return (
+        container.name.toLowerCase().includes(needle) ||
+        container.image.toLowerCase().includes(needle) ||
+        container.shortId.includes(needle) ||
+        (container.compose?.project.toLowerCase().includes(needle) ?? false)
+      )
+    })
 
     const direction = ascending ? 1 : -1
     return [...filtered].sort((a, b) => {
@@ -168,7 +197,7 @@ export function ContainersPage(): ReactNode {
           )
       }
     })
-  }, [items, filter, sortKey, ascending, locale])
+  }, [items, filter, stateFilter, sortKey, ascending, locale])
 
   // Derived rather than stored, so a container that is removed on the engine takes its log
   // panel with it instead of leaving a view onto something that no longer exists.
@@ -189,29 +218,48 @@ export function ContainersPage(): ReactNode {
     }
   }
 
-  const requestRemove = async (container: ContainerSummary): Promise<void> => {
-    const result = await window.docknox.containers.requestRemove({
-      ids: [container.id],
-      // A running container needs force; the plan says so, and the user still confirms.
-      force: container.state === 'running' || container.state === 'paused',
-      removeVolumes: false
-    })
-    if (result.ok) present(result.value)
+  const requestRemove = (container: ContainerSummary): void => {
+    void (async () => {
+      const result = await window.docknox.containers.requestRemove({
+        ids: [container.id],
+        // A running container needs force; the plan says so, and the user still confirms.
+        force: container.state === 'running' || container.state === 'paused',
+        removeVolumes: false
+      })
+      if (result.ok) present(result.value)
+    })()
   }
 
-  const runAction = (action: ContainerAction): void => {
-    void act(action)
-  }
+  const runAction = useCallback(
+    (action: ContainerAction): void => {
+      void act(action)
+    },
+    [act]
+  )
 
-  const SortHeader = ({ label, sortKey: key }: { label: string; sortKey: SortKey }): ReactNode => (
-    <th scope="col" className="px-3 py-2 text-start font-medium">
+  const SortHeader = ({
+    label,
+    sortKey: key,
+    first = false
+  }: {
+    label: string
+    sortKey: SortKey
+    first?: boolean
+  }): ReactNode => (
+    <Th
+      first={first}
+      sortState={sortKey === key ? (ascending ? 'ascending' : 'descending') : 'none'}
+    >
       <button
         type="button"
         onClick={() => {
           toggleSort(key)
         }}
-        className="inline-flex items-center gap-1 hover:text-text-primary"
-        aria-sort={sortKey === key ? (ascending ? 'ascending' : 'descending') : 'none'}
+        // Preflight resets `text-transform` on buttons, so the casing the header sets has
+        // to be restated here or sortable columns would read differently from fixed ones.
+        className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-text-primary ${
+          sortKey === key ? 'text-text-primary' : ''
+        }`}
       >
         {label}
         {sortKey === key ? (
@@ -222,25 +270,58 @@ export function ContainersPage(): ReactNode {
           )
         ) : null}
       </button>
-    </th>
+    </Th>
   )
 
   return (
     <div className="flex h-full overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-4">
-          <div>
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
+          <div className="flex items-baseline gap-3">
             <h1 className="text-base font-medium text-text-primary">{t('nav.containers')}</h1>
-            <p className="text-text-muted">{t('containers.subtitle', { count: items.length })}</p>
+            <p className="text-[11px] text-text-muted">
+              {t('containers.runningSummary', { running: liveCount, total: items.length })}
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
+            <div
+              role="tablist"
+              aria-label={t('containers.filterByState')}
+              className="flex items-center gap-0.5 rounded-lg border border-border-subtle p-0.5"
+            >
+              <FilterTab
+                label={t('containers.filters.all')}
+                count={items.length}
+                selected={stateFilter === 'all'}
+                onSelect={() => {
+                  setStateFilter('all')
+                }}
+              />
+              <FilterTab
+                label={t('containers.filters.live')}
+                count={liveCount}
+                selected={stateFilter === 'live'}
+                onSelect={() => {
+                  setStateFilter('live')
+                }}
+              />
+              <FilterTab
+                label={t('containers.filters.stopped')}
+                count={items.length - liveCount}
+                selected={stateFilter === 'stopped'}
+                onSelect={() => {
+                  setStateFilter('stopped')
+                }}
+              />
+            </div>
+
             <div className="relative">
               <Search
                 size={14}
                 strokeWidth={ICON_STROKE}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-inline-start-2 top-1/2 -translate-y-1/2 text-text-muted"
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-text-muted"
                 style={{ insetInlineStart: '0.5rem' }}
               />
               <input
@@ -255,6 +336,7 @@ export function ContainersPage(): ReactNode {
                 style={{ paddingInlineStart: '1.75rem' }}
               />
             </div>
+
             <button
               type="button"
               onClick={() => void load()}
@@ -298,137 +380,42 @@ export function ContainersPage(): ReactNode {
               body={items.length === 0 ? t('containers.emptyBody') : t('containers.noMatchesBody')}
             />
           ) : (
-            <table className="w-full border-collapse">
-              <thead className="sticky top-0 bg-surface-base text-[11px] uppercase tracking-wide text-text-muted">
+            // Fixed column widths: a live status change or a new port must never re-measure
+            // the table and shift rows under the pointer (§9).
+            <table className="w-full table-fixed border-collapse">
+              {/* Name is the column people scan, so it takes what is left; everything else
+                  is held to the width its content actually needs. */}
+              <colgroup>
+                <col className="w-[7.5rem]" />
+                <col />
+                <col className="w-[18%]" />
+                <col className="w-[9.5rem]" />
+                <col className="w-[6.5rem]" />
+                <col className="w-[11.5rem]" />
+              </colgroup>
+              <thead className="sticky top-0 z-10 bg-surface-base text-[11px] tracking-wide text-text-muted">
                 <tr className="border-b border-border-subtle">
-                  <SortHeader label={t('containers.columns.status')} sortKey="state" />
+                  <SortHeader label={t('containers.columns.status')} sortKey="state" first />
                   <SortHeader label={t('containers.columns.name')} sortKey="name" />
-                  <th scope="col" className="px-3 py-2 text-start font-medium">
-                    {t('containers.columns.image')}
-                  </th>
-                  <th scope="col" className="px-3 py-2 text-start font-medium">
-                    {t('containers.columns.ports')}
-                  </th>
+                  <Th>{t('containers.columns.image')}</Th>
+                  <Th>{t('containers.columns.ports')}</Th>
                   <SortHeader label={t('containers.columns.created')} sortKey="created" />
-                  <th scope="col" className="px-3 py-2 text-end font-medium">
-                    {t('containers.columns.actions')}
-                  </th>
+                  <Th align="end">{t('containers.columns.actions')}</Th>
                 </tr>
               </thead>
               <tbody>
-                {visible.map((container) => {
-                  const isBusy = busy.has(container.id)
-                  const isRunning = container.state === 'running'
-                  const isPaused = container.state === 'paused'
-                  const created = formatRelativeTime(container.createdAtMs, locale)
-
-                  return (
-                    <tr
-                      key={container.id}
-                      className="border-b border-border-subtle hover:bg-surface-raised"
-                    >
-                      <td className="whitespace-nowrap px-3 py-1.5">
-                        <StatusBadge state={container.state} health={container.health} />
-                      </td>
-
-                      <td className="px-3 py-1.5">
-                        <div className="flex flex-col">
-                          <span className="dk-mono text-[12px] text-text-primary">
-                            {container.name}
-                          </span>
-                          {container.compose !== undefined ? (
-                            <span className="text-[11px] text-text-muted">
-                              {container.compose.project} · {container.compose.service}
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
-
-                      <td className="dk-mono max-w-xs truncate px-3 py-1.5 text-[12px] text-text-muted">
-                        {container.image}
-                      </td>
-
-                      <td className="dk-mono px-3 py-1.5 text-[11px] text-text-muted">
-                        {container.ports.length === 0
-                          ? '—'
-                          : container.ports.map((port) => formatPort(port)).join(', ')}
-                      </td>
-
-                      <td className="whitespace-nowrap px-3 py-1.5 text-[11px] text-text-muted">
-                        {created ?? '—'}
-                      </td>
-
-                      <td className="px-3 py-1.5">
-                        <div className="flex items-center justify-end gap-0.5">
-                          {isRunning || isPaused ? (
-                            <IconButton
-                              icon={Square}
-                              label={t('containers.actions.stop')}
-                              disabled={isBusy}
-                              onClick={() => {
-                                runAction({ kind: 'stop', id: container.id })
-                              }}
-                            />
-                          ) : (
-                            <IconButton
-                              icon={Play}
-                              label={t('containers.actions.start')}
-                              disabled={isBusy}
-                              onClick={() => {
-                                runAction({ kind: 'start', id: container.id })
-                              }}
-                            />
-                          )}
-
-                          <IconButton
-                            icon={Pause}
-                            label={
-                              isPaused
-                                ? t('containers.actions.unpause')
-                                : t('containers.actions.pause')
-                            }
-                            disabled={isBusy || (!isRunning && !isPaused)}
-                            onClick={() => {
-                              runAction({ kind: isPaused ? 'unpause' : 'pause', id: container.id })
-                            }}
-                          />
-
-                          <IconButton
-                            icon={RotateCw}
-                            label={t('containers.actions.restart')}
-                            disabled={isBusy}
-                            onClick={() => {
-                              runAction({ kind: 'restart', id: container.id })
-                            }}
-                          />
-
-                          {/* Logs read from a stopped container too — the engine keeps what
-                            it wrote, so this is never disabled. */}
-                          <IconButton
-                            icon={ScrollText}
-                            label={t('containers.actions.logs')}
-                            active={logsForId === container.id}
-                            onClick={() => {
-                              setLogsForId(container.id)
-                            }}
-                          />
-
-                          {/* §9: a destructive control never sits flush against a frequent
-                            benign one. The rule is separation, not just a red tint. */}
-                          <span aria-hidden="true" className="mx-1 h-4 w-px bg-border-subtle" />
-
-                          <IconButton
-                            icon={Trash2}
-                            destructive
-                            label={t('containers.actions.remove')}
-                            disabled={isBusy}
-                            onClick={() => void requestRemove(container)}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
+                {visible.map((container) => (
+                  <ContainerRow
+                    key={container.id}
+                    container={container}
+                    locale={locale}
+                    busy={busy.has(container.id)}
+                    selected={logsForId === container.id}
+                    onAct={runAction}
+                    onShowLogs={setLogsForId}
+                    onRemove={requestRemove}
+                  />
+                ))}
               </tbody>
             </table>
           )}

@@ -100,7 +100,14 @@
   "containers": {
     "subtitle_one": "{{count}} Container auf dieser Engine.",
     "subtitle_other": "{{count}} Container auf dieser Engine.",
+    "runningSummary": "{{running}} von {{total}} laufen",
     "filterPlaceholder": "Nach Name, Image oder ID filtern",
+    "filterByState": "Nach Status filtern",
+    "filters": {
+      "all": "Alle",
+      "live": "Laufend",
+      "stopped": "Gestoppt"
+    },
     "emptyTitle": "Noch keine Container",
     "emptyBody": "Auf dieser Engine ist nichts definiert. Starte einen aus einem Image, um ihn hier zu sehen.",
     "noMatchesTitle": "Keine Container passen zum Filter",
@@ -122,7 +129,8 @@
       "remove": "Entfernen",
       "kill": "Abbrechen",
       "logs": "Logs"
-    }
+    },
+    "morePorts": "+{{count}} weitere"
   },
   "logs": {
     "title": "Logs",
