@@ -1,9 +1,11 @@
-import { RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DiskUsageEntry } from '@shared/types/system'
 import { Field, FieldGroup } from '@renderer/components/Field'
-import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
+import { PageHeader } from '@renderer/components/PageHeader'
+import { RefreshButton } from '@renderer/components/PageToolbar'
+import { ICON_SIZE, ICON_STROKE, RESOURCE_ICONS } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { formatBytes, formatCount, shortId } from '@renderer/lib/format'
 import { LanguageControl } from '@renderer/features/settings/LanguageControl'
@@ -69,27 +71,18 @@ export function SystemPage(): ReactNode {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
-        <div>
-          <h1 className="text-base font-medium text-text-primary">{t('system.title')}</h1>
-          <p className="text-text-muted">{t('system.subtitle')}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          disabled={loading || connectionStatus !== 'connected'}
-          aria-label={t('system.refresh')}
-          title={t('system.refresh')}
-          className="rounded-md border border-border-subtle p-2 text-text-muted transition-colors hover:border-accent hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <RefreshCw
-            size={ICON_SIZE.inline}
-            strokeWidth={ICON_STROKE}
-            className={loading ? 'animate-spin' : ''}
-            aria-hidden="true"
+      <PageHeader
+        icon={RESOURCE_ICONS.system}
+        title={t('system.title')}
+        summary={t('system.subtitle')}
+        actions={
+          <RefreshButton
+            onClick={() => void load()}
+            busy={loading}
+            disabled={connectionStatus !== 'connected'}
           />
-        </button>
-      </header>
+        }
+      />
 
       <div className="flex-1 overflow-y-auto p-6">
         {error !== undefined ? (

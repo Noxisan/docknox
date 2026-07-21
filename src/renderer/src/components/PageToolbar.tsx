@@ -112,10 +112,13 @@ export function SearchInput({
 
 export function RefreshButton({
   onClick,
-  busy
+  busy,
+  /** Set when there is nothing to refresh from — a disconnected engine, say. */
+  disabled = false
 }: {
   onClick: () => void
   busy: boolean
+  disabled?: boolean
 }): ReactNode {
   const { t } = useTranslation()
 
@@ -123,7 +126,7 @@ export function RefreshButton({
     <button
       type="button"
       onClick={onClick}
-      disabled={busy}
+      disabled={busy || disabled}
       aria-label={t('system.refresh')}
       title={t('system.refresh')}
       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-muted transition-colors hover:border-accent hover:text-text-primary disabled:opacity-40"

@@ -5,10 +5,8 @@ import {
   HardDrive,
   Network as NetworkIcon,
   Play,
-  RefreshCw,
   RotateCw,
   ScrollText,
-  Search,
   Square,
   TriangleAlert
 } from 'lucide-react'
@@ -16,6 +14,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from 'react-i18next'
 import type { ComposeProject } from '@shared/types/compose'
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
+import { RefreshButton, SearchInput } from '@renderer/components/PageToolbar'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { StatusBadge } from '@renderer/features/containers/StatusBadge'
@@ -312,57 +312,23 @@ export function ComposePage(): ReactNode {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border-subtle px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-base font-medium text-text-primary">{t('nav.compose')}</h1>
-          <p className="text-[11px] text-text-muted">
-            {t('compose.summary', {
-              count: items.length,
-              running: totals.running,
-              services: totals.services
-            })}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <Search
-              size={14}
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-text-muted"
-              style={{ insetInlineStart: '0.5rem' }}
-            />
-            <input
-              type="search"
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value)
-              }}
-              placeholder={t('compose.filterPlaceholder')}
-              aria-label={t('compose.filterPlaceholder')}
-              className="w-56 rounded-md border border-border-subtle bg-surface-raised py-1.5 pe-2 text-text-primary placeholder:text-text-muted focus:border-accent"
-              style={{ paddingInlineStart: '1.75rem' }}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={loading}
-            aria-label={t('system.refresh')}
-            title={t('system.refresh')}
-            className="rounded-md border border-border-subtle p-2 text-text-muted transition-colors hover:border-accent hover:text-text-primary disabled:opacity-40"
-          >
-            <RefreshCw
-              size={ICON_SIZE.inline}
-              strokeWidth={ICON_STROKE}
-              className={loading ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        icon={Boxes}
+        title={t('nav.compose')}
+        summary={t('compose.summary', {
+          count: items.length,
+          running: totals.running,
+          services: totals.services
+        })}
+        search={
+          <SearchInput
+            value={filter}
+            onChange={setFilter}
+            placeholder={t('compose.filterPlaceholder')}
+          />
+        }
+        actions={<RefreshButton onClick={() => void load()} busy={loading} />}
+      />
 
       {error !== undefined ? (
         <div

@@ -28,9 +28,13 @@ export function PageHeader({
   search?: ReactNode
   actions?: ReactNode
 }): ReactNode {
+  // A page with no filters and no search has nothing to fill a second row with, so its
+  // actions ride up beside the title instead of floating alone under it.
+  const secondRow = filters !== undefined || search !== undefined
+
   return (
     <header className="shrink-0 border-b border-border-subtle bg-surface-base">
-      <div className="flex items-center gap-3 px-6 pb-3 pt-4">
+      <div className={`flex items-center gap-3 px-6 pt-4 ${secondRow ? 'pb-3' : 'pb-4'}`}>
         {/* The page's own resource icon, so the header answers "where am I" before the
             text is read — the same glyph the sidebar and every row use (§9). */}
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-overlay text-accent">
@@ -43,17 +47,23 @@ export function PageHeader({
             {summary}
           </p>
         </div>
+
+        {!secondRow && actions !== undefined ? (
+          <div className="ms-auto flex items-center gap-2">{actions}</div>
+        ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 px-6 pb-3">
-        {filters}
-        {search}
-        {/* Actions push to the trailing edge, so the destructive ones are never where a
-            hand lands by habit. */}
-        {actions === undefined ? null : (
-          <div className="ms-auto flex items-center gap-2">{actions}</div>
-        )}
-      </div>
+      {secondRow ? (
+        <div className="flex flex-wrap items-center gap-2 px-6 pb-3">
+          {filters}
+          {search}
+          {/* Actions push to the trailing edge, so the destructive ones are never where a
+              hand lands by habit. */}
+          {actions === undefined ? null : (
+            <div className="ms-auto flex items-center gap-2">{actions}</div>
+          )}
+        </div>
+      ) : null}
     </header>
   )
 }
