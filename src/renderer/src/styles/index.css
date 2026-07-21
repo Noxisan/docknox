@@ -46,6 +46,56 @@ body {
   border-radius: 2px;
 }
 
+/**
+ * Scrollbars (§9).
+ *
+ * The default is a grey slab with stepper arrows that belongs to no theme — in a dark
+ * window it reads as a hole punched through the app. These are drawn from the theme's own
+ * muted text tone on a transparent track, so a bar sits quietly on whatever surface it
+ * scrolls, in either theme, and every scrolling region gets the same one: lists, the
+ * palette, the log viewer and the terminal.
+ *
+ * Chromium's pseudo-elements rather than the standard `scrollbar-color`, for two reasons:
+ * the standard property is honoured *instead of* these when both are set, and it cannot
+ * express a hover or drag state.
+ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  /* A transparent border inset by background-clip leaves the thumb reading as a floating
+     pill rather than a bar wedged into the corner of the window. */
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Dragging is a direct manipulation, so it takes the accent the rest of the app uses. */
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+/* Stepper arrows: nothing else in this interface has them. */
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Where two bars meet, so the square between them is not a grey notch. */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Machine output and identifiers are always mono, and always LTR even in an RTL UI (§9). */
 .dk-mono {
   font-family: var(--font-mono);
