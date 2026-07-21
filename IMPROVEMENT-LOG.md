@@ -33,6 +33,61 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
   Electron with stubbed IPC to check UI. Hidden windows throttle painting — set
   `backgroundThrottling: false` and force `invalidate()` before `capturePage`, or the frame
   lags the DOM.
+- Better still: a harness that `require`s the *built* `out/main/index.js` inside an Electron
+  process, waits for the app's own window, and captures it. No IPC stub can drift from the
+  real bridge, and the screenshot is the shipped app.
+- **Do not judge a colour from a screenshot.** Reading the light-theme captures, the title
+  bar looked dark navy against a light page and the wizard looked dark throughout; measuring
+  the pixels showed both were `#ffffff`. Two phantom bugs, one of which would have been
+  "fixed" into a real one. Sample the pixel.
+
+---
+
+## Iteration 16 — the shell, the wizard, and one page that lied (2026-07-21)
+
+**The ask.** The owner said the sidebar, the section headers and the wizard "look slapped
+together", the search box was too small, the window still wore the desktop's own title bar,
+and the wizard's structure was unclear. All true. This was one overhaul, committed in four
+parts.
+
+**Window chrome.** The window is frameless and draws its own bar: a "DockNox" wordmark
+instead of an icon, a drag region across the whole bar, and three controls where close is
+the only one that turns red. Window commands go through IPC and act only on
+`BrowserWindow.fromWebContents(event.sender)` — a renderer can move its own window and
+nothing else.
+
+**Sidebar.** The mark is centred with room around it; navigation is split into *workloads*,
+*resources* and *engine* with labelled groups, because six identical rows say nothing about
+what is different between a container and a network. Rows gained hover states and an accent
+edge when active. Creating a stack sits above the list, apart from navigation, since it is
+not navigation.
+
+**Page headers.** One `PageHeader` for all six pages: title, count and the page's own
+resource icon on the first row; filters, search and actions on the second. The search box is
+now a search box rather than a slot. The header folds its second row away when a page has
+neither filters nor search, so System no longer spends a row on one button. Lists start on
+the same vertical line as the heading above them.
+
+**Wizard.** The three regions were all on screen with nothing to say which came first, so
+the stack name had drifted into the title bar and the templates — the fastest way to a
+working stack — were a horizontally scrolling strip on the bottom edge. Now: numbered steps
+(*pick blocks*, *assemble*, *review and build*); the name field at the head of the canvas
+where it shows what it will name; templates as a described grid in the empty canvas, hidden
+once services exist because applying one replaces them; and a review row that states the
+plan as figures — containers, network, volumes.
+
+**Two real bugs found by driving it rather than reading it.**
+
+1. Opening the wizard focused the Close button, because `showModal()` focuses the first
+   tabbable element. Open the wizard, press Enter, wizard gone. Focus now starts on the name
+   field.
+2. On a Compose project, "down" and "down with volumes" were the same red text link. Only
+   one of them deletes data. The data-losing one now carries a destructive outline, a trash
+   icon and the count of volumes it would take (§7, §9).
+
+**Verified:** 457 tests, typecheck, lint, build clean at every commit. The built app was
+driven through all six pages and the wizard (template applied, plan reviewed — never built)
+in both themes, with light-theme colours confirmed by sampling pixels rather than by eye.
 
 ---
 
