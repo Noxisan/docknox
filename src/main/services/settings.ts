@@ -17,7 +17,8 @@ import { DEFAULT_SETTINGS, type AppSettings } from '@shared/types/settings'
  */
 
 const settingsSchema = z.strictObject({
-  theme: z.enum(['system', 'light', 'dark'])
+  theme: z.enum(['system', 'light', 'dark']),
+  language: z.enum(['system', 'en', 'de'])
 })
 
 export interface SettingsStore {

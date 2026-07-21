@@ -150,7 +150,8 @@ export const ipcRequestSchemas = {
   'settings:get': z.void(),
   // Partial on purpose: a caller changing one preference must not have to restate the rest.
   'settings:update': z.strictObject({
-    theme: z.enum(['system', 'light', 'dark']).optional()
+    theme: z.enum(['system', 'light', 'dark']).optional(),
+    language: z.enum(['system', 'en', 'de']).optional()
   }),
 
   'compose:list': z.void(),

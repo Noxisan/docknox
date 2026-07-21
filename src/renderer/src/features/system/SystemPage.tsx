@@ -6,6 +6,7 @@ import { Field, FieldGroup } from '@renderer/components/Field'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { formatBytes, formatCount, shortId } from '@renderer/lib/format'
+import { LanguageControl } from '@renderer/features/settings/LanguageControl'
 import { ThemeControl } from '@renderer/features/settings/ThemeControl'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useSystemStore } from '@renderer/store/system'
@@ -211,12 +212,22 @@ export function SystemPage(): ReactNode {
           <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
             {t('settings.title')}
           </h2>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-text-primary">{t('settings.theme.label')}</p>
-              <p className="text-[11px] text-text-muted">{t('settings.theme.hint')}</p>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-text-primary">{t('settings.theme.label')}</p>
+                <p className="text-[11px] text-text-muted">{t('settings.theme.hint')}</p>
+              </div>
+              <ThemeControl />
             </div>
-            <ThemeControl />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
+              <div>
+                <p className="text-text-primary">{t('settings.language.label')}</p>
+                <p className="text-[11px] text-text-muted">{t('settings.language.hint')}</p>
+              </div>
+              <LanguageControl />
+            </div>
           </div>
         </section>
       </div>

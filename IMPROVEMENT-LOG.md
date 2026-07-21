@@ -36,6 +36,43 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 8 — language preference (2026-07-21)
+
+**Why this:** docknox ships English and German and detects the desktop locale, with no way
+to override it. A developer on a German desktop who wants an English technical interface —
+or the reverse — had no recourse. The settings surface from iteration 4 existed to host
+exactly this.
+
+**Changed**
+
+- `language: 'system' | 'en' | 'de'` alongside the theme, persisted the same way. Updating
+  one preference leaves the other alone, which is now covered by a test rather than assumed.
+- `system` re-resolves detection on every start rather than freezing whatever was detected
+  once, so moving the desktop to another locale is picked up without touching settings.
+- Each language is labelled with **its own name** — English, Deutsch — never translated.
+  Someone who cannot read the current interface needs to spot theirs in the list, and
+  "German" is no help to a reader looking for "Deutsch". Only "System" is translated, since
+  whoever reads it can already read the interface.
+- Switching also updates the document's `lang` and `dir`, so the RTL plumbing stays correct
+  when a right-to-left language is eventually added.
+
+**Verified:** 403 tests (3 new), typecheck, lint, build clean. Drove the built app: it
+detected German from the desktop, switching to English re-rendered the whole interface live
+(`Neuer Stack` → `New stack`, `Erscheinungsbild` → `Appearance`), switching back restored
+German, and the choice persisted as `{ theme: 'dark', language: 'de' }`.
+
+**Noted while auditing, not yet fixed:** three panels bind a window-level `keydown` for
+Escape, so pressing Escape with the wizard open closes the panel behind it too. The terminal
+already scopes its handler correctly. Worth tightening to focus-scoped handling.
+
+**Next up**
+
+1. **Escape scoping** — panels should close on Escape only when focus is inside them.
+2. **Exec shell fallback** — try bash, drop to sh, rather than making the user choose after
+   a failure.
+3. **Stats in the container list** — a CPU column, now that the plumbing exists.
+4. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 7 — the panel knows whether the container is running (2026-07-21)
 
 **Why this:** checking my own recent work rather than reaching for the backlog. The terminal

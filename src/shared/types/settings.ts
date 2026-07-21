@@ -11,11 +11,29 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark']
 
+/** `system` follows the desktop locale; the others pin one of the bundled languages. */
+export type LanguagePreference = 'system' | 'en' | 'de'
+
+export const LANGUAGE_PREFERENCES: readonly LanguagePreference[] = ['system', 'en', 'de']
+
+/**
+ * How each language names itself.
+ *
+ * Never translated: someone who cannot read the current interface language needs to find
+ * their own in the list, and "German" is no help to a reader looking for "Deutsch".
+ */
+export const LANGUAGE_NAMES: Record<Exclude<LanguagePreference, 'system'>, string> = {
+  en: 'English',
+  de: 'Deutsch'
+}
+
 export interface AppSettings {
   readonly theme: ThemePreference
+  readonly language: LanguagePreference
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   // Following the desktop is the only default that is right for everyone.
-  theme: 'system'
+  theme: 'system',
+  language: 'system'
 }

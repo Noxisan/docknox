@@ -28,6 +28,16 @@ export function detectLanguage(): SupportedLanguage {
   return 'en'
 }
 
+/**
+ * Turns a stored preference into the language to actually render.
+ *
+ * `system` re-runs detection rather than remembering what was detected once, so moving the
+ * desktop to another locale is picked up on the next start without touching settings.
+ */
+export function resolveLanguage(preference: string): SupportedLanguage {
+  return preference === 'en' || preference === 'de' ? preference : detectLanguage()
+}
+
 export function applyDocumentLanguage(language: string): void {
   document.documentElement.lang = language
   document.documentElement.dir = RTL_LANGUAGES.has(language.split('-')[0] ?? '') ? 'rtl' : 'ltr'

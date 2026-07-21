@@ -30,18 +30,35 @@ describe('createSettingsStore', () => {
     expect(createSettingsStore(temporaryDir()).get()).toEqual(DEFAULT_SETTINGS)
   })
 
-  it('follows the desktop by default', () => {
-    // The only default that is right for every user, whatever their system is set to.
-    expect(DEFAULT_SETTINGS.theme).toBe('system')
+  it('follows the desktop by default, for both appearance and language', () => {
+    // The only defaults that are right for every user, whatever their system is set to.
+    expect(DEFAULT_SETTINGS).toEqual({ theme: 'system', language: 'system' })
+  })
+
+  it('persists a language choice independently of the theme', () => {
+    const directory = temporaryDir()
+    const store = createSettingsStore(directory)
+
+    store.update({ theme: 'dark' })
+    // Updating one preference must not reset the other.
+    expect(store.update({ language: 'de' })).toEqual({ theme: 'dark', language: 'de' })
+    expect(createSettingsStore(directory).get()).toEqual({ theme: 'dark', language: 'de' })
+  })
+
+  it('ignores an unsupported language', () => {
+    const store = createSettingsStore(temporaryDir())
+
+    expect(store.update({ language: 'fr' } as never).language).toBe('system')
   })
 
   it('persists an update to disk', () => {
     const directory = temporaryDir()
     const store = createSettingsStore(directory)
 
-    expect(store.update({ theme: 'light' })).toEqual({ theme: 'light' })
+    expect(store.update({ theme: 'light' })).toEqual({ theme: 'light', language: 'system' })
     expect(JSON.parse(readFileSync(join(directory, 'settings.json'), 'utf8'))).toEqual({
-      theme: 'light'
+      theme: 'light',
+      language: 'system'
     })
   })
 
@@ -49,7 +66,7 @@ describe('createSettingsStore', () => {
     const directory = temporaryDir()
     createSettingsStore(directory).update({ theme: 'dark' })
 
-    expect(createSettingsStore(directory).get()).toEqual({ theme: 'dark' })
+    expect(createSettingsStore(directory).get()).toEqual({ theme: 'dark', language: 'system' })
   })
 
   it('treats an undefined value as unchanged rather than a reset', () => {

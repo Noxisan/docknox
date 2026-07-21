@@ -81,6 +81,11 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
+    },
+    "language": {
+      "label": "Language",
+      "hint": "Follow the desktop, or pick one.",
+      "system": "System"
     }
   },
   "errors": {

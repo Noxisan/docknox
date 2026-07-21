@@ -81,6 +81,11 @@
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
+    },
+    "language": {
+      "label": "Sprache",
+      "hint": "Dem System folgen oder eine auswählen.",
+      "system": "System"
     }
   },
   "errors": {
