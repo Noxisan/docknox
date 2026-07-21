@@ -5,9 +5,11 @@ import {
   HardDrive,
   Network as NetworkIcon,
   Play,
+  Power,
   RotateCw,
   ScrollText,
   Square,
+  Trash2,
   TriangleAlert
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -159,6 +161,7 @@ function ProjectCard({
           {/* §9: destructive controls stay apart from the frequent benign ones. */}
           <span aria-hidden="true" className="mx-1 h-4 w-px bg-border-subtle" />
 
+          {/* Down removes containers and the network; the engine keeps the data. */}
           <button
             type="button"
             onClick={() => {
@@ -166,10 +169,14 @@ function ProjectCard({
             }}
             disabled={busy}
             title={t('compose.actions.downHint')}
-            className="rounded-md px-2 py-1 text-[12px] text-status-error/80 transition-colors hover:bg-status-error/15 hover:text-status-error disabled:opacity-30"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-status-error/80 transition-colors hover:bg-status-error/15 hover:text-status-error disabled:opacity-30"
           >
+            <Power size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {t('compose.actions.down')}
           </button>
+
+          {/* This one deletes the volumes with it, so it does not get to look like the one
+              beside it — and it says how many it would take (§7). */}
           <button
             type="button"
             onClick={() => {
@@ -177,9 +184,13 @@ function ProjectCard({
             }}
             disabled={busy || project.volumes.length === 0}
             title={t('compose.actions.downVolumesHint')}
-            className="rounded-md px-2 py-1 text-[12px] text-status-error/80 transition-colors hover:bg-status-error/15 hover:text-status-error disabled:opacity-30"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] text-status-error ring-1 ring-inset ring-status-error/40 transition-colors hover:bg-status-error/15 hover:ring-status-error disabled:text-text-muted disabled:opacity-30 disabled:ring-border-subtle"
           >
+            <Trash2 size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {t('compose.actions.downVolumes')}
+            {project.volumes.length > 0 ? (
+              <span className="dk-mono text-[11px] opacity-80">{project.volumes.length}</span>
+            ) : null}
           </button>
         </div>
       </header>
