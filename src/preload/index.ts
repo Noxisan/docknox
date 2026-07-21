@@ -124,7 +124,8 @@ const api: DocknoxApi = {
   system: {
     info: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_INFO),
     version: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_VERSION),
-    diskUsage: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_DISK_USAGE)
+    diskUsage: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_DISK_USAGE),
+    requestPrune: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_REQUEST_PRUNE)
   },
 
   containers: {

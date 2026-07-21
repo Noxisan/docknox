@@ -314,6 +314,11 @@ const STOPPED_STATES: ReadonlySet<ContainerState> = new Set<ContainerState>([
   'dead'
 ])
 
+/** One definition of "safe to sweep", shared by the container prune and the system prune. */
+export function isPrunableContainer(container: ContainerSummary): boolean {
+  return STOPPED_STATES.has(container.state)
+}
+
 /* --------------------------------------------------------------------- service */
 
 export interface ContainerRemoveRequest {
@@ -489,7 +494,7 @@ export function createContainerService(guard: DangerGuard) {
    * The container's own writable layer does not, which the confirmation says outright.
    */
   function proposePrune(handle: EngineHandle, known: readonly ContainerSummary[]): DangerPlan {
-    const eligible = known.filter((container) => STOPPED_STATES.has(container.state))
+    const eligible = known.filter(isPrunableContainer)
     const withVolumes = eligible.filter((container) => container.hasNamedVolumes)
 
     return guard.propose(

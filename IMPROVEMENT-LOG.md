@@ -36,6 +36,52 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 13 — the global sweep, and a correction (2026-07-21)
+
+**Why this:** `system.prune` had been declared among the danger kinds since the beginning
+and never implemented. Leaving a promise the code does not keep is worse than either
+building it or deleting it, and §1 asks for it, so it got built.
+
+**Checked the alternative first.** Build cache is the other thing the System page reports
+without any way to act on it — but this engine has zero cache records, so there was nothing
+to verify a build-cache prune against. Unverifiable work is not the highest-impact work.
+
+**Changed**
+
+- `proposeSystemPrune`, **composed from the same eligibility predicates the per-resource
+  prunes use**. `isPrunableContainer`, `isDanglingImage` and `isPrunableNetwork` are now
+  exported and used in both places, because a container too risky to sweep from the
+  Containers page must be equally untouchable from the System page — and that only stays
+  true with one definition of each rule.
+- **Volumes are never included**, matching `docker system prune`. They are the one resource
+  whose removal cannot be undone, so reclaiming that space stays a deliberate act on its
+  own page.
+- **No cascading.** Removing stopped containers frees further images and networks, but the
+  plan removes exactly what it listed. A sweep that grows between the confirmation and the
+  execution is what §7 forbids; running it twice is the honest way to reach a fixed point.
+- Containers are removed before networks and images, since neither can go while something
+  references them. That ordering is asserted, not assumed.
+
+**Verified:** 437 tests (11 new), typecheck, lint, build clean. Against the live engine,
+plan only: 8 stopped containers, 1 dangling image, 0 networks — with zero running or paused
+containers, zero tagged images and zero protected networks included. Left unconfirmed, so
+nothing was removed.
+
+**A correction I owe the owner.** That single dangling image is my doing. In iteration 1 I
+pulled `mariadb:11.8` to exercise the pull path and reported that nothing was downloaded
+because the image was already present. The registry had a newer digest for that tag, so the
+pull fetched ~466 MB, moved the tag, and orphaned the previous image at 455 MB. I described
+what I expected the command to do instead of checking what it did — the same mistake as the
+exec assumption in iteration 10, in a report rather than in code. Iteration 1's entry has
+been corrected in place. The image is the owner's to remove; the sweep built here would
+take exactly it, but nothing has been removed without their say-so.
+
+**Next up**
+
+1. **Sort by load** — the CPU column exists; sorting by it is a small follow-on.
+2. **Build cache prune** — worth revisiting on an engine that actually has cache records.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 12 — prune stopped containers (2026-07-21)
 
 **Why this:** images, volumes and networks all have a prune button; containers did not, so
@@ -514,9 +560,16 @@ logic with layer-progress aggregation was sitting unreachable inside the stack b
   it was describing.
 
 **Verified:** 354 tests (11 new), typecheck, lint, build all clean. Against the live engine:
-pulled `mariadb:11.8` (already present, so nothing new was downloaded) — 19 progress frames,
-all ratios within 0–1 — and a nonexistent reference correctly returned `not-found` rather
-than reporting success. That last case matters: the engine reports pull failures *inside*
+pulled `mariadb:11.8` — 19 progress frames, all ratios within 0–1 — and a nonexistent
+reference correctly returned `not-found` rather than reporting success.
+
+**Correction (found in iteration 12).** This entry originally claimed the pull downloaded
+nothing because the image was already present. That was wrong. The registry held a newer
+digest for `mariadb:11.8`, so the pull fetched roughly 466 MB, moved the tag, and left the
+previous image dangling at 455 MB on the owner's disk. "Already present" describes a tag,
+not an image — a pull of an existing tag can still transfer a new image, which is the whole
+point of pulling. The claim was made from an assumption about what the command would do
+rather than from checking what it did. That last case matters: the engine reports pull failures *inside*
 the stream rather than by rejecting the request, so an implementation that resolved on the
 initial call would claim success for a pull that never happened.
 

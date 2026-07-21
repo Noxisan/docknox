@@ -106,6 +106,15 @@ export function displayName(image: ImageSummary): string {
   return first === undefined ? image.shortId : `${first.repository}:${first.tag}`
 }
 
+/**
+ * What a system prune takes: untagged leftovers nothing references. Deliberately not every
+ * unused image — `docker system prune` does not take those either, and an image someone
+ * pulled deliberately is not rubbish just because nothing runs it right now.
+ */
+export function isDanglingImage(image: ImageSummary): boolean {
+  return image.dangling && image.unused
+}
+
 /* --------------------------------------------------------------------- service */
 
 export interface ImageRemoveRequest {
@@ -223,7 +232,7 @@ export function createImageService(guard: DangerGuard) {
     known: readonly ImageSummary[]
   ): DangerPlan {
     const eligible = known.filter((image) =>
-      scope === 'dangling' ? image.dangling && image.unused : image.unused
+      scope === 'dangling' ? isDanglingImage(image) : image.unused
     )
     const unrecoverable = eligible.filter((image) => !image.recoverable)
 

@@ -122,6 +122,7 @@ export const ipcRequestSchemas = {
   'system:info': z.void(),
   'system:version': z.void(),
   'system:disk-usage': z.void(),
+  'system:request-prune': z.void(),
 
   'containers:list': z.void(),
   'containers:inspect': z.strictObject({ id: idSchema }),

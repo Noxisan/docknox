@@ -71,7 +71,13 @@
     "total": "Gesamt",
     "reclaimable": "{{size}} freigebbar",
     "warnings": "Engine-Warnungen",
-    "refresh": "Aktualisieren"
+    "refresh": "Aktualisieren",
+    "reclaim": {
+      "title": "Speicher freigeben",
+      "label": "Unbenutzte Ressourcen aufräumen",
+      "hint": "Gestoppte Container, Images ohne Tag und nicht verbundene Netzwerke. Volumes sind nie dabei — die räumst du auf der Volumes-Seite auf.",
+      "action": "System aufräumen"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -580,6 +586,10 @@
       "down_other": "Das entfernt alle {{count}} Container von {{project}} und dessen Netzwerk. Volumes und ihre Daten bleiben erhalten.",
       "downWithVolumes_one": "Das entfernt {{count}} Container von {{project}}, dessen Netzwerk und {{volumes}} Volumes — die Daten darin gehen verloren.",
       "downWithVolumes_other": "Das entfernt alle {{count}} Container von {{project}}, dessen Netzwerk und {{volumes}} Volumes — die Daten darin gehen verloren."
+    },
+    "system": {
+      "prune_one": "Das entfernt {{count}} Element: {{containers}} gestoppte Container, {{images}} Images ohne Tag und {{networks}} unbenutzte Netzwerke. Keine Volumes, keine Daten.",
+      "prune_other": "Das entfernt {{count}} Elemente: {{containers}} gestoppte Container, {{images}} Images ohne Tag und {{networks}} unbenutzte Netzwerke. Keine Volumes, keine Daten."
     }
   }
 }

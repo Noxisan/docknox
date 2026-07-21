@@ -99,6 +99,11 @@ export function mapNetwork(
   }
 }
 
+/** Custom networks with nothing attached — the engine's own three are never eligible. */
+export function isPrunableNetwork(network: NetworkSummary): boolean {
+  return !network.predefined && !network.inUse
+}
+
 /* --------------------------------------------------------------------- service */
 
 export interface NetworkRemoveRequest {
@@ -193,7 +198,7 @@ export function createNetworkService(guard: DangerGuard) {
 
   /** Sweeps custom networks nothing is attached to, enumerated before they go (§7). */
   function proposePrune(handle: EngineHandle, known: readonly NetworkSummary[]): DangerPlan {
-    const eligible = known.filter((network) => !network.predefined && !network.inUse)
+    const eligible = known.filter(isPrunableNetwork)
 
     return guard.propose(
       {

@@ -71,7 +71,13 @@
     "total": "Total",
     "reclaimable": "{{size}} reclaimable",
     "warnings": "Engine warnings",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "reclaim": {
+      "title": "Reclaim space",
+      "label": "Sweep unused resources",
+      "hint": "Stopped containers, untagged images and unattached networks. Volumes are never included — reclaim those on the Volumes page.",
+      "action": "Prune system"
+    }
   },
   "settings": {
     "title": "Preferences",
@@ -580,6 +586,10 @@
       "down_other": "This removes all {{count}} containers of {{project}} and its network. Volumes and their data are kept.",
       "downWithVolumes_one": "This removes {{count}} container from {{project}}, its network, and {{volumes}} volumes — destroying the data in them.",
       "downWithVolumes_other": "This removes all {{count}} containers of {{project}}, its network, and {{volumes}} volumes — destroying the data in them."
+    },
+    "system": {
+      "prune_one": "This removes {{count}} item: {{containers}} stopped containers, {{images}} untagged images and {{networks}} unused networks. No volumes and no data.",
+      "prune_other": "This removes {{count}} items: {{containers}} stopped containers, {{images}} untagged images and {{networks}} unused networks. No volumes and no data."
     }
   }
 }

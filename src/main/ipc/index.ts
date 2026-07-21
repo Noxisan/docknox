@@ -48,7 +48,7 @@ export function registerIpcHandlers({
   hub
 }: IpcDependencies): void {
   registerConnectionHandlers(manager)
-  registerSystemHandlers(manager)
+  registerSystemHandlers(manager, { guard, containers, images, networks })
   registerContainerHandlers(manager, containers)
   registerImageHandlers(manager, images)
   registerComposeHandlers(manager, compose)

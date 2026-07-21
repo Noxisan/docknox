@@ -30,6 +30,8 @@ export const IPC_CHANNELS = {
   SYSTEM_INFO: 'system:info',
   SYSTEM_VERSION: 'system:version',
   SYSTEM_DISK_USAGE: 'system:disk-usage',
+  /** The global sweep: one plan, enumerated across containers, images and networks (§7). */
+  SYSTEM_REQUEST_PRUNE: 'system:request-prune',
 
   CONTAINERS_LIST: 'containers:list',
   CONTAINERS_INSPECT: 'containers:inspect',
@@ -106,6 +108,7 @@ export interface IpcResponseMap {
   'system:info': Result<SystemInfo, DockerError>
   'system:version': Result<EngineVersion, DockerError>
   'system:disk-usage': Result<DiskUsage, DockerError>
+  'system:request-prune': Result<DangerPlan, DockerError>
 
   'containers:list': Result<readonly ContainerSummary[], DockerError>
   'containers:inspect': Result<ContainerDetail, DockerError>
@@ -163,6 +166,8 @@ export interface DocknoxApi {
     info(): Promise<Result<SystemInfo, DockerError>>
     version(): Promise<Result<EngineVersion, DockerError>>
     diskUsage(): Promise<Result<DiskUsage, DockerError>>
+    /** Asks for a sweep plan. Volumes are never part of it (§7). */
+    requestPrune(): Promise<Result<DangerPlan, DockerError>>
   }
   readonly containers: {
     list(): Promise<Result<readonly ContainerSummary[], DockerError>>

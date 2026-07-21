@@ -1,4 +1,4 @@
-import { RefreshCw, TriangleAlert } from 'lucide-react'
+import { RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DiskUsageEntry } from '@shared/types/system'
@@ -8,6 +8,7 @@ import { useDockerErrorMessage } from '@renderer/features/connection/useDockerEr
 import { formatBytes, formatCount, shortId } from '@renderer/lib/format'
 import { LanguageControl } from '@renderer/features/settings/LanguageControl'
 import { ThemeControl } from '@renderer/features/settings/ThemeControl'
+import { useDangerStore } from '@renderer/store/danger'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useSystemStore } from '@renderer/store/system'
 
@@ -48,6 +49,14 @@ export function SystemPage(): ReactNode {
   const connectionStatus = useConnectionStore((s) => s.state.status)
   const { info, version, diskUsage, error, loading, load, reset } = useSystemStore()
   const describeError = useDockerErrorMessage()
+  const present = useDangerStore((s) => s.present)
+
+  const requestPrune = (): void => {
+    void (async () => {
+      const result = await window.docknox.system.requestPrune()
+      if (result.ok) present(result.value)
+    })()
+  }
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -205,6 +214,28 @@ export function SystemPage(): ReactNode {
             </ul>
           </section>
         ) : null}
+
+        {/* The disk usage above reports what could be reclaimed; this is where it can be.
+            Volumes are deliberately absent from the sweep and stay on their own page (§7). */}
+        <section className="mt-4 rounded-md border border-border-subtle bg-surface-raised p-4">
+          <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            {t('system.reclaim.title')}
+          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-text-primary">{t('system.reclaim.label')}</p>
+              <p className="text-[11px] text-text-muted">{t('system.reclaim.hint')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={requestPrune}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-2.5 py-1.5 text-status-error/80 transition-colors hover:border-status-error hover:text-status-error"
+            >
+              <Trash2 size={ICON_SIZE.inline} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              {t('system.reclaim.action')}
+            </button>
+          </div>
+        </section>
 
         {/* Preferences live here until they earn a page of their own. They are about the
             app rather than the engine, so they sit apart from the daemon's own facts. */}
