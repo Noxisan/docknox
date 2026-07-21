@@ -149,6 +149,7 @@
       "name": "Name",
       "image": "Image",
       "ports": "Ports",
+      "load": "Auslastung",
       "created": "Erstellt",
       "actions": "Aktionen"
     },

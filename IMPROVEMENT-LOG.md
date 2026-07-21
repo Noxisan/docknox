@@ -36,6 +36,46 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 11 — CPU and memory in the container list (2026-07-21)
+
+**Why this:** "which container is eating my machine" is the question people open a Docker
+GUI to answer, and until now it took opening each container's panel one at a time.
+
+**Checked the cheap option first.** One-shot stats (`stream: false`) would have avoided
+holding connections, and — unlike the naive exec fallback last iteration — the premise
+*did* hold: a single sample carries a precpu baseline, so CPU comes out correct. But each
+call takes **1–1.5 s**, because the engine samples twice internally. Polling N containers
+that way is no cheaper than streaming them and adds connection churn, so the existing
+shared-stream infrastructure won.
+
+**Changed**
+
+- `container-stats` store holding one subscription per *running* container. Stopped
+  containers are never subscribed: they report nothing, and a stream that sits silent
+  forever is pure cost.
+- The set is **reconciled**, not rebuilt. A re-render with the same containers leaves
+  every stream alone; only genuine arrivals and departures open or close anything. Live
+  handles live outside the store, because putting them in it would make each arriving
+  sample a reason to re-render everything holding one.
+- A pending marker guards the gap between asking for a subscription and receiving it, so a
+  second reconcile in the same tick cannot open two streams for one container, and a
+  container that stops mid-open has its stream disposed on arrival.
+- The row shows CPU over memory in tabular figures, sized for its widest reading, so a
+  changing number never shifts the column beside it (§9).
+
+**Verified:** 420 tests (7 new on the reconciliation, which is where the invisible bugs
+live), typecheck, lint, build clean. Driven in the built app with emulated engine streams:
+rows show 42.5 % and 0.4 % live, the stopped container shows an em dash, exactly **two**
+streams are open for two running containers, and **zero** remain after leaving the page —
+the no-orphaned-streams rule (§6) demonstrated rather than asserted.
+
+**Next up**
+
+1. **System prune** — `system.prune` is declared among the danger kinds and never
+   implemented; either build it or drop the dead kind.
+2. **Sort by load** — the column exists now, so sorting by CPU is a small follow-on.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
 ## Iteration 10 — the terminal picks a shell that exists (2026-07-21)
 
 **Why this:** the terminal made the operator guess. Pick `/bin/bash`, and on an Alpine image

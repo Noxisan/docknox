@@ -31,5 +31,5 @@
   ],
   // Tests that exercise renderer code are typechecked by the web project instead, which
   // is the one that knows about DOM globals and the @renderer alias.
-  "exclude": ["tests/wizard/**/*.ts"]
+  "exclude": ["tests/wizard/**/*.ts", "tests/renderer/**/*.ts"]
 }

@@ -2,8 +2,9 @@ import { Boxes, Pause, Play, RotateCw, ScrollText, Square, Trash2 } from 'lucide
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerAction, ContainerSummary, PortMapping } from '@shared/types/container'
+import type { ContainerStats } from '@shared/types/stream'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
-import { formatPort, formatRelativeTime } from '@renderer/lib/format'
+import { formatBytes, formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { ActionButton } from './ActionButton'
 import { StatusBadge } from './StatusBadge'
 
@@ -54,6 +55,7 @@ export function ContainerRow({
   locale,
   busy,
   selected,
+  stats,
   onAct,
   onShowLogs,
   onShowDetails,
@@ -63,6 +65,8 @@ export function ContainerRow({
   locale: string
   busy: boolean
   selected: boolean
+  /** Absent until the first sample arrives, or for a container that is not running. */
+  stats: ContainerStats | undefined
   onAct: (action: ContainerAction) => void
   onShowLogs: (id: string) => void
   onShowDetails: (id: string) => void
@@ -162,6 +166,23 @@ export function ContainerRow({
                 {t('containers.morePorts', { count: hiddenPorts })}
               </span>
             ) : null}
+          </div>
+        )}
+      </td>
+
+      {/* Live values, so the cell is sized for its widest reading and the figures are
+          tabular: a number that changes must not shift the column beside it (§9). */}
+      <td className="whitespace-nowrap py-2 pe-3">
+        {stats === undefined ? (
+          <span className="text-[11px] text-text-muted">—</span>
+        ) : (
+          <div className="flex flex-col leading-tight">
+            <span className="dk-mono text-[12px] tabular-nums text-text-primary">
+              {stats.cpuPercent.toFixed(1)} %
+            </span>
+            <span className="dk-mono text-[11px] tabular-nums text-text-muted">
+              {formatBytes(stats.memoryBytes, locale)}
+            </span>
           </div>
         )}
       </td>

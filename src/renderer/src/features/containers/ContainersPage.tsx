@@ -12,6 +12,7 @@ import { useConnectionStore } from '@renderer/store/connection'
 import { useContainersStore } from '@renderer/store/containers'
 import { useDangerStore } from '@renderer/store/danger'
 import { useContainerPanelStore } from '@renderer/store/container-panel'
+import { useContainerStatsStore } from '@renderer/store/container-stats'
 import { ContainerRow } from './ContainerRow'
 import { DetailPanel } from './DetailPanel'
 import { ExecPanel } from './ExecPanel'
@@ -109,6 +110,32 @@ export function ContainersPage(): ReactNode {
   )
 
   const liveCount = useMemo(() => items.filter((c) => LIVE_STATES.has(c.state)).length, [items])
+
+  // Only running containers report anything, so only they are watched. The set is derived
+  // as a stable string so a re-render with the same containers does not churn streams.
+  const samples = useContainerStatsStore((s) => s.samples)
+  const trackStats = useContainerStatsStore((s) => s.track)
+  const clearStats = useContainerStatsStore((s) => s.clear)
+  const runningIds = useMemo(
+    () =>
+      items
+        .filter((container) => container.state === 'running')
+        .map((container) => container.id)
+        .join(','),
+    [items]
+  )
+
+  useEffect(() => {
+    trackStats(runningIds.length === 0 ? [] : runningIds.split(','))
+  }, [runningIds, trackStats])
+
+  // Nothing should keep sampling once the list is off screen.
+  useEffect(
+    () => () => {
+      clearStats()
+    },
+    [clearStats]
+  )
 
   const visible = useMemo(() => {
     const needle = filter.trim().toLowerCase()
@@ -253,6 +280,7 @@ export function ContainersPage(): ReactNode {
                   />
                   <Th>{t('containers.columns.image')}</Th>
                   <Th>{t('containers.columns.ports')}</Th>
+                  <Th>{t('containers.columns.load')}</Th>
                   <SortHeader
                     label={t('containers.columns.created')}
                     active={sortKey === 'created'}
@@ -271,6 +299,7 @@ export function ContainersPage(): ReactNode {
                   container={container}
                   locale={locale}
                   busy={busy.has(container.id)}
+                  stats={samples.get(container.id)}
                   selected={logsForId === container.id}
                   onAct={runAction}
                   onShowLogs={(id) => {

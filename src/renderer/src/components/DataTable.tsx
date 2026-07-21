@@ -91,7 +91,7 @@ export function DataTable({
   children: ReactNode
 }): ReactNode {
   return (
-    <table className="w-full min-w-[52rem] table-fixed border-collapse">
+    <table className="w-full min-w-[58rem] table-fixed border-collapse">
       <colgroup>
         {columns.map((width, index) => (
           // Columns are positional and never reorder, so the index is the identity.

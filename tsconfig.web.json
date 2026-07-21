@@ -28,6 +28,7 @@
     "src/renderer/src/**/*.ts",
     "src/renderer/src/**/*.tsx",
     "src/shared/**/*.ts",
-    "tests/wizard/**/*.ts"
+    "tests/wizard/**/*.ts",
+    "tests/renderer/**/*.ts"
   ]
 }
