@@ -248,6 +248,25 @@
     "noMatchesTitle": "Keine Netzwerke passen zum Filter",
     "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
   },
+  "compose": {
+    "summary_one": "{{count}} Projekt · {{running}} von {{services}} Diensten laufen",
+    "summary_other": "{{count}} Projekte · {{running}} von {{services}} Diensten laufen",
+    "filterPlaceholder": "Nach Projekt, Dienst oder Image filtern",
+    "runningOf": "{{running}} von {{total}} laufen",
+    "actions": {
+      "start": "Projekt starten",
+      "stop": "Projekt stoppen",
+      "restart": "Projekt neu starten",
+      "down": "Herunterfahren",
+      "downHint": "Entfernt Container und Netzwerk des Projekts. Volumes bleiben erhalten.",
+      "downVolumes": "Mit Volumes",
+      "downVolumesHint": "Entfernt Container, Netzwerk und die Volumes mit den Daten dieses Projekts."
+    },
+    "emptyTitle": "Keine Compose-Projekte",
+    "emptyBody": "Projekte erscheinen hier, sobald Container Compose-Labels tragen — aus docker compose oder aus einem Stack des Assistenten.",
+    "noMatchesTitle": "Keine Projekte passen zum Filter",
+    "noMatchesBody": "Versuche eine kürzere Suche, um wieder alles zu sehen."
+  },
   "wizard": {
     "newStack": "Neuer Stack",
     "title": "Container-Assistent",
@@ -456,6 +475,12 @@
       "removeInUse_other": "Das entfernt {{count}} Netzwerke und trennt {{containers}}. Sie laufen weiter, verlieren aber diese Wege zueinander.",
       "prune_one": "Das entfernt {{count}} Netzwerk, mit dem nichts verbunden ist.",
       "prune_other": "Das entfernt {{count}} Netzwerke, mit denen nichts verbunden ist."
+    },
+    "compose": {
+      "down_one": "Das entfernt {{count}} Container von {{project}} und dessen Netzwerk. Volumes und ihre Daten bleiben erhalten.",
+      "down_other": "Das entfernt alle {{count}} Container von {{project}} und dessen Netzwerk. Volumes und ihre Daten bleiben erhalten.",
+      "downWithVolumes_one": "Das entfernt {{count}} Container von {{project}}, dessen Netzwerk und {{volumes}} Volumes — die Daten darin gehen verloren.",
+      "downWithVolumes_other": "Das entfernt alle {{count}} Container von {{project}}, dessen Netzwerk und {{volumes}} Volumes — die Daten darin gehen verloren."
     }
   }
 }

@@ -5,6 +5,7 @@ import { EmptyState } from './components/EmptyState'
 import { Sidebar } from './components/Sidebar'
 import type { ResourceKind } from './components/resource-icons'
 import { ContextPicker } from './features/connection/ContextPicker'
+import { ComposePage } from './features/compose/ComposePage'
 import { ContainersPage } from './features/containers/ContainersPage'
 import { ConfirmDialog } from './features/danger/ConfirmDialog'
 import { ImagesPage } from './features/images/ImagesPage'
@@ -13,12 +14,14 @@ import { SystemPage } from './features/system/SystemPage'
 import { NetworksPage } from './features/networks/NetworksPage'
 import { VolumesPage } from './features/volumes/VolumesPage'
 import { useConnectionStore } from './store/connection'
+import { useLogsStore } from './store/logs'
 
 const PAGES: Partial<Record<ResourceKind, () => ReactNode>> = {
   containers: ContainersPage,
   images: ImagesPage,
   volumes: VolumesPage,
   networks: NetworksPage,
+  compose: ComposePage,
   system: SystemPage
 }
 
@@ -29,6 +32,13 @@ export function App(): ReactNode {
   const status = useConnectionStore((s) => s.state.status)
   const contexts = useConnectionStore((s) => s.contexts)
   const ready = useConnectionStore((s) => s.ready)
+  const logsTarget = useLogsStore((s) => s.target)
+
+  // The log panel lives in the container list, so opening logs from anywhere else - the
+  // compose page, for instance - brings the view along rather than opening nothing.
+  useEffect(() => {
+    if (logsTarget !== undefined) setActive('containers')
+  }, [logsTarget])
 
   useEffect(() => {
     // The subscription is torn down on unmount so no listener outlives the window (§6).

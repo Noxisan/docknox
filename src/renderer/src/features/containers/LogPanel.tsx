@@ -1,7 +1,6 @@
 import { ArrowDownToLine, Eraser, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContainerSummary } from '@shared/types/container'
 import type { LogLine } from '@shared/types/stream'
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
@@ -63,16 +62,18 @@ function LogRow({
  * pins the view there instead of yanking it back down on the next line.
  */
 export function LogPanel({
-  container,
+  containerId,
+  containerName,
   onClose
 }: {
-  container: ContainerSummary
+  containerId: string
+  containerName: string
   onClose: () => void
 }): ReactNode {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const describeError = useDockerErrorMessage()
-  const { lines, status, error, truncated, clear } = useContainerLogs(container.id)
+  const { lines, status, error, truncated, clear } = useContainerLogs(containerId)
 
   const [following, setFollowing] = useState(true)
   const viewport = useRef<HTMLDivElement>(null)
@@ -112,13 +113,13 @@ export function LogPanel({
 
   return (
     <aside
-      aria-label={t('logs.regionLabel', { name: container.name })}
+      aria-label={t('logs.regionLabel', { name: containerName })}
       className="flex w-[38rem] max-w-full shrink-0 flex-col border-s border-border-subtle bg-surface-raised"
     >
       <header className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-3">
         <div className="min-w-0">
           <h2 className="truncate text-text-primary">{t('logs.title')}</h2>
-          <p className="dk-mono truncate text-[11px] text-text-muted">{container.name}</p>
+          <p className="dk-mono truncate text-[11px] text-text-muted">{containerName}</p>
         </div>
 
         <div className="flex items-center gap-1">

@@ -16,6 +16,7 @@ import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useContainersStore } from '@renderer/store/containers'
 import { useDangerStore } from '@renderer/store/danger'
+import { useLogsStore } from '@renderer/store/logs'
 import { ContainerRow } from './ContainerRow'
 import { LogPanel } from './LogPanel'
 
@@ -129,7 +130,11 @@ export function ContainersPage(): ReactNode {
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('state')
   const [ascending, setAscending] = useState(true)
-  const [logsForId, setLogsForId] = useState<string | undefined>(undefined)
+  // The compose page opens logs too, so the target lives in a store rather than here.
+  const logsTarget = useLogsStore((s) => s.target)
+  const openLogs = useLogsStore((s) => s.open)
+  const closeLogs = useLogsStore((s) => s.close)
+  const logsForId = logsTarget?.id
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -205,10 +210,6 @@ export function ContainersPage(): ReactNode {
     () => (logsForId === undefined ? undefined : items.find((c) => c.id === logsForId)),
     [items, logsForId]
   )
-
-  const closeLogs = useCallback(() => {
-    setLogsForId(undefined)
-  }, [])
 
   const toggleSort = (key: SortKey): void => {
     if (key === sortKey) setAscending((value) => !value)
@@ -412,7 +413,9 @@ export function ContainersPage(): ReactNode {
                     busy={busy.has(container.id)}
                     selected={logsForId === container.id}
                     onAct={runAction}
-                    onShowLogs={setLogsForId}
+                    onShowLogs={(id) => {
+                      openLogs({ id, name: container.name })
+                    }}
                     onRemove={requestRemove}
                   />
                 ))}
@@ -425,7 +428,12 @@ export function ContainersPage(): ReactNode {
       {logsFor !== undefined ? (
         // Keyed on the container so switching rows restarts the stream rather than
         // appending one container's output to another's.
-        <LogPanel key={logsFor.id} container={logsFor} onClose={closeLogs} />
+        <LogPanel
+          key={logsFor.id}
+          containerId={logsFor.id}
+          containerName={logsFor.name}
+          onClose={closeLogs}
+        />
       ) : null}
     </div>
   )

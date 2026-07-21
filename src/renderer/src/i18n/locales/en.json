@@ -248,6 +248,25 @@
     "noMatchesTitle": "No networks match that filter",
     "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
   },
+  "compose": {
+    "summary_one": "{{count}} project · {{running}} of {{services}} services running",
+    "summary_other": "{{count}} projects · {{running}} of {{services}} services running",
+    "filterPlaceholder": "Filter by project, service or image",
+    "runningOf": "{{running}} of {{total}} running",
+    "actions": {
+      "start": "Start project",
+      "stop": "Stop project",
+      "restart": "Restart project",
+      "down": "Down",
+      "downHint": "Remove the project’s containers and network. Volumes are kept.",
+      "downVolumes": "Down + volumes",
+      "downVolumesHint": "Remove the containers, network and the volumes holding this project’s data."
+    },
+    "emptyTitle": "No Compose projects",
+    "emptyBody": "Projects appear here once containers carry Compose labels — from docker compose, or from a stack built in the wizard.",
+    "noMatchesTitle": "No projects match that filter",
+    "noMatchesBody": "Try a shorter search to see everything again."
+  },
   "wizard": {
     "newStack": "New stack",
     "title": "Container wizard",
@@ -456,6 +475,12 @@
       "removeInUse_other": "This removes {{count}} networks and disconnects {{containers}}. They keep running, but lose these routes to each other.",
       "prune_one": "This removes {{count}} network nothing is attached to.",
       "prune_other": "This removes {{count}} networks nothing is attached to."
+    },
+    "compose": {
+      "down_one": "This removes {{count}} container from {{project}} and its network. Volumes and their data are kept.",
+      "down_other": "This removes all {{count}} containers of {{project}} and its network. Volumes and their data are kept.",
+      "downWithVolumes_one": "This removes {{count}} container from {{project}}, its network, and {{volumes}} volumes — destroying the data in them.",
+      "downWithVolumes_other": "This removes all {{count}} containers of {{project}}, its network, and {{volumes}} volumes — destroying the data in them."
     }
   }
 }
