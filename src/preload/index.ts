@@ -3,6 +3,7 @@ import { IPC_CHANNELS, IPC_EVENTS, type DocknoxApi } from '@shared/ipc-channels'
 import type { ConnectionState } from '@shared/types/engine'
 import type { ContainerAction } from '@shared/types/container'
 import type { StreamFrame, StreamRequest } from '@shared/types/stream'
+import type { StackBlueprint, StackProgress } from '@shared/types/stack'
 import type { DockerError } from '@shared/types/docker-error'
 import type { Result } from '@shared/types/result'
 
@@ -119,6 +120,24 @@ const api: DocknoxApi = {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_LIST),
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, input),
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.IMAGES_REQUEST_PRUNE, input)
+  },
+
+  stacks: {
+    create: (blueprint: StackBlueprint) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STACKS_CREATE, { blueprint }),
+    onProgress: (listener: (progress: StackProgress) => void) => {
+      const wrapped = (_event: IpcRendererEvent, progress: StackProgress): void => {
+        listener(progress)
+      }
+      ipcRenderer.on(IPC_EVENTS.STACK_PROGRESS, wrapped)
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.STACK_PROGRESS, wrapped)
+      }
+    }
+  },
+
+  hub: {
+    search: (query: string) => ipcRenderer.invoke(IPC_CHANNELS.HUB_SEARCH, { query })
   },
 
   danger: {

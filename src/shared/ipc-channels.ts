@@ -1,5 +1,7 @@
 import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
 import type { ImagePruneScope, ImageSummary } from './types/image'
+import type { HubImage } from './types/hub'
+import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
 import type { DangerOutcome, DangerPlan, GuardError } from './types/danger'
 import type { DockerError } from './types/docker-error'
 import type { ConnectionState, EngineContext } from './types/engine'
@@ -36,6 +38,11 @@ export const IPC_CHANNELS = {
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
 
+  /** Builds a reviewed blueprint into running containers (§7 — explicit intent, no guard). */
+  STACKS_CREATE: 'stacks:create',
+  /** The only outbound network call in the app, and only on an explicit query (§8). */
+  HUB_SEARCH: 'hub:search',
+
   /** The only way a destructive operation ever executes. */
   DANGER_CONFIRM: 'danger:confirm',
   DANGER_CANCEL: 'danger:cancel',
@@ -52,7 +59,9 @@ export const IPC_EVENTS = {
   /** Carries a transferred MessagePort for one subscription. */
   STREAM_PORT: 'streams:port',
   /** Startup progress, sent to the splash window only. */
-  STARTUP_PROGRESS: 'startup:progress'
+  STARTUP_PROGRESS: 'startup:progress',
+  /** Pull and creation progress while the wizard builds a stack. */
+  STACK_PROGRESS: 'stacks:progress'
 } as const
 
 export type IpcEvent = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS]
@@ -76,6 +85,9 @@ export interface IpcResponseMap {
   'images:list': Result<readonly ImageSummary[], DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
+
+  'stacks:create': Result<StackResult, DockerError>
+  'hub:search': Result<readonly HubImage[], DockerError>
 
   'danger:confirm': Result<DangerOutcome, GuardError | DockerError>
   'danger:cancel': void
@@ -128,6 +140,19 @@ export interface DocknoxApi {
     }): Promise<Result<DangerPlan, DockerError>>
     /** Asks for a prune plan, which enumerates every image it would delete. */
     requestPrune(input: { scope: ImagePruneScope }): Promise<Result<DangerPlan, DockerError>>
+  }
+  readonly stacks: {
+    /**
+     * Creates and starts the blueprint. Resolves when every service is running, or with
+     * the first failure — whatever was already created stays and is reported.
+     */
+    create(blueprint: StackBlueprint): Promise<Result<StackResult, DockerError>>
+    /** Progress while a build runs; returns an unsubscribe function. */
+    onProgress(listener: (progress: StackProgress) => void): () => void
+  }
+  readonly hub: {
+    /** Searches Docker Hub. The query leaves the machine; nothing else does. */
+    search(query: string): Promise<Result<readonly HubImage[], DockerError>>
   }
   readonly danger: {
     confirm(token: string): Promise<Result<DangerOutcome, GuardError | DockerError>>

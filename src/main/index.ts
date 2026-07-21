@@ -5,6 +5,7 @@ import type { ConnectionState } from '@shared/types/engine'
 import { ConnectionManager } from './docker/connection'
 import { createContainerService } from './docker/containers'
 import { createImageService } from './docker/images'
+import { createStackService } from './docker/stacks'
 import { DangerGuard } from './docker/guard/danger-guard'
 import { StreamHub } from './streams/hub'
 import { registerIpcHandlers, removeAllHandlers } from './ipc'
@@ -18,6 +19,7 @@ const manager = new ConnectionManager()
 const guard = new DangerGuard()
 const containers = createContainerService(guard)
 const images = createImageService(guard)
+const stacks = createStackService()
 const hub = new StreamHub()
 let mainWindow: BrowserWindow | undefined
 
@@ -181,7 +183,7 @@ void app.whenReady().then(async () => {
     applySecurityPolicies()
     startup.complete('security')
 
-    registerIpcHandlers({ manager, containers, images, guard, hub })
+    registerIpcHandlers({ manager, containers, images, stacks, guard, hub })
     manager.subscribe(broadcastConnectionState)
     manager.subscribe(syncStreamWorker)
     startup.complete('ipc')

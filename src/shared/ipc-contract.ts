@@ -38,6 +38,71 @@ const streamRequestSchema = z.discriminatedUnion('kind', [
   })
 ])
 
+/**
+ * The wizard's blueprint (§7, §8).
+ *
+ * This schema is the entire boundary between "a form the user filled in" and "containers
+ * on their machine", so it is strict about shape and about scale. Names are constrained to
+ * what the engine accepts for a Compose project, host ports to real ports, and the whole
+ * thing to a size a person could plausibly have reviewed.
+ */
+const composeNameSchema = z
+  .string()
+  .min(1)
+  .max(63)
+  // Same character class the engine enforces for project and container names.
+  .regex(/^[a-z0-9][a-z0-9_-]*$/)
+
+const portSchema = z.strictObject({
+  containerPort: z.number().int().min(1).max(65535),
+  hostPort: z.number().int().min(1).max(65535).optional(),
+  protocol: z.enum(['tcp', 'udp'])
+})
+
+const envSchema = z.strictObject({
+  // Environment names are opaque to docknox but must not be empty or unbounded.
+  key: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(/^[A-Za-z_][A-Za-z0-9_.-]*$/),
+  value: z.string().max(4096),
+  secret: z.boolean().optional()
+})
+
+const volumeSchema = z.strictObject({
+  name: z
+    .string()
+    .min(1)
+    .max(63)
+    .regex(/^[a-z0-9][a-z0-9_-]*$/),
+  containerPath: z.string().min(1).max(1024).startsWith('/')
+})
+
+const stackServiceSchema = z.strictObject({
+  id: composeNameSchema,
+  image: z.string().min(1).max(255),
+  tag: z.string().min(1).max(128),
+  ports: z.array(portSchema).max(20),
+  env: z.array(envSchema).max(100),
+  volumes: z.array(volumeSchema).max(20),
+  dependsOn: z.array(composeNameSchema).max(20),
+  restart: z.enum(['no', 'on-failure', 'unless-stopped', 'always']),
+  source: z.enum(['catalogue', 'hub'])
+})
+
+const blueprintSchema = z
+  .strictObject({
+    name: composeNameSchema,
+    services: z.array(stackServiceSchema).min(1).max(20)
+  })
+  .refine(
+    (blueprint) => new Set(blueprint.services.map((s) => s.id)).size === blueprint.services.length,
+    // Duplicate ids would collide on container name and silently create one container
+    // instead of two, which is not what the review step showed.
+    { message: 'service ids must be unique' }
+  )
+
 export const ipcRequestSchemas = {
   'connection:status': z.void(),
   'connection:connect': z.strictObject({ contextId: z.string().min(1).max(200) }),
@@ -63,6 +128,10 @@ export const ipcRequestSchemas = {
   // The scope names a policy, not a set of ids: the renderer cannot hand the engine an
   // arbitrary deletion list under the cover of a prune.
   'images:request-prune': z.strictObject({ scope: z.enum(['dangling', 'unused']) }),
+
+  'stacks:create': z.strictObject({ blueprint: blueprintSchema }),
+  // Bounded so a runaway input cannot become a giant outbound request (§8).
+  'hub:search': z.strictObject({ query: z.string().min(1).max(120) }),
 
   // A token is a UUID minted by the guard. Anything else is rejected before it can be
   // looked up, so the guard never even sees a guessed value of another shape.

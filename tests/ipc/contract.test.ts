@@ -191,6 +191,98 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('stacks:create', () => {
+    const schema = ipcRequestSchemas['stacks:create']
+
+    const service = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+      id: 'web',
+      image: 'httpd',
+      tag: '2.4',
+      ports: [{ containerPort: 80, hostPort: 8080, protocol: 'tcp' }],
+      env: [{ key: 'TZ', value: 'Europe/Berlin' }],
+      volumes: [{ name: 'htdocs', containerPath: '/usr/local/apache2/htdocs' }],
+      dependsOn: [],
+      restart: 'unless-stopped',
+      source: 'catalogue',
+      ...overrides
+    })
+
+    const blueprint = (overrides: Record<string, unknown> = {}): unknown => ({
+      blueprint: { name: 'shop', services: [service()], ...overrides }
+    })
+
+    it('accepts a well-formed blueprint', () => {
+      expect(schema.safeParse(blueprint()).success).toBe(true)
+    })
+
+    it('rejects a project name the engine would refuse', () => {
+      expect(schema.safeParse(blueprint({ name: 'My Stack' })).success).toBe(false)
+      expect(schema.safeParse(blueprint({ name: '-leading' })).success).toBe(false)
+      expect(schema.safeParse(blueprint({ name: '' })).success).toBe(false)
+    })
+
+    it('rejects an empty or absurdly large stack', () => {
+      expect(schema.safeParse(blueprint({ services: [] })).success).toBe(false)
+      expect(
+        schema.safeParse(blueprint({ services: Array.from({ length: 21 }, () => service()) }))
+          .success
+      ).toBe(false)
+    })
+
+    it('rejects duplicate service ids', () => {
+      // Two services with one id collide on container name and would silently create one.
+      expect(schema.safeParse(blueprint({ services: [service(), service()] })).success).toBe(false)
+    })
+
+    it('rejects a port outside the valid range', () => {
+      const bad = service({ ports: [{ containerPort: 0, protocol: 'tcp' }] })
+      expect(schema.safeParse(blueprint({ services: [bad] })).success).toBe(false)
+
+      const huge = service({ ports: [{ containerPort: 70000, protocol: 'tcp' }] })
+      expect(schema.safeParse(blueprint({ services: [huge] })).success).toBe(false)
+    })
+
+    it('rejects a relative mount path', () => {
+      // A bind target has to be absolute; anything else is a malformed request.
+      const bad = service({ volumes: [{ name: 'data', containerPath: 'var/lib' }] })
+      expect(schema.safeParse(blueprint({ services: [bad] })).success).toBe(false)
+    })
+
+    it('rejects a host bind smuggled in as a volume name', () => {
+      const bad = service({ volumes: [{ name: '/etc', containerPath: '/host' }] })
+      expect(schema.safeParse(blueprint({ services: [bad] })).success).toBe(false)
+    })
+
+    it('rejects unknown keys rather than passing them to the engine', () => {
+      const bad = service({ Privileged: true })
+      expect(schema.safeParse(blueprint({ services: [bad] })).success).toBe(false)
+    })
+
+    it('rejects an unknown restart policy', () => {
+      expect(
+        schema.safeParse(blueprint({ services: [service({ restart: 'sometimes' })] })).success
+      ).toBe(false)
+    })
+
+    it('rejects an environment key that is not a variable name', () => {
+      const bad = service({ env: [{ key: 'not a key', value: 'x' }] })
+      expect(schema.safeParse(blueprint({ services: [bad] })).success).toBe(false)
+    })
+  })
+
+  describe('hub:search', () => {
+    const schema = ipcRequestSchemas['hub:search']
+
+    it('accepts a query', () => {
+      expect(schema.safeParse({ query: 'nginx' }).success).toBe(true)
+    })
+
+    it('rejects an empty or oversized query', () => {
+      expect(schema.safeParse({ query: '' }).success).toBe(false)
+      expect(schema.safeParse({ query: 'x'.repeat(121) }).success).toBe(false)
+    })
+  })
+
   describe('streams:subscribe', () => {
     const schema = ipcRequestSchemas['streams:subscribe']
 
