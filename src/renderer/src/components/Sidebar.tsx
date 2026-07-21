@@ -1,6 +1,8 @@
+import { PackagePlus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConnectionIndicator } from '@renderer/features/connection/ConnectionIndicator'
+import { useWizardStore } from '@renderer/store/wizard'
 import logoUrl from '@renderer/assets/logo.png'
 import { ICON_SIZE, ICON_STROKE, RESOURCE_ICONS, type ResourceKind } from './resource-icons'
 
@@ -32,6 +34,7 @@ interface SidebarProps {
 
 export function Sidebar({ active, onSelect }: SidebarProps): ReactNode {
   const { t } = useTranslation()
+  const openWizard = useWizardStore((s) => s.openWizard)
 
   return (
     <nav
@@ -48,6 +51,20 @@ export function Sidebar({ active, onSelect }: SidebarProps): ReactNode {
           draggable={false}
           className="w-36 max-w-full select-none"
         />
+      </div>
+
+      {/* Creating something is not navigation, so it sits apart from the resource list and
+          carries the emerald the app already uses for a healthy, running container. It is
+          the one action in the chrome, and it reads like one. */}
+      <div className="px-2 pb-3">
+        <button
+          type="button"
+          onClick={openWizard}
+          className="flex w-full items-center gap-2.5 rounded-md border border-status-running/40 bg-status-running/10 px-2.5 py-2 text-start font-medium text-status-running transition-colors hover:border-status-running hover:bg-status-running/20"
+        >
+          <PackagePlus size={ICON_SIZE.nav} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          {t('wizard.newStack')}
+        </button>
       </div>
 
       <ul className="flex flex-1 flex-col gap-0.5 px-2">

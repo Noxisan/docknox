@@ -45,7 +45,7 @@ export function ConfirmDialog(): ReactNode {
         void cancel()
       }}
       aria-labelledby="danger-title"
-      className="max-w-lg rounded-lg border border-border-subtle bg-surface-raised p-0 text-text-primary backdrop:bg-black/60"
+      className="m-auto max-w-lg rounded-lg border border-border-subtle bg-surface-raised p-0 text-text-primary backdrop:bg-black/60"
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-start gap-3">

@@ -8,6 +8,7 @@ import { ContextPicker } from './features/connection/ContextPicker'
 import { ContainersPage } from './features/containers/ContainersPage'
 import { ConfirmDialog } from './features/danger/ConfirmDialog'
 import { ImagesPage } from './features/images/ImagesPage'
+import { WizardModal } from './features/wizard/WizardModal'
 import { SystemPage } from './features/system/SystemPage'
 import { useConnectionStore } from './store/connection'
 
@@ -64,6 +65,7 @@ export function App(): ReactNode {
 
       {/* Mounted once at the root: a destructive confirmation is global, not per-page (§7). */}
       <ConfirmDialog />
+      <WizardModal />
     </div>
   )
 }

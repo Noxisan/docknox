@@ -92,6 +92,12 @@
       "expired": "Die Bestätigung ist abgelaufen, bevor sie genutzt wurde. Prüfe den Vorgang und versuche es erneut.",
       "alreadyUsed": "Diese Bestätigung wurde bereits verwendet.",
       "targetsChanged": "Die betroffenen Objekte haben sich seit der Abfrage geändert. Bitte erneut prüfen."
+    },
+    "hub": {
+      "unreachable": "Docker Hub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    },
+    "stack": {
+      "dependencyCycle": "Zwei Dienste hängen voneinander ab, daher gibt es keine sichere Startreihenfolge."
     }
   },
   "common": {
@@ -179,6 +185,131 @@
     "emptyBody": "Diese Engine hat keine Images. Hole eines per Pull oder baue eines aus einem Dockerfile, dann erscheint es hier.",
     "noMatchesTitle": "Keine Images passen zum Filter",
     "noMatchesBody": "Versuche eine kürzere Suche oder wechsle zurück zu Alle, um alles zu sehen."
+  },
+  "wizard": {
+    "newStack": "Neuer Stack",
+    "title": "Container-Assistent",
+    "subtitle": "Stelle einen Stack aus Bausteinen zusammen und baue ihn auf dieser Engine.",
+    "stackName": "Stack-Name",
+    "close": "Assistent schließen",
+    "sources": "Bausteinquellen",
+    "tabs": {
+      "catalogue": "Katalog",
+      "hub": "Docker Hub"
+    },
+    "filterBlocks": "Bausteine filtern",
+    "searchHub": "Docker Hub durchsuchen",
+    "hubNotice": "Die Suche sendet deinen Suchbegriff an Docker Hub. Sonst verlässt nichts diesen Rechner.",
+    "hubIdle": "Namen eingeben und Enter drücken, um Docker Hub zu durchsuchen.",
+    "hubNoResults": "Keine Images zu dieser Suche gefunden.",
+    "searching": "Wird gesucht…",
+    "official": "Offiziell",
+    "noDescription": "Keine Beschreibung auf Docker Hub.",
+    "add": "Zum Stack hinzufügen",
+    "alreadyAdded": "Bereits im Stack",
+    "fromHub": "Docker Hub",
+    "removeService": "Aus dem Stack entfernen",
+    "emptyTitle": "Bausteine hierher ziehen",
+    "emptyBody": "Ziehe einen Dienst von links hierher oder nutze sein +. Eine Vorlage unten startet mit einem fertigen Stack.",
+    "templatesTitle": "Vorlagen",
+    "serviceCount_one": "{{count}} Dienst",
+    "serviceCount_other": "{{count}} Dienste",
+    "categories": {
+      "web": "Webserver",
+      "runtime": "Laufzeiten",
+      "database": "Datenbanken",
+      "cache": "Caches",
+      "search": "Suche",
+      "queue": "Queues",
+      "admin": "Admin-Oberflächen",
+      "tooling": "Werkzeuge"
+    },
+    "fields": {
+      "image": "Image",
+      "tag": "Tag",
+      "restart": "Neustart-Regel",
+      "ports": "Ports",
+      "env": "Umgebung",
+      "volumes": "Volumes"
+    },
+    "restart": {
+      "no": "Nie neu starten",
+      "on-failure": "Bei Fehler neu starten",
+      "unless-stopped": "Neu starten, außer gestoppt",
+      "always": "Immer neu starten"
+    },
+    "noPorts": "Dieses Image veröffentlicht standardmäßig keine Ports.",
+    "noEnv": "Keine Umgebungsvariablen gesetzt.",
+    "noVolumes": "Keine Volumes — Daten in diesem Container gehen beim Entfernen verloren.",
+    "unpublished": "nicht veröffentlicht",
+    "hostPortFor": "Host-Port für Container-Port {{port}}",
+    "mountPathFor": "Mount-Pfad für Volume {{name}}",
+    "removeVolume": "Volume entfernen",
+    "revealValue": "Wert anzeigen",
+    "hideValue": "Wert verbergen",
+    "regenerate": "Neuen Wert erzeugen",
+    "clear": "Leeren",
+    "build": "Stack bauen",
+    "done": "Fertig",
+    "starting": "Wird gestartet…",
+    "willCreate_one": "Erstellt {{count}} Container ({{first}}) im Netzwerk {{network}}.",
+    "willCreate_other": "Erstellt {{count}} Container, beginnend mit {{first}}, im Netzwerk {{network}}.",
+    "built_one": "{{count}} Container im Projekt {{project}} gestartet.",
+    "built_other": "{{count}} Container im Projekt {{project}} gestartet.",
+    "phases": {
+      "pulling": "Image für {{service}} wird geladen — {{percent}} %",
+      "network": "Netzwerk wird erstellt…",
+      "creating": "{{service}} wird erstellt…",
+      "starting": "{{service}} wird gestartet…",
+      "done": "Fertig",
+      "failed": "Bauen fehlgeschlagen"
+    },
+    "problems": {
+      "noServices": "Füge mindestens einen Dienst hinzu, um einen Stack zu bauen.",
+      "invalidName": "Der Stack-Name darf nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten.",
+      "missingEnv": "{{key}} ist erforderlich und noch leer.",
+      "unresolvedReference": "{{key}} verweist auf einen Dienst, der nicht in diesem Stack ist.",
+      "missingDependency": "Benötigt {{dependency}}, was nicht in diesem Stack ist.",
+      "duplicateHostPort": "Host-Port {{port}} wird doppelt verwendet — nur ein Dienst kann ihn haben."
+    },
+    "catalogue": {
+      "apache": "Der klassische Apache-Webserver.",
+      "nginx": "Schneller Webserver und Reverse Proxy.",
+      "php": "PHP mit Apache für eine klassische Web-App.",
+      "node": "Node.js-Laufzeit für App oder API.",
+      "wordpress": "WordPress, verbunden mit einer MySQL-Datenbank.",
+      "mysql": "Relationale MySQL-Datenbank.",
+      "mariadb": "MariaDB, kompatible MySQL-Alternative.",
+      "postgres": "Relationale PostgreSQL-Datenbank.",
+      "mongodb": "MongoDB-Dokumentdatenbank.",
+      "redis": "Redis als In-Memory-Cache und Speicher.",
+      "valkey": "Valkey, der Community-Fork von Redis.",
+      "memcached": "Memcached, schlichter In-Memory-Cache.",
+      "elasticsearch": "Elasticsearch, Single Node, Security für lokal aus.",
+      "opensearch": "OpenSearch, Single Node, Security-Plugin aus.",
+      "kibana": "Kibana-Dashboards für Elasticsearch.",
+      "rabbitmq": "RabbitMQ mit Management-Oberfläche.",
+      "phpmyadmin": "phpMyAdmin, auf deinen MySQL-Dienst gerichtet.",
+      "adminer": "Adminer, schlanker Datenbank-Client.",
+      "pgadmin": "pgAdmin für PostgreSQL.",
+      "mongo-express": "Mongo-Express-Weboberfläche.",
+      "mailpit": "Mailpit fängt ausgehende Mails in der Entwicklung ab.",
+      "minio": "MinIO, S3-kompatibler Objektspeicher.",
+      "prometheus": "Prometheus zur Metrik-Erfassung.",
+      "grafana": "Grafana-Dashboards."
+    },
+    "templates": {
+      "lamp": "PHP, MySQL und phpMyAdmin.",
+      "php-full": "Apache, MySQL, phpMyAdmin, Redis, Elasticsearch und RabbitMQ.",
+      "wordpress": "WordPress mit Datenbank und phpMyAdmin.",
+      "node-api": "Node.js mit PostgreSQL und Redis.",
+      "postgres-admin": "PostgreSQL mit pgAdmin.",
+      "mongo": "MongoDB mit Mongo-Express-Oberfläche.",
+      "elastic": "Elasticsearch mit Kibana.",
+      "queue": "RabbitMQ und Redis mit Node-Worker.",
+      "observability": "Prometheus, das in Grafana einspeist.",
+      "dev-tools": "Mailpit, MinIO, Adminer und PostgreSQL."
+    }
   },
   "logs": {
     "title": "Logs",

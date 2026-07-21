@@ -92,6 +92,12 @@
       "expired": "The confirmation expired before it was used. Review the operation and try again.",
       "alreadyUsed": "That confirmation was already used.",
       "targetsChanged": "What would be affected changed since you were asked. Review it again."
+    },
+    "hub": {
+      "unreachable": "Docker Hub could not be reached. Check your connection and try again."
+    },
+    "stack": {
+      "dependencyCycle": "Two services depend on each other, so there is no safe order to start them in."
     }
   },
   "common": {
@@ -179,6 +185,131 @@
     "emptyBody": "This engine has no images. Pull one, or build from a Dockerfile, and it will appear here.",
     "noMatchesTitle": "No images match that filter",
     "noMatchesBody": "Try a shorter search, or switch back to All to see everything."
+  },
+  "wizard": {
+    "newStack": "New stack",
+    "title": "Container wizard",
+    "subtitle": "Assemble a stack from blocks, then build it on this engine.",
+    "stackName": "Stack name",
+    "close": "Close the wizard",
+    "sources": "Block sources",
+    "tabs": {
+      "catalogue": "Catalogue",
+      "hub": "Docker Hub"
+    },
+    "filterBlocks": "Filter blocks",
+    "searchHub": "Search Docker Hub",
+    "hubNotice": "Searching sends your search term to Docker Hub. Nothing else leaves this machine.",
+    "hubIdle": "Type a name and press Enter to search Docker Hub.",
+    "hubNoResults": "No images matched that search.",
+    "searching": "Searching…",
+    "official": "Official",
+    "noDescription": "No description on Docker Hub.",
+    "add": "Add to stack",
+    "alreadyAdded": "Already in the stack",
+    "fromHub": "Docker Hub",
+    "removeService": "Remove from stack",
+    "emptyTitle": "Drag blocks here",
+    "emptyBody": "Drop a service from the left, or press its + button. Pick a template below to start from a working stack.",
+    "templatesTitle": "Templates",
+    "serviceCount_one": "{{count}} service",
+    "serviceCount_other": "{{count}} services",
+    "categories": {
+      "web": "Web servers",
+      "runtime": "Runtimes",
+      "database": "Databases",
+      "cache": "Caches",
+      "search": "Search",
+      "queue": "Queues",
+      "admin": "Admin UIs",
+      "tooling": "Tooling"
+    },
+    "fields": {
+      "image": "Image",
+      "tag": "Tag",
+      "restart": "Restart policy",
+      "ports": "Ports",
+      "env": "Environment",
+      "volumes": "Volumes"
+    },
+    "restart": {
+      "no": "Never restart",
+      "on-failure": "Restart on failure",
+      "unless-stopped": "Restart unless stopped",
+      "always": "Always restart"
+    },
+    "noPorts": "This image publishes no ports by default.",
+    "noEnv": "No environment variables set.",
+    "noVolumes": "No volumes — data in this container is lost when it is removed.",
+    "unpublished": "not published",
+    "hostPortFor": "Host port for container port {{port}}",
+    "mountPathFor": "Mount path for volume {{name}}",
+    "removeVolume": "Remove volume",
+    "revealValue": "Reveal value",
+    "hideValue": "Hide value",
+    "regenerate": "Generate a new value",
+    "clear": "Clear",
+    "build": "Build stack",
+    "done": "Done",
+    "starting": "Starting…",
+    "willCreate_one": "Creates {{count}} container ({{first}}) on network {{network}}.",
+    "willCreate_other": "Creates {{count}} containers, starting with {{first}}, on network {{network}}.",
+    "built_one": "Started {{count}} container in project {{project}}.",
+    "built_other": "Started {{count}} containers in project {{project}}.",
+    "phases": {
+      "pulling": "Pulling image for {{service}} — {{percent}}%",
+      "network": "Creating the network…",
+      "creating": "Creating {{service}}…",
+      "starting": "Starting {{service}}…",
+      "done": "Done",
+      "failed": "Build failed"
+    },
+    "problems": {
+      "noServices": "Add at least one service to build a stack.",
+      "invalidName": "The stack name may use lowercase letters, digits, dashes and underscores only.",
+      "missingEnv": "{{key}} is required and still empty.",
+      "unresolvedReference": "{{key}} points at a service that is not in this stack.",
+      "missingDependency": "Needs {{dependency}}, which is not in this stack.",
+      "duplicateHostPort": "Host port {{port}} is used twice — only one service can have it."
+    },
+    "catalogue": {
+      "apache": "The classic Apache web server.",
+      "nginx": "Fast web server and reverse proxy.",
+      "php": "PHP with Apache, for a classic web app.",
+      "node": "Node.js runtime for an app or API.",
+      "wordpress": "WordPress, wired to a MySQL database.",
+      "mysql": "MySQL relational database.",
+      "mariadb": "MariaDB, a drop-in MySQL alternative.",
+      "postgres": "PostgreSQL relational database.",
+      "mongodb": "MongoDB document database.",
+      "redis": "Redis in-memory cache and store.",
+      "valkey": "Valkey, the community fork of Redis.",
+      "memcached": "Memcached, a plain in-memory cache.",
+      "elasticsearch": "Elasticsearch, single node, security off for local use.",
+      "opensearch": "OpenSearch, single node, security plugin off.",
+      "kibana": "Kibana dashboards for Elasticsearch.",
+      "rabbitmq": "RabbitMQ with the management UI.",
+      "phpmyadmin": "phpMyAdmin, pointed at your MySQL service.",
+      "adminer": "Adminer, a single-file database client.",
+      "pgadmin": "pgAdmin for PostgreSQL.",
+      "mongo-express": "Mongo Express web UI.",
+      "mailpit": "Mailpit catches outgoing mail in development.",
+      "minio": "MinIO, S3-compatible object storage.",
+      "prometheus": "Prometheus metrics collection.",
+      "grafana": "Grafana dashboards."
+    },
+    "templates": {
+      "lamp": "PHP, MySQL and phpMyAdmin.",
+      "php-full": "Apache, MySQL, phpMyAdmin, Redis, Elasticsearch and RabbitMQ.",
+      "wordpress": "WordPress with its database and phpMyAdmin.",
+      "node-api": "Node.js with PostgreSQL and Redis.",
+      "postgres-admin": "PostgreSQL with pgAdmin.",
+      "mongo": "MongoDB with the Mongo Express UI.",
+      "elastic": "Elasticsearch with Kibana.",
+      "queue": "RabbitMQ and Redis with a Node worker.",
+      "observability": "Prometheus scraping into Grafana.",
+      "dev-tools": "Mailpit, MinIO, Adminer and PostgreSQL."
+    }
   },
   "logs": {
     "title": "Logs",
