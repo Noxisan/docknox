@@ -2,9 +2,26 @@
   "name": "docknox",
   "version": "0.1.0",
   "description": "A fast, Linux-first desktop client for the Docker Engine API.",
-  "author": "nox",
+  "author": "Noxisan",
   "license": "MIT",
   "private": true,
+  "homepage": "https://github.com/Noxisan/docknox",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Noxisan/docknox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Noxisan/docknox/issues"
+  },
+  "keywords": [
+    "docker",
+    "docker-engine-api",
+    "containers",
+    "electron",
+    "desktop",
+    "linux",
+    "devtools"
+  ],
   "main": "./out/main/index.js",
   "engines": {
     "node": ">=20"
@@ -23,7 +40,10 @@
     "test:watch": "vitest",
     "build": "npm run typecheck && electron-vite build && node scripts/verify-preload.mjs",
     "package": "npm run build && electron-builder --dir",
-    "dist": "npm run build && electron-builder --linux AppImage deb rpm"
+    "dist": "npm run build && electron-builder --linux AppImage deb rpm",
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb rpm --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg zip --publish never",
+    "dist:win": "npm run build && electron-builder --win nsis zip --publish never"
   },
   "dependencies": {
     "dockerode": "^5.0.1"

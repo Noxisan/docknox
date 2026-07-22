@@ -1,6 +1,6 @@
 appId: dev.nox.docknox
 productName: docknox
-copyright: Copyright © 2026 nox
+copyright: Copyright © 2026 Noxisan
 
 directories:
   output: release
@@ -10,21 +10,48 @@ files:
   - out/**
   - '!**/*.map'
 
-# docknox connects to an engine the user already runs; nothing Docker-owned is bundled (§14).
+# Every artefact carries the version, so downloads from a release page stay
+# distinguishable once a user has a few of them in ~/Downloads.
+artifactName: ${name}-${version}-${os}-${arch}.${ext}
+
+# docknox connects to an engine the user already runs; nothing Docker-owned is bundled.
 linux:
+  icon: resources/icon.png
   target:
-    - AppImage
-    - deb
-    - rpm
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64, arm64]
+    - target: rpm
+      arch: [x64, arm64]
   category: Development
   synopsis: Desktop client for the Docker Engine API
   description: >-
     docknox is an independent, open-source desktop client for the Docker Engine API.
     It is not affiliated with or endorsed by Docker, Inc.
+  maintainer: Noxisan <noreply@github.com>
 
 mac:
-  target: dmg
+  icon: resources/icon.png
   category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  # No Apple Developer certificate is used, so builds are ad-hoc signed only. The README
+  # tells users how to clear the quarantine flag; do not imply a notarised build here.
+  identity: null
 
 win:
-  target: nsis
+  icon: resources/icon.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
