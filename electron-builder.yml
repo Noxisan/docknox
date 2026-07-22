@@ -14,6 +14,11 @@ files:
 # distinguishable once a user has a few of them in ~/Downloads.
 artifactName: ${name}-${version}-${os}-${arch}.${ext}
 
+# The architectures below only take effect when electron-builder is invoked as
+# `--linux` / `--mac` / `--win` with no target list. Naming targets on the command
+# line replaces this block and silently builds the host architecture alone, which is
+# how the arm64 artefacts went missing once already — see package.json's dist scripts.
+
 # docknox connects to an engine the user already runs; nothing Docker-owned is bundled.
 linux:
   icon: resources/icon.png
@@ -49,7 +54,7 @@ win:
     - target: nsis
       arch: [x64, arm64]
     - target: zip
-      arch: [x64]
+      arch: [x64, arm64]
 
 nsis:
   oneClick: false

@@ -41,9 +41,9 @@
     "build": "npm run typecheck && electron-vite build && node scripts/verify-preload.mjs",
     "package": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder --linux AppImage deb rpm",
-    "dist:linux": "npm run build && electron-builder --linux AppImage deb rpm --publish never",
-    "dist:mac": "npm run build && electron-builder --mac dmg zip --publish never",
-    "dist:win": "npm run build && electron-builder --win nsis zip --publish never"
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never"
   },
   "dependencies": {
     "dockerode": "^5.0.1"
