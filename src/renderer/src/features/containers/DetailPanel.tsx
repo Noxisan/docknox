@@ -248,13 +248,17 @@ export function DetailPanel({
   const absolute = (ms: number | undefined): string | undefined =>
     ms === undefined || ms <= 0 ? undefined : new Date(ms).toLocaleString(locale)
 
+  // The engine's current name once loaded, so a rename is reflected in the header the moment
+  // it succeeds; the prop is only the name the panel was opened with, a fallback until then.
+  const displayName = detail?.name ?? containerName
+
   return (
     <aside
-      aria-label={t('panel.detailsFor', { name: containerName })}
+      aria-label={t('panel.detailsFor', { name: displayName })}
       className="flex w-[32rem] max-w-full shrink-0 flex-col border-s border-border-subtle bg-surface-raised"
     >
       <PanelHeader
-        title={containerName}
+        title={displayName}
         subtitle={t('panel.details')}
         view="details"
         running={running}

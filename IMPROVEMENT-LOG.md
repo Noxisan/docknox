@@ -43,6 +43,36 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 31 — the panel header keeps up with a rename (2026-07-22)
+
+**Why this:** a loose end from iteration 25, logged and left three times. Renaming a container
+updated the identity row but not the detail panel's own title bar — which took its text from the
+`containerName` prop, the name the panel was *opened* with. So a rename left the header naming
+something that no longer existed until the panel was reopened. Small, but it is exactly the kind
+of stale-truth the app is otherwise careful to avoid (the engine is the source of truth, §6).
+
+**The fix.** The header title and the panel's aria-label now come from `detail?.name` — the
+engine's current name, which the rename already writes back into `detail` on success — and fall
+back to the prop only until the first inspect lands, so there is no flash of an empty title. One
+derived value, used in both places.
+
+**Verified:** typecheck, lint, 522 tests, build all clean. Pure renderer wiring; the rename
+service and IPC were already covered in iteration 25, so no new test — the change only routes the
+name that is already correct into the two spots that were still showing the old one. Test count
+holds at 522.
+
+**Next up**
+
+1. **A DOM test setup** (happy-dom + testing-library) — still the clearest coverage gap and still
+   an owner-review call; six dialogs and the rename edit remain tested only at their edges.
+2. **Volume / network inspect** — the remaining read-only §1 verbs; the two resources without a
+   details view.
+3. **A shared dialog shell** — the six dialogs repeat the same `<dialog>` open/close effect and
+   header; a `Modal` primitive would remove it, but it touches all six at once and wants runtime
+   verification (see item 1) before it is safe to attempt.
+
+---
+
 ## Iteration 30 — an image's build history (2026-07-22)
 
 **Why this:** the last read-only image verb from §1, and the one that answers "why is this
