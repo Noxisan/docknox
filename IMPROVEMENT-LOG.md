@@ -43,6 +43,48 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 17 — the load column sorts, without the list ever twitching (2026-07-22)
+
+**Why this:** the standing top item — the CPU/memory column was the one thing in the
+container list you could read but not order by, while name, status and created all sorted.
+An operator scanning a busy engine wants "show me the hot ones", and the column that answers
+that was inert.
+
+**What changed.** The container sort was inline in `ContainersPage` — a `switch` over three
+keys with no test around it, exactly the business-logic-in-a-component §10 warns off. It now
+lives in `features/containers/sort.ts` as a pure `sortContainers(items, ctx)` plus the
+`SortKey` union and a `DEFAULT_ASCENDING` map, and the page holds only the sort *state*. That
+made the fourth key — `load` — a small addition with real coverage: eight fixture cases for
+the four columns, direction, tie-breaking and the not-yet-reported case.
+
+**Two things the live values forced.**
+
+1. **A container without a sample never leads the list.** Load only exists while a container
+   runs, so a stopped one has no reading. Rather than treat "no sample" as zero (which would
+   float every idle container to the top the moment you sort descending), unsampled rows sink
+   to the bottom whichever way the arrow points. You sort by load to find load; rows with none
+   get out of the way.
+2. **The list must not twitch.** Samples arrive about once a second, and the page already
+   re-renders on each. Two guards keep §9's "no layout shift": ties always break by name A→Z
+   independent of direction, so equal-load rows hold a fixed order instead of swapping; and the
+   sort only reads samples when the `load` column is active (a stable empty map otherwise), so
+   the other three orders don't re-run once a second under values they never consult. The
+   header defaults `load` to highest-first, since that is the question the column is asked.
+
+**Verified:** 465 tests (8 new), typecheck, lint, build all clean. No new deps; the `load`
+column label already existed in en/de, so nothing new to translate. No engine or guard code
+touched — this is renderer-only ordering.
+
+**Next up**
+
+1. **Focus order through a page** — iteration 15 covered composite widgets; whether Tab
+   reaches everything on a page in a sensible order is still unmeasured.
+2. **Sort the other lists by their live column** — images by size, volumes by mountpoint use;
+   the extracted-pure-sort pattern here is the template.
+3. **Wizard create path against a real engine** — still unexercised; needs consent.
+
+---
+
 ## Iteration 16 — the shell, the wizard, and one page that lied (2026-07-21)
 
 **The ask.** The owner said the sidebar, the section headers and the wizard "look slapped

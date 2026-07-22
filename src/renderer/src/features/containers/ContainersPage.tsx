@@ -2,6 +2,7 @@ import { Container as ContainerIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerAction, ContainerState, ContainerSummary } from '@shared/types/container'
+import type { ContainerStats } from '@shared/types/stream'
 import { DataTable, SortHeader, Th } from '@renderer/components/DataTable'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { PageHeader } from '@renderer/components/PageHeader'
@@ -24,20 +25,9 @@ import { DetailPanel } from './DetailPanel'
 import { ExecPanel } from './ExecPanel'
 import { StatsPanel } from './StatsPanel'
 import { LogPanel } from './LogPanel'
+import { DEFAULT_ASCENDING, sortContainers, type SortKey } from './sort'
 
-type SortKey = 'name' | 'state' | 'created'
 type StateFilter = 'all' | 'live' | 'stopped'
-
-/** Running first, then anything transitional, then the inert states. */
-const STATE_ORDER: Record<ContainerState, number> = {
-  running: 0,
-  restarting: 1,
-  removing: 2,
-  paused: 3,
-  created: 4,
-  exited: 5,
-  dead: 6
-}
 
 /** "Live" is anything with a container process the engine is still holding, paused included. */
 const LIVE_STATES: ReadonlySet<ContainerState> = new Set<ContainerState>([
@@ -61,6 +51,9 @@ const RELEVANT_ACTIONS = new Set([
   'rename',
   'update'
 ])
+
+/** A stable empty map, so a non-load sort never re-runs just because its samples reference changed. */
+const EMPTY_SAMPLES: ReadonlyMap<string, ContainerStats> = new Map()
 
 export function ContainersPage(): ReactNode {
   const { t, i18n } = useTranslation()
@@ -143,6 +136,11 @@ export function ContainersPage(): ReactNode {
     [clearStats]
   )
 
+  // Only the load column reads live samples. Feeding them into the sort only then keeps the
+  // list calm the rest of the time (§9): the order is stable across samples, so rows update
+  // in place instead of re-sorting once a second under an order that never uses the values.
+  const samplesForSort = sortKey === 'load' ? samples : EMPTY_SAMPLES
+
   const visible = useMemo(() => {
     const needle = filter.trim().toLowerCase()
     const filtered = items.filter((container) => {
@@ -159,21 +157,8 @@ export function ContainersPage(): ReactNode {
       )
     })
 
-    const direction = ascending ? 1 : -1
-    return [...filtered].sort((a, b) => {
-      switch (sortKey) {
-        case 'name':
-          return a.name.localeCompare(b.name, locale) * direction
-        case 'created':
-          return (a.createdAtMs - b.createdAtMs) * direction
-        case 'state':
-          return (
-            (STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.name.localeCompare(b.name, locale)) *
-            direction
-          )
-      }
-    })
-  }, [items, filter, stateFilter, sortKey, ascending, locale])
+    return sortContainers(filtered, { sortKey, ascending, locale, samples: samplesForSort })
+  }, [items, filter, stateFilter, sortKey, ascending, locale, samplesForSort])
 
   // Derived rather than stored, so a container that is removed on the engine takes its log
   // panel with it instead of leaving a view onto something that no longer exists.
@@ -186,7 +171,7 @@ export function ContainersPage(): ReactNode {
     if (key === sortKey) setAscending((value) => !value)
     else {
       setSortKey(key)
-      setAscending(true)
+      setAscending(DEFAULT_ASCENDING[key])
     }
   }
 
@@ -298,7 +283,14 @@ export function ContainersPage(): ReactNode {
                   />
                   <Th>{t('containers.columns.image')}</Th>
                   <Th>{t('containers.columns.ports')}</Th>
-                  <Th>{t('containers.columns.load')}</Th>
+                  <SortHeader
+                    label={t('containers.columns.load')}
+                    active={sortKey === 'load'}
+                    ascending={ascending}
+                    onToggle={() => {
+                      toggleSort('load')
+                    }}
+                  />
                   <SortHeader
                     label={t('containers.columns.created')}
                     active={sortKey === 'created'}
