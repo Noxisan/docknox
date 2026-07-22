@@ -28,3 +28,19 @@ export interface NetworkSummary {
   readonly predefined: boolean
   readonly compose?: string
 }
+
+/**
+ * Docker's own network-name grammar: an alphanumeric start, then word-ish characters
+ * (letters, digits, `_`, `.`, `-`). Shared so the create field and the IPC schema validate
+ * against the rule the daemon enforces rather than surfacing a bad name as an engine error.
+ */
+export const NETWORK_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/
+
+/**
+ * A request to create a network. Driver is left to the engine's default (`bridge`); an
+ * internal network has no outbound route, so its containers reach each other and nothing else.
+ */
+export interface NetworkCreateRequest {
+  readonly name: string
+  readonly internal: boolean
+}

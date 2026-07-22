@@ -1,6 +1,6 @@
 import type { DangerPlan, DangerTarget } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
-import type { NetworkSubnet, NetworkSummary } from '@shared/types/network'
+import type { NetworkCreateRequest, NetworkSubnet, NetworkSummary } from '@shared/types/network'
 import { err, ok, type Result } from '@shared/types/result'
 import type { EngineHandle } from './connection'
 import type { RawContainer } from './containers'
@@ -122,6 +122,29 @@ function describeTarget(network: NetworkSummary): DangerTarget {
 }
 
 export function createNetworkService(guard: DangerGuard) {
+  /**
+   * Creates a network and returns it mapped like any other. The engine's create call reports
+   * only the new id, so the network is inspected once to fill in the summary — a fresh
+   * network has nothing attached. Creating a network destroys nothing (§7), so it is not
+   * routed through the guard.
+   */
+  async function create(
+    handle: EngineHandle,
+    request: NetworkCreateRequest
+  ): Promise<Result<NetworkSummary, DockerError>> {
+    try {
+      const created = await handle.client.createNetwork({
+        Name: request.name,
+        Internal: request.internal,
+        CheckDuplicate: true
+      })
+      const raw = (await created.inspect()) as RawNetwork
+      return ok(mapNetwork(raw))
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
   async function list(handle: EngineHandle): Promise<Result<NetworkSummary[], DockerError>> {
     try {
       const [networks, containers] = await Promise.all([
@@ -211,7 +234,7 @@ export function createNetworkService(guard: DangerGuard) {
     )
   }
 
-  return { list, proposeRemove, proposePrune }
+  return { list, create, proposeRemove, proposePrune }
 }
 
 export type NetworkService = ReturnType<typeof createNetworkService>

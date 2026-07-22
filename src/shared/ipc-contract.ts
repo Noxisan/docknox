@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CONTAINER_NAME_PATTERN } from './types/container'
+import { NETWORK_NAME_PATTERN } from './types/network'
 import { VOLUME_NAME_PATTERN } from './types/volume'
 import type { IpcChannel } from './ipc-channels'
 
@@ -182,6 +183,11 @@ export const ipcRequestSchemas = {
   }),
 
   'networks:list': z.void(),
+  'networks:create': z.strictObject({
+    // The daemon's own network-name grammar (§8): a bad name is refused here, not at the engine.
+    name: z.string().min(2).max(255).regex(NETWORK_NAME_PATTERN),
+    internal: z.boolean()
+  }),
   'networks:request-remove': z.strictObject({ ids: idListSchema }),
   'networks:request-prune': z.void(),
 

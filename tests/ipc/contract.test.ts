@@ -169,6 +169,25 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('networks:create', () => {
+    const schema = ipcRequestSchemas['networks:create']
+
+    it('accepts a valid name with the internal flag', () => {
+      expect(schema.safeParse({ name: 'app-net', internal: false }).success).toBe(true)
+      expect(schema.safeParse({ name: 'app-net', internal: true }).success).toBe(true)
+    })
+
+    it('rejects a bad name, a missing flag, or extra keys', () => {
+      expect(schema.safeParse({ name: '-bad', internal: false }).success).toBe(false)
+      // internal is required, not defaulted.
+      expect(schema.safeParse({ name: 'app-net' }).success).toBe(false)
+      // A driver is not accepted through this schema.
+      expect(schema.safeParse({ name: 'app-net', internal: false, driver: 'macvlan' }).success).toBe(
+        false
+      )
+    })
+  })
+
   describe('volumes:create', () => {
     const schema = ipcRequestSchemas['volumes:create']
 

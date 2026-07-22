@@ -3,6 +3,7 @@ import {
   Container as ContainerIcon,
   Lock,
   Network as NetworkIcon,
+  Plus,
   Trash2
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -16,9 +17,11 @@ import {
   FilterTabs,
   PruneButton,
   RefreshButton,
-  SearchInput
+  SearchInput,
+  ToolbarButton
 } from '@renderer/components/PageToolbar'
 import { CopyButton } from '@renderer/components/CopyButton'
+import { CreateNetworkDialog } from './CreateNetworkDialog'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
@@ -45,6 +48,7 @@ export function NetworksPage(): ReactNode {
 
   const [filter, setFilter] = useState('')
   const [networkFilter, setNetworkFilter] = useState<NetworkFilter>('all')
+  const [createOpen, setCreateOpen] = useState(false)
   const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'name')
 
   useEffect(() => {
@@ -151,10 +155,25 @@ export function NetworksPage(): ReactNode {
         }
         actions={
           <>
+            <ToolbarButton
+              icon={Plus}
+              label={t('networks.create.action')}
+              onClick={() => {
+                setCreateOpen(true)
+              }}
+            />
             <PruneButton label={t('networks.prune')} count={counts.unused} onClick={requestPrune} />
             <RefreshButton onClick={() => void load()} busy={loading} />
           </>
         }
+      />
+
+      <CreateNetworkDialog
+        open={createOpen}
+        onClose={() => {
+          setCreateOpen(false)
+        }}
+        onCreated={() => void load()}
       />
 
       {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}

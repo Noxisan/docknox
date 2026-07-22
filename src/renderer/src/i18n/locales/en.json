@@ -286,6 +286,17 @@
   "networks": {
     "summary_one": "{{count}} network · {{custom}} custom",
     "summary_other": "{{count}} networks · {{custom}} custom",
+    "create": {
+      "action": "Create network",
+      "title": "Create a network",
+      "subtitle": "A bridge network containers can join to reach each other.",
+      "name": "Name",
+      "nameHint": "Letters, digits, dots, dashes and underscores.",
+      "internal": "Internal",
+      "internalHint": "No outbound route — attached containers reach each other and nothing else.",
+      "submit": "Create",
+      "creating": "Creating…"
+    },
     "filterPlaceholder": "Filter by name, driver or container",
     "filterByKind": "Filter networks",
     "filters": {

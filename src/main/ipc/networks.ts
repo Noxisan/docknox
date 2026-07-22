@@ -35,6 +35,10 @@ async function planFrom(
 export function registerNetworkHandlers(manager: ConnectionManager, service: NetworkService): void {
   registerHandler(IPC_CHANNELS.NETWORKS_LIST, () => withHandle(manager, (h) => service.list(h)))
 
+  registerHandler(IPC_CHANNELS.NETWORKS_CREATE, ({ name, internal }) =>
+    withHandle(manager, (h) => service.create(h, { name, internal }))
+  )
+
   registerHandler(IPC_CHANNELS.NETWORKS_REQUEST_REMOVE, ({ ids }) =>
     planFrom(manager, service, (handle, known) => service.proposeRemove(handle, { ids }, known))
   )

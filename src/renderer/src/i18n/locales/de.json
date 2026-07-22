@@ -286,6 +286,17 @@
   "networks": {
     "summary_one": "{{count}} Netzwerk · {{custom}} eigene",
     "summary_other": "{{count}} Netzwerke · {{custom}} eigene",
+    "create": {
+      "action": "Netzwerk erstellen",
+      "title": "Netzwerk erstellen",
+      "subtitle": "Ein Bridge-Netzwerk, dem Container beitreten, um sich zu erreichen.",
+      "name": "Name",
+      "nameHint": "Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.",
+      "internal": "Intern",
+      "internalHint": "Keine Route nach außen — Container erreichen einander und sonst nichts.",
+      "submit": "Erstellen",
+      "creating": "Wird erstellt…"
+    },
     "filterPlaceholder": "Nach Name, Treiber oder Container filtern",
     "filterByKind": "Netzwerke filtern",
     "filters": {

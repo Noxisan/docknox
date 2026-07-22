@@ -276,3 +276,54 @@ describe('network list', () => {
     if (!result.ok) expect(result.error.category).toBe('connection')
   })
 })
+
+describe('network create', () => {
+  it('creates the network, inspects it once, and maps the result', async () => {
+    const options: { Name?: string; Internal?: boolean }[] = []
+    const handle = {
+      client: {
+        createNetwork: async (opts: { Name?: string; Internal?: boolean }) => {
+          options.push(opts)
+          return {
+            inspect: async () => ({
+              Id: 'net123456789abc',
+              Name: opts.Name,
+              Driver: 'bridge',
+              Internal: opts.Internal,
+              Scope: 'local'
+            })
+          }
+        }
+      }
+    } as unknown as EngineHandle
+
+    const service = createNetworkService(new DangerGuard())
+    const result = await service.create(handle, { name: 'app-net', internal: true })
+
+    expect(options).toEqual([{ Name: 'app-net', Internal: true, CheckDuplicate: true }])
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.name).toBe('app-net')
+      expect(result.value.shortId).toBe('net123456789')
+      expect(result.value.internal).toBe(true)
+      expect(result.value.attached).toEqual([])
+      expect(result.value.inUse).toBe(false)
+    }
+  })
+
+  it('surfaces an engine failure as an error result rather than throwing', async () => {
+    const handle = {
+      client: {
+        createNetwork: async () => {
+          throw Object.assign(new Error('network with name app-net already exists'), {
+            statusCode: 409
+          })
+        }
+      }
+    } as unknown as EngineHandle
+
+    const service = createNetworkService(new DangerGuard())
+    const result = await service.create(handle, { name: 'app-net', internal: false })
+    expect(result.ok).toBe(false)
+  })
+})

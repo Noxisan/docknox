@@ -43,6 +43,44 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 27 — create a network (2026-07-22)
+
+**Why this:** the symmetric half of the last pass. Volumes could be created; networks still
+could not, though §1 lists it. With the `volumes:create` channel as a template the wiring was
+familiar, so the pass could spend its attention on the two ways networks differ.
+
+**The two differences, handled.**
+
+1. **The create call returns only an id.** `createNetwork` does not hand back the network the
+   way `createVolume` hands back the volume, so the service inspects the new network once and
+   maps *that* through the same `mapNetwork` the list uses — a created network is indistinguishable
+   from a listed one, attachments and all (none yet).
+2. **A network has a meaningful option worth surfacing.** Rather than a name-only form, the
+   dialog offers the one toggle that needs no extra configuration and changes real behaviour:
+   **internal** — no outbound route, so attached containers reach each other and nothing else.
+   The driver is left at the engine's `bridge` default; the drivers that would need a parent
+   interface (macvlan, ipvlan) are deliberately not offered as a field that could only fail.
+
+The rest mirrors iteration 26: a `NetworkCreateRequest` and `NETWORK_NAME_PATTERN` in shared, a
+strict `networks:create` schema (name grammar plus a required `internal` boolean, and a driver
+key is refused), the preload method and handler, and a "Create network" dialog validated live.
+Non-destructive, so no DangerGuard.
+
+**Verified:** 501 tests (4 new — service create asserts the inspect-and-map and the exact
+create options, plus a conflict; IPC accept + reject), typecheck, lint, build all clean. No new
+dependency.
+
+**Next up**
+
+1. **Connect / disconnect a container from a network** — the remaining §1 network verb, and the
+   first that is neither pure-create nor guarded-remove: it needs a container picker.
+2. **A DOM test setup** (happy-dom + testing-library) — three stateful dialogs now (pull, volume,
+   network) plus two rename/edit flows, all tested only at their service/IPC edges. This is
+   becoming the highest-leverage untested seam; still an owner-review call (iterations 22–26).
+3. **Reflect a rename in the panel header** — small, still open from iteration 25.
+
+---
+
 ## Iteration 26 — create a volume (2026-07-22)
 
 **Why this:** surveying the services against §1's target scope, volumes and networks both
