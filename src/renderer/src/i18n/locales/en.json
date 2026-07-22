@@ -182,7 +182,8 @@
       "logs": "Logs",
       "details": "Details"
     },
-    "morePorts": "+{{count}} more"
+    "morePorts": "+{{count}} more",
+    "openPort": "Open {{address}} in browser"
   },
   "images": {
     "summary_one": "{{count}} image · {{size}}",

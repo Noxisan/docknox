@@ -1,12 +1,14 @@
-import { Boxes, Pause, Play, RotateCw, ScrollText, Square, Trash2 } from 'lucide-react'
+import { Boxes, ExternalLink, Pause, Play, RotateCw, ScrollText, Square, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerAction, ContainerSummary, PortMapping } from '@shared/types/container'
+import type { EngineTransport } from '@shared/types/engine'
 import type { ContainerStats } from '@shared/types/stream'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { formatBytes, formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { ActionButton } from './ActionButton'
 import { StatusBadge } from './StatusBadge'
+import { portOpenUrl } from './port-url'
 
 /** How many port chips fit on one line before the rest collapse into a count. */
 const PORTS_SHOWN = 2
@@ -34,20 +36,37 @@ function compactPort(port: PortMapping): string {
   return port.publicPort === undefined ? target : `${port.publicPort}→${target}`
 }
 
-function PortChip({ port }: { port: PortMapping }): ReactNode {
+function PortChip({ port, openUrl }: { port: PortMapping; openUrl: string | undefined }): ReactNode {
+  const { t } = useTranslation()
   const published = port.publicPort !== undefined
 
   // A published port is reachable from the host — the one fact worth spotting at a glance,
   // so it carries the accent while an internal-only port stays quiet.
-  return (
-    <span
-      className={`dk-mono shrink-0 rounded px-1.5 py-px text-[11px] ${
-        published ? 'bg-accent/12 text-accent' : 'bg-surface-overlay text-text-muted'
-      }`}
-    >
-      {compactPort(port)}
-    </span>
-  )
+  const base = `dk-mono shrink-0 rounded px-1.5 py-px text-[11px] ${
+    published ? 'bg-accent/12 text-accent' : 'bg-surface-overlay text-text-muted'
+  }`
+
+  // A published http-capable port becomes a link to it. window.open is caught by the main
+  // process and handed to the system browser (§8) — the renderer never navigates itself.
+  if (openUrl !== undefined) {
+    const label = t('containers.openPort', { address: openUrl.replace(/^https?:\/\//, '') })
+    return (
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        onClick={() => {
+          window.open(openUrl, '_blank', 'noopener,noreferrer')
+        }}
+        className={`${base} inline-flex items-center gap-1 hover:bg-accent/20 hover:underline`}
+      >
+        {compactPort(port)}
+        <ExternalLink size={10} strokeWidth={ICON_STROKE} aria-hidden="true" />
+      </button>
+    )
+  }
+
+  return <span className={base}>{compactPort(port)}</span>
 }
 
 export function ContainerRow({
@@ -56,6 +75,7 @@ export function ContainerRow({
   busy,
   selected,
   stats,
+  transport,
   onAct,
   onShowLogs,
   onShowDetails,
@@ -67,6 +87,9 @@ export function ContainerRow({
   selected: boolean
   /** Absent until the first sample arrives, or for a container that is not running. */
   stats: ContainerStats | undefined
+  /** The active engine's transport, so a published port can resolve a reachable URL; absent
+   *  when disconnected, in which case ports stay plain text. */
+  transport: EngineTransport | undefined
   onAct: (action: ContainerAction) => void
   onShowLogs: (id: string) => void
   onShowDetails: (id: string) => void
@@ -159,6 +182,7 @@ export function ContainerRow({
               <PortChip
                 key={`${port.protocol}-${port.privatePort}-${port.publicPort ?? 0}`}
                 port={port}
+                openUrl={transport === undefined ? undefined : portOpenUrl(port, transport)}
               />
             ))}
             {hiddenPorts > 0 ? (

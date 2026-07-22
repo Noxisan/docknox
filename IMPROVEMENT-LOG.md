@@ -43,6 +43,43 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 20 — a published port is a link to it now (2026-07-22)
+
+**Why this:** the first genuinely new capability after three tidy-up passes, and the clearest
+one the container list was missing. A published port is the whole reason many containers exist
+— a web app on `8080`, an admin UI on `15672` — and the list showed the number but made you
+read it, switch to a browser, and type `localhost:8080` yourself. The port chip should just be
+the link.
+
+**What changed.** A published, http-capable port in a container row is now a button that opens
+the service in the system browser. The renderer calls `window.open`, which the main process
+already intercepts and hands to `shell.openExternal` for http(s) only (§8) — so this needed no
+new IPC and the window never navigates itself. The chip keeps its accent, gains an
+external-link glyph, and carries an accessible label naming the address it opens.
+
+**The address is resolved, not assumed (§7).** A published port lives on whichever machine runs
+the engine, so the URL is built from the active transport: `localhost` for the local socket,
+the remote host for a tcp connection. A container's own bind address is honoured only when the
+engine is local — a remote engine's `127.0.0.1` is the remote box's loopback, not ours — and a
+wildcard bind (`0.0.0.0`, `::`) collapses to the engine host. Only tcp ports become links; a
+udp/sctp or internal-only port stays plain text, since there is nothing a browser can open.
+This all lives in a pure `portOpenUrl(port, transport)` with nine tests, so the reachability
+rule is verified rather than eyeballed.
+
+**Verified:** 485 tests (9 new), typecheck, lint, build all clean. New string `containers.openPort`
+added in en and de (locale-parity test stays green). No engine, guard or dependency changes; the
+open path reuses the existing §8 window-open handler.
+
+**Next up**
+
+1. **The same link in the detail panel and the compose view** — the ports section there still
+   renders plain chips; `portOpenUrl` is ready to drop in.
+2. **Copy-to-clipboard for IDs, digests and mountpoints** — still the other clear gap; weigh the
+   small hook against the node-only test setup.
+3. **Focus order through a page** — still unmeasured (from iteration 15).
+
+---
+
 ## Iteration 19 — one hook holds the sort state every list was copying (2026-07-22)
 
 **Why this:** the top item left by iteration 18. With the comparators extracted, all four

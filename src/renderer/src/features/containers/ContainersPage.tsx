@@ -60,6 +60,11 @@ export function ContainersPage(): ReactNode {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const connectionStatus = useConnectionStore((s) => s.state.status)
+  // The transport of the connected engine, so a published port can resolve to a host the
+  // browser can actually reach (local socket → localhost, remote → the remote host).
+  const transport = useConnectionStore((s) =>
+    s.state.status === 'connected' ? s.state.context.transport : undefined
+  )
   const { items, loading, error, busy, load, act, clear } = useContainersStore()
   const present = useDangerStore((s) => s.present)
   const describeError = useDockerErrorMessage()
@@ -302,6 +307,7 @@ export function ContainersPage(): ReactNode {
                   locale={locale}
                   busy={busy.has(container.id)}
                   stats={samples.get(container.id)}
+                  transport={transport}
                   selected={logsForId === container.id}
                   onAct={runAction}
                   onShowLogs={(id) => {
