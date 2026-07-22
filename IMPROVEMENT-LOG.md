@@ -43,6 +43,41 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 24 — copy reaches the last two lists (2026-07-22)
+
+**Why this:** finishing the copy arc. Containers (panel), then images (row) could copy their
+identifier; volumes and networks still could not. Leaving two of four lists out is the same
+half-finished feeling that iterations 20→21 fixed for ports.
+
+**What changed.** The same hover-revealed `CopyButton` now sits beside the volume name and the
+network name — transparent until the row is hovered or the control is tabbed to, reserving its
+space so nothing shifts. The copy value is the *full* name in both cases, which matters most
+for the truncated ones: an anonymous volume shows twelve of its sixty-four hex characters, and
+a compose-generated network name is often clipped to fit. One shared string, `common.copyName`,
+labels both — "Copy name" reads correctly in either row, so it did not need a per-resource key.
+
+**A small consistency note.** Where an identifier is a name people type (volumes, networks) the
+copy value is the name; where it is a digest people paste (images) it is the full sha256; and
+the container panel copies the long id behind its short form. In every case the visible text is
+the readable short form and the copy is the complete value — the rule is "copy what you cannot
+retype", applied per resource.
+
+**Verified:** 489 tests, typecheck, lint, build all clean. Reuses the tested clipboard core, so
+the change is wiring plus one shared string (en + de, parity green). Renderer-only; no engine,
+guard or dependency changes.
+
+**Next up**
+
+1. **Focus order through a page** — now overdue: three of the four lists gained a focusable
+   mid-row control, so whether Tab moves through a row and its actions in a sensible order is
+   worth actually measuring (from iteration 15).
+2. **A DOM test setup** (happy-dom + testing-library) — the copy hooks/components and the
+   hover-reveal are now used in four places but tested only at the pure core; a DOM harness
+   would let the components themselves be tested. Owner-review call (iterations 22, 23).
+3. **Copy in the compose view** — services there show container names/ids with no copy yet.
+
+---
+
 ## Iteration 23 — the image id copies, on hover (2026-07-22)
 
 **Why this:** iteration 22 added copy to the container detail panel, but images have no detail

@@ -18,6 +18,7 @@ import {
   RefreshButton,
   SearchInput
 } from '@renderer/components/PageToolbar'
+import { CopyButton } from '@renderer/components/CopyButton'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
@@ -204,15 +205,20 @@ export function NetworksPage(): ReactNode {
             {visible.map((network) => (
               <tr
                 key={network.id}
-                className="border-b border-border-subtle transition-colors hover:bg-surface-raised"
+                className="group border-b border-border-subtle transition-colors hover:bg-surface-raised"
               >
                 <td className="py-2 ps-3 pe-3">
                   <div className="flex flex-col gap-0.5">
-                    <span
-                      className="dk-mono truncate text-[13px] text-text-primary"
-                      title={network.name}
-                    >
-                      {network.name}
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span
+                        className="dk-mono truncate text-[13px] text-text-primary"
+                        title={network.name}
+                      >
+                        {network.name}
+                      </span>
+                      <span className="opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                        <CopyButton value={network.name} label={t('common.copyName')} />
+                      </span>
                     </span>
                     <div className="flex items-center gap-2 text-[11px] text-text-muted">
                       {network.predefined ? (

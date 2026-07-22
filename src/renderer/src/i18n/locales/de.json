@@ -138,7 +138,8 @@
     "copied": "Kopiert",
     "copyId": "Container-ID kopieren",
     "copyImage": "Image-Referenz kopieren",
-    "copyImageId": "Image-ID kopieren"
+    "copyImageId": "Image-ID kopieren",
+    "copyName": "Name kopieren"
   },
   "status": {
     "running": "Läuft",
