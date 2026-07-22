@@ -470,14 +470,14 @@ describe('cleanHistoryCommand', () => {
 
 describe('mapHistoryLayer', () => {
   it('maps seconds to milliseconds and defaults missing fields', () => {
-    expect(mapHistoryLayer({ Created: 1_700_000_000, CreatedBy: '/bin/sh -c true', Size: 42 })).toEqual(
-      {
-        createdAtMs: 1_700_000_000_000,
-        createdBy: 'RUN true',
-        sizeBytes: 42,
-        comment: ''
-      }
-    )
+    expect(
+      mapHistoryLayer({ Created: 1_700_000_000, CreatedBy: '/bin/sh -c true', Size: 42 })
+    ).toEqual({
+      createdAtMs: 1_700_000_000_000,
+      createdBy: 'RUN true',
+      sizeBytes: 42,
+      comment: ''
+    })
     expect(mapHistoryLayer({})).toEqual({
       createdAtMs: 0,
       createdBy: '',

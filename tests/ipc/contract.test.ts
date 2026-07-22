@@ -182,9 +182,9 @@ describe('destructive request schemas', () => {
       // internal is required, not defaulted.
       expect(schema.safeParse({ name: 'app-net' }).success).toBe(false)
       // A driver is not accepted through this schema.
-      expect(schema.safeParse({ name: 'app-net', internal: false, driver: 'macvlan' }).success).toBe(
-        false
-      )
+      expect(
+        schema.safeParse({ name: 'app-net', internal: false, driver: 'macvlan' }).success
+      ).toBe(false)
     })
   })
 

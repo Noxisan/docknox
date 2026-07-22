@@ -323,7 +323,9 @@ export function createImageService(guard: DangerGuard) {
     if (parsed === undefined) return err(operationError('invalid-request'))
 
     try {
-      await handle.client.getImage(request.imageId).tag({ repo: parsed.repository, tag: parsed.tag })
+      await handle.client
+        .getImage(request.imageId)
+        .tag({ repo: parsed.repository, tag: parsed.tag })
       return ok(undefined)
     } catch (cause) {
       return err(toDockerError(cause))

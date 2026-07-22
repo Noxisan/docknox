@@ -117,7 +117,6 @@ export function ImagesPage(): ReactNode {
     return sortImages(filtered, { sortKey, ascending, locale })
   }, [items, filter, imageFilter, sortKey, ascending, locale])
 
-
   const requestRemove = (image: ImageSummary): void => {
     void (async () => {
       const result = await window.docknox.images.requestRemove({

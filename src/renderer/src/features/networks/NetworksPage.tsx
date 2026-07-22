@@ -116,7 +116,6 @@ export function NetworksPage(): ReactNode {
     return sortNetworks(filtered, { sortKey, ascending, locale })
   }, [items, filter, networkFilter, sortKey, ascending, locale])
 
-
   const requestRemove = (network: NetworkSummary): void => {
     void (async () => {
       const result = await window.docknox.networks.requestRemove({ ids: [network.id] })

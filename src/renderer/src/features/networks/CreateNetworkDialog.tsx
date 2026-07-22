@@ -147,9 +147,7 @@ export function CreateNetworkDialog({
           />
           <span className="flex flex-col">
             <span className="text-[13px] text-text-primary">{t('networks.create.internal')}</span>
-            <span className="text-[11px] text-text-muted">
-              {t('networks.create.internalHint')}
-            </span>
+            <span className="text-[11px] text-text-muted">{t('networks.create.internalHint')}</span>
           </span>
         </label>
 

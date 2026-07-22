@@ -1,7 +1,11 @@
 import { Check, EyeOff, ExternalLink, Pencil, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CONTAINER_NAME_PATTERN, type ContainerDetail, type PortMapping } from '@shared/types/container'
+import {
+  CONTAINER_NAME_PATTERN,
+  type ContainerDetail,
+  type PortMapping
+} from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
 import { CopyButton } from '@renderer/components/CopyButton'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
@@ -176,7 +180,9 @@ function RenameField({
 function PortTag({ port, openUrl }: { port: PortMapping; openUrl: string | undefined }): ReactNode {
   const { t } = useTranslation()
   const base = `dk-mono rounded px-1.5 py-px text-[11px] ${
-    port.publicPort === undefined ? 'bg-surface-overlay text-text-muted' : 'bg-accent/12 text-accent'
+    port.publicPort === undefined
+      ? 'bg-surface-overlay text-text-muted'
+      : 'bg-accent/12 text-accent'
   }`
 
   if (openUrl !== undefined) {
@@ -327,7 +333,9 @@ export function DetailPanel({
                     id={detail.id}
                     name={detail.name}
                     onRenamed={(name) => {
-                      setDetail((current) => (current === undefined ? current : { ...current, name }))
+                      setDetail((current) =>
+                        current === undefined ? current : { ...current, name }
+                      )
                     }}
                   />
                 </Row>
@@ -378,7 +386,9 @@ export function DetailPanel({
                         <PortTag
                           key={`${port.protocol}-${port.privatePort}-${port.publicPort ?? 0}`}
                           port={port}
-                          openUrl={transport === undefined ? undefined : portOpenUrl(port, transport)}
+                          openUrl={
+                            transport === undefined ? undefined : portOpenUrl(port, transport)
+                          }
                         />
                       ))}
                     </div>

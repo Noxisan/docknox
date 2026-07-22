@@ -124,7 +124,9 @@ export function NetworkConnectionsDialog({
               {t('networks.connections.attached')}
             </h3>
             {attached.length === 0 ? (
-              <p className="text-[11px] text-text-muted">{t('networks.connections.noneAttached')}</p>
+              <p className="text-[11px] text-text-muted">
+                {t('networks.connections.noneAttached')}
+              </p>
             ) : (
               <ul className="flex flex-col gap-1">
                 {attached.map((container) => (

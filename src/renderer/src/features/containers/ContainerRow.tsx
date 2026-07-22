@@ -1,4 +1,13 @@
-import { Boxes, ExternalLink, Pause, Play, RotateCw, ScrollText, Square, Trash2 } from 'lucide-react'
+import {
+  Boxes,
+  ExternalLink,
+  Pause,
+  Play,
+  RotateCw,
+  ScrollText,
+  Square,
+  Trash2
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerAction, ContainerSummary, PortMapping } from '@shared/types/container'
@@ -36,7 +45,13 @@ function compactPort(port: PortMapping): string {
   return port.publicPort === undefined ? target : `${port.publicPort}→${target}`
 }
 
-function PortChip({ port, openUrl }: { port: PortMapping; openUrl: string | undefined }): ReactNode {
+function PortChip({
+  port,
+  openUrl
+}: {
+  port: PortMapping
+  openUrl: string | undefined
+}): ReactNode {
   const { t } = useTranslation()
   const published = port.publicPort !== undefined
 

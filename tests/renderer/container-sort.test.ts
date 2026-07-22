@@ -50,7 +50,9 @@ function stats(cpuPercent: number): ContainerStats {
   }
 }
 
-const ctx = (over: Partial<Parameters<typeof sortContainers>[1]>): Parameters<typeof sortContainers>[1] => ({
+const ctx = (
+  over: Partial<Parameters<typeof sortContainers>[1]>
+): Parameters<typeof sortContainers>[1] => ({
   sortKey: 'name',
   ascending: true,
   locale: 'en',
@@ -62,7 +64,11 @@ const names = (items: readonly ContainerSummary[]): string[] => items.map((c) =>
 
 describe('sortContainers', () => {
   it('orders by name and reverses when descending', () => {
-    const items = [container({ id: 'charlie' }), container({ id: 'alpha' }), container({ id: 'bravo' })]
+    const items = [
+      container({ id: 'charlie' }),
+      container({ id: 'alpha' }),
+      container({ id: 'bravo' })
+    ]
     expect(names(sortContainers(items, ctx({ sortKey: 'name', ascending: true })))).toEqual([
       'alpha',
       'bravo',
@@ -116,7 +122,11 @@ describe('sortContainers', () => {
   })
 
   it('sinks containers without a sample to the bottom whichever way the column points', () => {
-    const items = [container({ id: 'stopped' }), container({ id: 'hot' }), container({ id: 'cool' })]
+    const items = [
+      container({ id: 'stopped' }),
+      container({ id: 'hot' }),
+      container({ id: 'cool' })
+    ]
     const samples = new Map([
       ['hot', stats(90)],
       ['cool', stats(10)]

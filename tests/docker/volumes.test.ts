@@ -344,7 +344,11 @@ describe('volume create', () => {
       client: {
         createVolume: async (opts: { Name?: string }) => {
           created.push(opts)
-          return { Name: opts.Name, Driver: 'local', Mountpoint: `/var/lib/docker/volumes/${opts.Name}/_data` }
+          return {
+            Name: opts.Name,
+            Driver: 'local',
+            Mountpoint: `/var/lib/docker/volumes/${opts.Name}/_data`
+          }
         }
       }
     } as unknown as EngineHandle

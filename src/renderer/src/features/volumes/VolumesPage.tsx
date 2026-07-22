@@ -111,7 +111,6 @@ export function VolumesPage(): ReactNode {
     return sortVolumes(filtered, { sortKey, ascending, locale })
   }, [items, filter, volumeFilter, sortKey, ascending, locale])
 
-
   const requestRemove = (volume: VolumeSummary): void => {
     void (async () => {
       const result = await window.docknox.volumes.requestRemove({ names: [volume.name] })

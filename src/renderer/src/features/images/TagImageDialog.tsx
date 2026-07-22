@@ -101,9 +101,7 @@ export function TagImageDialog({
               {t('images.tag.title')}
             </h2>
             <p className="mt-0.5 text-[11px] text-text-muted">
-              {image === undefined
-                ? null
-                : t('images.tag.subtitle', { name: primaryName(image) })}
+              {image === undefined ? null : t('images.tag.subtitle', { name: primaryName(image) })}
             </p>
           </div>
           <button
