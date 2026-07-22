@@ -2,6 +2,7 @@ import { Container as ContainerIcon, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImageSummary } from '@shared/types/image'
+import { CopyButton } from '@renderer/components/CopyButton'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { formatBytes, formatRelativeTime } from '@renderer/lib/format'
@@ -25,7 +26,7 @@ export function ImageRow({
   const hiddenTags = image.tags.length - shownTags.length
 
   return (
-    <tr className="border-b border-border-subtle transition-colors hover:bg-surface-raised">
+    <tr className="group border-b border-border-subtle transition-colors hover:bg-surface-raised">
       <td className="py-2 ps-3 pe-3">
         {image.dangling ? (
           // An untagged image has no name to show, and saying "<none>" the way the CLI
@@ -58,7 +59,19 @@ export function ImageRow({
         )}
       </td>
 
-      <td className="dk-mono py-2 pe-3 text-[11px] text-text-muted">{image.shortId}</td>
+      <td className="py-2 pe-3">
+        <span className="inline-flex items-center gap-1">
+          <span className="dk-mono text-[11px] text-text-muted" title={image.id}>
+            {image.shortId}
+          </span>
+          {/* The full sha256 is the copy target, not the short form — it is what pins an
+              image by digest. Kept out of the way until the row is hovered or the button is
+              tabbed to, so the ID column stays calm across a long list (§9). */}
+          <span className="opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+            <CopyButton value={image.id} label={t('common.copyImageId')} />
+          </span>
+        </span>
+      </td>
 
       <td className="py-2 pe-3">
         {image.containerCount > 0 ? (

@@ -137,7 +137,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "copyId": "Copy container ID",
-    "copyImage": "Copy image reference"
+    "copyImage": "Copy image reference",
+    "copyImageId": "Copy image ID"
   },
   "status": {
     "running": "Running",

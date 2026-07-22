@@ -43,6 +43,36 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 23 — the image id copies, on hover (2026-07-22)
+
+**Why this:** iteration 22 added copy to the container detail panel, but images have no detail
+panel — their id lives in a list column, and the full `sha256:` digest (the thing you actually
+paste to pin an image) was nowhere. The natural next surface, with a wrinkle: a list is not a
+panel.
+
+**The density problem, and the fix.** Dropping an always-visible copy icon onto every image
+row would have put a column of little buttons down the list — exactly the noise §9's compact
+lists are meant to avoid. So the copy control is revealed on interaction: transparent by
+default, it appears when the row is hovered or when it is tabbed to (`focus-within`), so the
+keyboard path is not lost with the hover. It reserves its space whether shown or not
+(`opacity`, not `display`), so revealing it never shifts the row — the no-layout-shift rule
+holds on hover too. The short id stays the visible text; the full digest is the copy value.
+
+**Verified:** 489 tests, typecheck, lint, build all clean — the reveal reuses the
+`writeToClipboard` core proved in iteration 22, so the change is wiring plus one new string
+(`common.copyImageId`, en + de, parity green). Renderer-only; no engine, guard or dependency
+changes.
+
+**Next up**
+
+1. **The same on volumes and networks** — a volume's mountpoint and a network id are the
+   remaining identifiers with no copy; the hover-reveal pattern here drops straight in.
+2. **Focus order through a page** — still unmeasured (from iteration 15). The hover-reveal
+   just added a focusable control mid-row, so it is a fair thing to check next.
+3. **A DOM test setup** (happy-dom + testing-library) — still an owner-review call (iteration 22).
+
+---
+
 ## Iteration 22 — you can copy an id now (2026-07-22)
 
 **Why this:** the last clear gap on the list. The detail panel showed a container's full id
