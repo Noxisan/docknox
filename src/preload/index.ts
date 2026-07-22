@@ -187,6 +187,8 @@ const api: DocknoxApi = {
   networks: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_LIST),
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_CREATE, input),
+    connect: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_CONNECT, input),
+    disconnect: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_DISCONNECT, input),
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_REQUEST_REMOVE, input),
     requestPrune: () => ipcRenderer.invoke(IPC_CHANNELS.NETWORKS_REQUEST_PRUNE)
   },

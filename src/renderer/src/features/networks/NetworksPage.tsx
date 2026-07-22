@@ -4,7 +4,8 @@ import {
   Lock,
   Network as NetworkIcon,
   Plus,
-  Trash2
+  Trash2,
+  Waypoints
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +23,7 @@ import {
 } from '@renderer/components/PageToolbar'
 import { CopyButton } from '@renderer/components/CopyButton'
 import { CreateNetworkDialog } from './CreateNetworkDialog'
+import { NetworkConnectionsDialog } from './NetworkConnectionsDialog'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
@@ -49,6 +51,7 @@ export function NetworksPage(): ReactNode {
   const [filter, setFilter] = useState('')
   const [networkFilter, setNetworkFilter] = useState<NetworkFilter>('all')
   const [createOpen, setCreateOpen] = useState(false)
+  const [connectionsTarget, setConnectionsTarget] = useState<NetworkSummary | undefined>(undefined)
   const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'name')
 
   useEffect(() => {
@@ -174,6 +177,14 @@ export function NetworksPage(): ReactNode {
           setCreateOpen(false)
         }}
         onCreated={() => void load()}
+      />
+
+      <NetworkConnectionsDialog
+        network={connectionsTarget}
+        onClose={() => {
+          setConnectionsTarget(undefined)
+        }}
+        onChanged={() => void load()}
       />
 
       {error !== undefined ? <ErrorBanner message={describeError(error)} /> : null}
@@ -313,7 +324,18 @@ export function NetworksPage(): ReactNode {
                 </td>
 
                 <td className="py-2 pe-3">
-                  <div className="flex items-center justify-end">
+                  <div className="flex items-center justify-end gap-0.5">
+                    {/* Connecting to host or none is not a thing the engine supports, so the
+                          action is offered only where it means something. */}
+                    <ActionButton
+                      icon={Waypoints}
+                      tone="inspect"
+                      label={t('networks.actions.connections')}
+                      disabled={network.name === 'host' || network.name === 'none'}
+                      onClick={() => {
+                        setConnectionsTarget(network)
+                      }}
+                    />
                     {/* The engine's own networks cannot be removed, so the action is
                           disabled rather than offered and then refused. */}
                     <ActionButton

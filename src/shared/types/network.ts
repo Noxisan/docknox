@@ -44,3 +44,12 @@ export interface NetworkCreateRequest {
   readonly name: string
   readonly internal: boolean
 }
+
+/**
+ * Attaching or detaching one container to/from one network. Reversible and loses no data, so
+ * it is frictionless — unlike removing the network, which cuts every attachment at once (§7).
+ */
+export interface NetworkConnectionRequest {
+  readonly networkId: string
+  readonly containerId: string
+}

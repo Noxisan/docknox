@@ -188,6 +188,24 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('networks:connect / networks:disconnect', () => {
+    for (const channel of ['networks:connect', 'networks:disconnect'] as const) {
+      const schema = ipcRequestSchemas[channel]
+
+      it(`${channel} accepts a network and container id`, () => {
+        expect(schema.safeParse({ networkId: 'net1', containerId: 'web' }).success).toBe(true)
+      })
+
+      it(`${channel} rejects a missing id, an empty id, or extra keys`, () => {
+        expect(schema.safeParse({ networkId: 'net1' }).success).toBe(false)
+        expect(schema.safeParse({ networkId: '', containerId: 'web' }).success).toBe(false)
+        expect(
+          schema.safeParse({ networkId: 'net1', containerId: 'web', force: true }).success
+        ).toBe(false)
+      })
+    }
+  })
+
   describe('volumes:create', () => {
     const schema = ipcRequestSchemas['volumes:create']
 

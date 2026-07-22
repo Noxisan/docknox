@@ -1,6 +1,11 @@
 import type { DangerPlan, DangerTarget } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
-import type { NetworkCreateRequest, NetworkSubnet, NetworkSummary } from '@shared/types/network'
+import type {
+  NetworkConnectionRequest,
+  NetworkCreateRequest,
+  NetworkSubnet,
+  NetworkSummary
+} from '@shared/types/network'
 import { err, ok, type Result } from '@shared/types/result'
 import type { EngineHandle } from './connection'
 import type { RawContainer } from './containers'
@@ -234,7 +239,38 @@ export function createNetworkService(guard: DangerGuard) {
     )
   }
 
-  return { list, create, proposeRemove, proposePrune }
+  /**
+   * Attaches a container to a network. Reversible and loses no data, so it is frictionless
+   * (§7) — the guarded decision is removing the network, which cuts every attachment at once.
+   */
+  async function connect(
+    handle: EngineHandle,
+    request: NetworkConnectionRequest
+  ): Promise<Result<void, DockerError>> {
+    try {
+      await handle.client.getNetwork(request.networkId).connect({ Container: request.containerId })
+      return ok(undefined)
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
+  /** Detaches a container from a network. Reversible, so also frictionless (§7). */
+  async function disconnect(
+    handle: EngineHandle,
+    request: NetworkConnectionRequest
+  ): Promise<Result<void, DockerError>> {
+    try {
+      await handle.client
+        .getNetwork(request.networkId)
+        .disconnect({ Container: request.containerId })
+      return ok(undefined)
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
+  return { list, create, connect, disconnect, proposeRemove, proposePrune }
 }
 
 export type NetworkService = ReturnType<typeof createNetworkService>

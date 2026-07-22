@@ -2,7 +2,11 @@ import type { ContainerAction, ContainerDetail, ContainerSummary } from './types
 import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { HubImage } from './types/hub'
 import type { VolumeCreateRequest, VolumePruneScope, VolumeSummary } from './types/volume'
-import type { NetworkCreateRequest, NetworkSummary } from './types/network'
+import type {
+  NetworkConnectionRequest,
+  NetworkCreateRequest,
+  NetworkSummary
+} from './types/network'
 import type { ComposeAction, ComposeProject } from './types/compose'
 import type { AppSettings } from './types/settings'
 import type { StackBlueprint, StackProgress, StackResult } from './types/stack'
@@ -64,6 +68,8 @@ export const IPC_CHANNELS = {
   NETWORKS_LIST: 'networks:list',
   NETWORKS_REQUEST_REMOVE: 'networks:request-remove',
   NETWORKS_CREATE: 'networks:create',
+  NETWORKS_CONNECT: 'networks:connect',
+  NETWORKS_DISCONNECT: 'networks:disconnect',
   NETWORKS_REQUEST_PRUNE: 'networks:request-prune',
 
   VOLUMES_LIST: 'volumes:list',
@@ -151,6 +157,8 @@ export interface IpcResponseMap {
 
   'networks:list': Result<readonly NetworkSummary[], DockerError>
   'networks:create': Result<NetworkSummary, DockerError>
+  'networks:connect': Result<void, DockerError>
+  'networks:disconnect': Result<void, DockerError>
   'networks:request-remove': Result<DangerPlan, DockerError>
   'networks:request-prune': Result<DangerPlan, DockerError>
 
@@ -248,6 +256,10 @@ export interface DocknoxApi {
     list(): Promise<Result<readonly NetworkSummary[], DockerError>>
     /** Creates a network. Non-destructive, so it needs no guard. */
     create(input: NetworkCreateRequest): Promise<Result<NetworkSummary, DockerError>>
+    /** Attaches a container to a network. Reversible, so no guard. */
+    connect(input: NetworkConnectionRequest): Promise<Result<void, DockerError>>
+    /** Detaches a container from a network. Reversible, so no guard. */
+    disconnect(input: NetworkConnectionRequest): Promise<Result<void, DockerError>>
     /** Asks for permission to remove; the plan names what would be disconnected (§7). */
     requestRemove(input: { ids: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
     requestPrune(): Promise<Result<DangerPlan, DockerError>>

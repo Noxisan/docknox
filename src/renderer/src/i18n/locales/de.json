@@ -141,7 +141,8 @@
     "copyImageId": "Image-ID kopieren",
     "copyName": "Name kopieren",
     "confirm": "Bestätigen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "close": "Schließen"
   },
   "status": {
     "running": "Läuft",
@@ -319,7 +320,19 @@
     "prune": "Unbenutzte aufräumen",
     "actions": {
       "remove": "Entfernen",
+      "connections": "Verbindungen verwalten",
       "builtInHint": "Vorgegebene Netzwerke lassen sich nicht entfernen"
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "attached": "Verbundene Container",
+      "noneAttached": "Keine Container verbunden.",
+      "disconnect": "{{name}} trennen",
+      "disconnectShort": "Trennen",
+      "connect": "Container verbinden",
+      "pick": "Container auswählen…",
+      "connectButton": "Verbinden",
+      "allAttached": "Alle Container sind bereits verbunden."
     },
     "emptyTitle": "Keine Netzwerke",
     "emptyBody": "Jede Engine bringt bridge, host und none mit. Weitere erscheinen hier, sobald du einen Stack baust oder eines anlegst.",

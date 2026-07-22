@@ -43,6 +43,46 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 28 — connect and disconnect containers on a network (2026-07-22)
+
+**Why this:** the last network verb from §1, and the first that is neither a pure create nor a
+guarded remove — it needs a picker, because the operator is choosing *which* container joins or
+leaves. With that, networks can be created, connected, disconnected, removed and pruned: the
+whole §1 network surface.
+
+**Frictionless by design (§7).** Attaching or detaching one container loses no data and is
+trivially reversible, so — like start/stop — it acts on click with no confirmation. The guarded
+decision remains removing the whole network, which severs every attachment at once; a single
+deliberate connect/disconnect is not that.
+
+**Attachment is read, never assumed.** The management dialog derives both lists from the
+*containers* — a container reports the networks it is on — so "attached" and "connectable" are
+the engine's truth, re-read after every change rather than patched. That also sidesteps a stale
+trap: the network summary's attachment list is names, while connect/disconnect need ids, and the
+container list carries both.
+
+**The shape.** Two channels (`networks:connect`, `networks:disconnect`), each a strict
+`{networkId, containerId}` validated at the boundary; two service methods over
+`getNetwork(id).connect/disconnect({Container})`; the preload methods and handlers; and a
+`Waypoints` action on each network row (disabled for `host`/`none`, where the engine has no such
+operation) opening a dialog that lists attached containers with a disconnect each and a picker to
+connect another. i18n `networks.connections.*` plus `common.close`, en + de.
+
+**Verified:** 508 tests (7 new — connect, disconnect, and a failure at the service; accept and
+three rejections across both IPC schemas), typecheck, lint, build all clean. No new dependency;
+no guard involvement (reversible).
+
+**Next up**
+
+1. **A DOM test setup** (happy-dom + testing-library) — the renderer now has four dialogs, an
+   inline rename, and this picker, all tested only at their service/IPC edges. This is the
+   clearest remaining coverage gap; still an owner-review call (new dev dependencies + vitest
+   config), logged rather than taken.
+2. **Reflect a rename in the panel header** — small, still open from iteration 25.
+3. **Image tag / history** — the remaining §1 image verbs with no implementation.
+
+---
+
 ## Iteration 27 — create a network (2026-07-22)
 
 **Why this:** the symmetric half of the last pass. Volumes could be created; networks still

@@ -39,6 +39,14 @@ export function registerNetworkHandlers(manager: ConnectionManager, service: Net
     withHandle(manager, (h) => service.create(h, { name, internal }))
   )
 
+  registerHandler(IPC_CHANNELS.NETWORKS_CONNECT, ({ networkId, containerId }) =>
+    withHandle(manager, (h) => service.connect(h, { networkId, containerId }))
+  )
+
+  registerHandler(IPC_CHANNELS.NETWORKS_DISCONNECT, ({ networkId, containerId }) =>
+    withHandle(manager, (h) => service.disconnect(h, { networkId, containerId }))
+  )
+
   registerHandler(IPC_CHANNELS.NETWORKS_REQUEST_REMOVE, ({ ids }) =>
     planFrom(manager, service, (handle, known) => service.proposeRemove(handle, { ids }, known))
   )

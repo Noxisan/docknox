@@ -141,7 +141,8 @@
     "copyImageId": "Copy image ID",
     "copyName": "Copy name",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "status": {
     "running": "Running",
@@ -319,7 +320,19 @@
     "prune": "Prune unused",
     "actions": {
       "remove": "Remove",
+      "connections": "Manage connections",
       "builtInHint": "Built-in networks cannot be removed"
+    },
+    "connections": {
+      "title": "Connections",
+      "attached": "Attached containers",
+      "noneAttached": "No containers attached.",
+      "disconnect": "Disconnect {{name}}",
+      "disconnectShort": "Disconnect",
+      "connect": "Connect a container",
+      "pick": "Select a container…",
+      "connectButton": "Connect",
+      "allAttached": "Every container is already attached."
     },
     "emptyTitle": "No networks",
     "emptyBody": "Every engine ships with bridge, host and none. New ones appear here when you build a stack or create one yourself.",

@@ -188,6 +188,8 @@ export const ipcRequestSchemas = {
     name: z.string().min(2).max(255).regex(NETWORK_NAME_PATTERN),
     internal: z.boolean()
   }),
+  'networks:connect': z.strictObject({ networkId: idSchema, containerId: idSchema }),
+  'networks:disconnect': z.strictObject({ networkId: idSchema, containerId: idSchema }),
   'networks:request-remove': z.strictObject({ ids: idListSchema }),
   'networks:request-prune': z.void(),
 

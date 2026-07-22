@@ -327,3 +327,63 @@ describe('network create', () => {
     expect(result.ok).toBe(false)
   })
 })
+
+describe('network connect and disconnect', () => {
+  function connectHandle(): {
+    handle: EngineHandle
+    connected: { id: string; opts: { Container?: string } }[]
+    disconnected: { id: string; opts: { Container?: string } }[]
+  } {
+    const connected: { id: string; opts: { Container?: string } }[] = []
+    const disconnected: { id: string; opts: { Container?: string } }[] = []
+    const handle = {
+      client: {
+        getNetwork: (id: string) => ({
+          connect: async (opts: { Container?: string }) => {
+            connected.push({ id, opts })
+          },
+          disconnect: async (opts: { Container?: string }) => {
+            disconnected.push({ id, opts })
+          }
+        })
+      }
+    } as unknown as EngineHandle
+    return { handle, connected, disconnected }
+  }
+
+  it('attaches a container to the network', async () => {
+    const service = createNetworkService(new DangerGuard())
+    const { handle, connected } = connectHandle()
+
+    const result = await service.connect(handle, { networkId: 'net1', containerId: 'web' })
+
+    expect(result.ok).toBe(true)
+    expect(connected).toEqual([{ id: 'net1', opts: { Container: 'web' } }])
+  })
+
+  it('detaches a container from the network', async () => {
+    const service = createNetworkService(new DangerGuard())
+    const { handle, disconnected } = connectHandle()
+
+    const result = await service.disconnect(handle, { networkId: 'net1', containerId: 'web' })
+
+    expect(result.ok).toBe(true)
+    expect(disconnected).toEqual([{ id: 'net1', opts: { Container: 'web' } }])
+  })
+
+  it('surfaces a connect failure as an error result rather than throwing', async () => {
+    const service = createNetworkService(new DangerGuard())
+    const handle = {
+      client: {
+        getNetwork: () => ({
+          connect: async () => {
+            throw Object.assign(new Error('no such container'), { statusCode: 404 })
+          }
+        })
+      }
+    } as unknown as EngineHandle
+
+    const result = await service.connect(handle, { networkId: 'net1', containerId: 'ghost' })
+    expect(result.ok).toBe(false)
+  })
+})
