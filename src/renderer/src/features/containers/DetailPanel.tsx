@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContainerDetail, PortMapping } from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
+import { CopyButton } from '@renderer/components/CopyButton'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
@@ -194,12 +195,18 @@ export function DetailPanel({
             <Section title={t('panel.sections.identity')}>
               <dl>
                 <Row label={t('panel.fields.id')}>
-                  <span className="dk-mono" title={detail.id}>
-                    {detail.shortId}
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="dk-mono" title={detail.id}>
+                      {detail.shortId}
+                    </span>
+                    <CopyButton value={detail.id} label={t('common.copyId')} />
                   </span>
                 </Row>
                 <Row label={t('panel.fields.image')}>
-                  <span className="dk-mono break-all">{detail.image}</span>
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <span className="dk-mono break-all">{detail.image}</span>
+                    <CopyButton value={detail.image} label={t('common.copyImage')} />
+                  </span>
                 </Row>
                 <Row label={t('panel.fields.platform')}>{detail.platform}</Row>
                 <Row label={t('panel.fields.created')}>

@@ -43,6 +43,43 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 22 — you can copy an id now (2026-07-22)
+
+**Why this:** the last clear gap on the list. The detail panel showed a container's full id
+only inside a `title` tooltip — you could see it on hover but not select it, and the image
+reference was plain text too. Copying an id, digest or reference is a constant docker chore,
+and there was no way to do it in the app.
+
+**What changed.** A reusable `CopyButton` sits beside the full container id and the image
+reference in the detail panel. It copies the value, then flashes a check for a moment before
+resetting. It is deliberately quiet (§9): muted until hovered, since it repeats down the panel
+and must not compete with the text it serves; the accent — not a status colour — marks the
+acknowledgement, because a copy is an action, not a state. The button's accessible label names
+*what* it copies ("Copy container ID"), never the value, which may be a secret-looking string
+(§8).
+
+**Kept honest against the node-only test setup.** The clipboard call and the "copied" flash
+would need a DOM to test as a hook, so the part with real branches — `writeToClipboard` — is a
+pure function taking the clipboard as a parameter: it refuses empty text, turns a denied or
+absent clipboard into a `false` a click handler can ignore, and never throws. Four tests cover
+those branches; the React flash on top is left to the hook, as the panel's other view details
+are. No DOM test dependency was added — that call stays for owner review.
+
+**Verified:** 489 tests (4 new), typecheck, lint, build all clean. New `common.copy/copied/copyId/copyImage`
+strings in en and de (locale parity green). Renderer-only; no engine, IPC, guard or dependency
+changes.
+
+**Next up**
+
+1. **Copy the same way elsewhere** — image digests on the images page, a volume's mountpoint,
+   a network id. `CopyButton` is ready; each is a one-line drop-in.
+2. **Focus order through a page** — still unmeasured (from iteration 15).
+3. **A DOM test setup** (happy-dom + testing-library) would let the hooks and components be
+   tested directly; it adds dev dependencies and touches the vitest config, so it is an
+   owner-review call, logged here rather than taken.
+
+---
+
 ## Iteration 21 — the detail panel opens ports too (2026-07-22)
 
 **Why this:** iteration 20 made a published port a link in the list row, but the container

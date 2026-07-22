@@ -133,7 +133,11 @@
     }
   },
   "common": {
-    "unknown": "unknown"
+    "unknown": "unknown",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyId": "Copy container ID",
+    "copyImage": "Copy image reference"
   },
   "status": {
     "running": "Running",

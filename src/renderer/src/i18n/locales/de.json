@@ -133,7 +133,11 @@
     }
   },
   "common": {
-    "unknown": "unbekannt"
+    "unknown": "unbekannt",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyId": "Container-ID kopieren",
+    "copyImage": "Image-Referenz kopieren"
   },
   "status": {
     "running": "Läuft",
