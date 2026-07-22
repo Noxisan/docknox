@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and publish (e.g. v0.1.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux
+            script: dist:linux
+          - os: macos-latest
+            name: macOS
+            script: dist:mac
+          - os: windows-latest
+            name: Windows
+            script: dist:win
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # electron-builder shells out to rpmbuild for the .rpm target.
+      - name: Install Linux packaging tools
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Package
+        run: npm run ${{ matrix.script }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Unsigned builds: there is no Apple Developer or Authenticode certificate in
+          # this repository, and CSC_IDENTITY_AUTO_DISCOVERY would otherwise fail the job
+          # by hunting for a keychain identity that does not exist.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Collect artefacts
+        shell: bash
+        run: |
+          mkdir -p upload
+          # Only the installable outputs — not the unpacked app trees or builder metadata.
+          find release -maxdepth 1 -type f \
+            \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \
+            -o -name '*.dmg' -o -name '*.exe' -o -name '*.zip' \) \
+            -exec cp {} upload/ \;
+          ls -la upload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docknox-${{ matrix.name }}
+          path: upload/*
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List what is being published
+        run: ls -la dist
+
+      - name: Generate checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: docknox ${{ inputs.tag || github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: dist/*
