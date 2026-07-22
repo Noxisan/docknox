@@ -43,6 +43,52 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 18 — the other three lists sort like the first one now (2026-07-22)
+
+**Why this:** iteration 17 pulled the container sort into a pure, tested `sort.ts`, but the
+images, volumes and networks pages still each carried their own inline `switch` — the same
+business-logic-in-a-component §10 warns off, tripled, and untested. Reading across the four
+pages to "optimize based on what's there" (the owner's ask) put the fix in plain sight, and
+it turned out to be more than a tidy: two of the three had ordering bugs.
+
+**What changed.** Each page's sort now lives in a pure `features/<area>/sort.ts` —
+`sortImages`, `sortVolumes`, `sortNetworks`, each with its `SortKey` union and a
+`DEFAULT_ASCENDING` map — mirroring the container module. The pages keep only the sort
+*state*; the initial `ascending` is now read from `DEFAULT_ASCENDING` instead of a second
+hand-written literal that had to agree with `toggleSort`. `primaryName` (an image's display
+name) moved into the images module beside the only code that uses it.
+
+**Two ordering bugs the extraction surfaced.**
+
+1. **Images and volumes had no tiebreak on size or created.** Two equally-sized images (or
+   volumes) had an order the engine happened to return, and volume sizes arrive *live* — so
+   a refresh could swap two equal rows for no visible reason, the exact jitter §9 forbids.
+   All columns now break ties by name.
+2. **The network `driver` column flipped its tiebreak with the sort direction.** The name
+   tiebreak sat inside the `* direction`, so sorting drivers descending also reversed the
+   names within each driver. Ties now break by name A→Z regardless of direction, matching
+   the other three lists — a run of `bridge` networks reads the same way whichever way the
+   arrow points.
+
+**Verified:** 473 tests (8 new, covering all three sorts + the stability property),
+typecheck, lint, build all clean. Renderer-only; no engine, IPC, guard or dependency
+changes, and no new user-facing strings.
+
+**Next up**
+
+1. **A shared `useTableSort`** — the four pages now hold an identical `toggleSort` and
+   `sortKey/ascending` pair. One hook parameterised by `DEFAULT_ASCENDING` would remove the
+   last of the duplication; each page would keep only its comparator.
+2. **Copy-to-clipboard for IDs and digests** — there is no way to copy a container id, image
+   digest or mountpoint; they can only be read from a tooltip. A small `CopyButton` in the
+   detail panels would be a genuine, everyday convenience (needs a hook, so weigh it against
+   the node-only test setup).
+3. **Open a published port** — a container's published port could open `http://localhost:<port>`
+   via `shell.openExternal` from the main side. Useful, but a full end-to-end feature.
+4. **Focus order through a page** — still unmeasured (from iteration 15).
+
+---
+
 ## Iteration 17 — the load column sorts, without the list ever twitching (2026-07-22)
 
 **Why this:** the standing top item — the CPU/memory column was the one thing in the

@@ -26,8 +26,8 @@ import { formatRelativeTime } from '@renderer/lib/format'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
 import { useNetworksStore } from '@renderer/store/networks'
+import { DEFAULT_ASCENDING, sortNetworks, type SortKey } from './sort'
 
-type SortKey = 'name' | 'driver' | 'created'
 type NetworkFilter = 'all' | 'custom' | 'unused'
 
 const NETWORK_ACTIONS = new Set(['create', 'destroy', 'connect', 'disconnect'])
@@ -44,7 +44,7 @@ export function NetworksPage(): ReactNode {
   const [filter, setFilter] = useState('')
   const [networkFilter, setNetworkFilter] = useState<NetworkFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('name')
-  const [ascending, setAscending] = useState(true)
+  const [ascending, setAscending] = useState(DEFAULT_ASCENDING.name)
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -105,26 +105,14 @@ export function NetworksPage(): ReactNode {
       )
     })
 
-    const direction = ascending ? 1 : -1
-    return [...filtered].sort((a, b) => {
-      switch (sortKey) {
-        case 'name':
-          return a.name.localeCompare(b.name, locale) * direction
-        case 'driver':
-          return (
-            (a.driver.localeCompare(b.driver, locale) || a.name.localeCompare(b.name)) * direction
-          )
-        case 'created':
-          return (a.createdAtMs - b.createdAtMs) * direction
-      }
-    })
+    return sortNetworks(filtered, { sortKey, ascending, locale })
   }, [items, filter, networkFilter, sortKey, ascending, locale])
 
   const toggleSort = (key: SortKey): void => {
     if (key === sortKey) setAscending((value) => !value)
     else {
       setSortKey(key)
-      setAscending(key !== 'created')
+      setAscending(DEFAULT_ASCENDING[key])
     }
   }
 

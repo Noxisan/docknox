@@ -22,18 +22,13 @@ import { useDangerStore } from '@renderer/store/danger'
 import { useImagesStore } from '@renderer/store/images'
 import { ImageRow } from './ImageRow'
 import { PullDialog } from './PullDialog'
+import { DEFAULT_ASCENDING, sortImages, type SortKey } from './sort'
 
-type SortKey = 'name' | 'size' | 'created'
 type ImageFilter = 'all' | 'unused' | 'dangling'
 
 /** Image events that change the list, plus the container events that change usage counts. */
 const IMAGE_ACTIONS = new Set(['pull', 'delete', 'untag', 'tag', 'import', 'load'])
 const CONTAINER_ACTIONS = new Set(['create', 'destroy'])
-
-function primaryName(image: ImageSummary): string {
-  const first = image.tags[0]
-  return first === undefined ? image.shortId : `${first.repository}:${first.tag}`
-}
 
 export function ImagesPage(): ReactNode {
   const { t, i18n } = useTranslation()
@@ -46,7 +41,7 @@ export function ImagesPage(): ReactNode {
   const [filter, setFilter] = useState('')
   const [imageFilter, setImageFilter] = useState<ImageFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('size')
-  const [ascending, setAscending] = useState(false)
+  const [ascending, setAscending] = useState(DEFAULT_ASCENDING.size)
   const [pullOpen, setPullOpen] = useState(false)
 
   useEffect(() => {
@@ -115,25 +110,14 @@ export function ImagesPage(): ReactNode {
       )
     })
 
-    const direction = ascending ? 1 : -1
-    return [...filtered].sort((a, b) => {
-      switch (sortKey) {
-        case 'name':
-          return primaryName(a).localeCompare(primaryName(b), locale) * direction
-        case 'size':
-          return (a.sizeBytes - b.sizeBytes) * direction
-        case 'created':
-          return (a.createdAtMs - b.createdAtMs) * direction
-      }
-    })
+    return sortImages(filtered, { sortKey, ascending, locale })
   }, [items, filter, imageFilter, sortKey, ascending, locale])
 
   const toggleSort = (key: SortKey): void => {
     if (key === sortKey) setAscending((value) => !value)
     else {
       setSortKey(key)
-      // Sizes and dates are most useful largest/newest first; names read A→Z.
-      setAscending(key === 'name')
+      setAscending(DEFAULT_ASCENDING[key])
     }
   }
 

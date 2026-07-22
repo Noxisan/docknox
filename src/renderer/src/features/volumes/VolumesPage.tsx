@@ -20,8 +20,8 @@ import { formatBytes, formatRelativeTime } from '@renderer/lib/format'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
 import { useVolumesStore } from '@renderer/store/volumes'
+import { DEFAULT_ASCENDING, sortVolumes, type SortKey } from './sort'
 
-type SortKey = 'name' | 'size' | 'created'
 type VolumeFilter = 'all' | 'unused' | 'anonymous'
 
 const VOLUME_ACTIONS = new Set(['create', 'destroy', 'mount', 'unmount'])
@@ -38,7 +38,7 @@ export function VolumesPage(): ReactNode {
   const [filter, setFilter] = useState('')
   const [volumeFilter, setVolumeFilter] = useState<VolumeFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('size')
-  const [ascending, setAscending] = useState(false)
+  const [ascending, setAscending] = useState(DEFAULT_ASCENDING.size)
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -104,24 +104,14 @@ export function VolumesPage(): ReactNode {
       )
     })
 
-    const direction = ascending ? 1 : -1
-    return [...filtered].sort((a, b) => {
-      switch (sortKey) {
-        case 'name':
-          return a.name.localeCompare(b.name, locale) * direction
-        case 'size':
-          return ((a.sizeBytes ?? 0) - (b.sizeBytes ?? 0)) * direction
-        case 'created':
-          return (a.createdAtMs - b.createdAtMs) * direction
-      }
-    })
+    return sortVolumes(filtered, { sortKey, ascending, locale })
   }, [items, filter, volumeFilter, sortKey, ascending, locale])
 
   const toggleSort = (key: SortKey): void => {
     if (key === sortKey) setAscending((value) => !value)
     else {
       setSortKey(key)
-      setAscending(key === 'name')
+      setAscending(DEFAULT_ASCENDING[key])
     }
   }
 
