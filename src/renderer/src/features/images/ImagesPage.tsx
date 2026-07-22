@@ -16,13 +16,14 @@ import {
 import { ICON_SIZE, ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
+import { useTableSort } from '@renderer/hooks/useTableSort'
 import { formatBytes } from '@renderer/lib/format'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
 import { useImagesStore } from '@renderer/store/images'
 import { ImageRow } from './ImageRow'
 import { PullDialog } from './PullDialog'
-import { DEFAULT_ASCENDING, sortImages, type SortKey } from './sort'
+import { DEFAULT_ASCENDING, sortImages } from './sort'
 
 type ImageFilter = 'all' | 'unused' | 'dangling'
 
@@ -40,8 +41,7 @@ export function ImagesPage(): ReactNode {
 
   const [filter, setFilter] = useState('')
   const [imageFilter, setImageFilter] = useState<ImageFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('size')
-  const [ascending, setAscending] = useState(DEFAULT_ASCENDING.size)
+  const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'size')
   const [pullOpen, setPullOpen] = useState(false)
 
   useEffect(() => {
@@ -113,13 +113,6 @@ export function ImagesPage(): ReactNode {
     return sortImages(filtered, { sortKey, ascending, locale })
   }, [items, filter, imageFilter, sortKey, ascending, locale])
 
-  const toggleSort = (key: SortKey): void => {
-    if (key === sortKey) setAscending((value) => !value)
-    else {
-      setSortKey(key)
-      setAscending(DEFAULT_ASCENDING[key])
-    }
-  }
 
   const requestRemove = (image: ImageSummary): void => {
     void (async () => {

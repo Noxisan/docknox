@@ -15,6 +15,7 @@ import {
 } from '@renderer/components/PageToolbar'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
+import { useTableSort } from '@renderer/hooks/useTableSort'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useContainersStore } from '@renderer/store/containers'
 import { useDangerStore } from '@renderer/store/danger'
@@ -25,7 +26,7 @@ import { DetailPanel } from './DetailPanel'
 import { ExecPanel } from './ExecPanel'
 import { StatsPanel } from './StatsPanel'
 import { LogPanel } from './LogPanel'
-import { DEFAULT_ASCENDING, sortContainers, type SortKey } from './sort'
+import { DEFAULT_ASCENDING, sortContainers } from './sort'
 
 type StateFilter = 'all' | 'live' | 'stopped'
 
@@ -65,8 +66,7 @@ export function ContainersPage(): ReactNode {
 
   const [filter, setFilter] = useState('')
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('state')
-  const [ascending, setAscending] = useState(true)
+  const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'state')
   // The compose page opens this panel too, so the target lives in a store rather than here.
   const panelTarget = useContainerPanelStore((s) => s.target)
   const panelView = useContainerPanelStore((s) => s.view)
@@ -166,14 +166,6 @@ export function ContainersPage(): ReactNode {
     () => (logsForId === undefined ? undefined : items.find((c) => c.id === logsForId)),
     [items, logsForId]
   )
-
-  const toggleSort = (key: SortKey): void => {
-    if (key === sortKey) setAscending((value) => !value)
-    else {
-      setSortKey(key)
-      setAscending(DEFAULT_ASCENDING[key])
-    }
-  }
 
   const requestRemove = (container: ContainerSummary): void => {
     void (async () => {

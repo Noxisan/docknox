@@ -22,11 +22,12 @@ import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { ActionButton } from '@renderer/features/containers/ActionButton'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEngineEvents } from '@renderer/hooks/useEngineEvents'
+import { useTableSort } from '@renderer/hooks/useTableSort'
 import { formatRelativeTime } from '@renderer/lib/format'
 import { useConnectionStore } from '@renderer/store/connection'
 import { useDangerStore } from '@renderer/store/danger'
 import { useNetworksStore } from '@renderer/store/networks'
-import { DEFAULT_ASCENDING, sortNetworks, type SortKey } from './sort'
+import { DEFAULT_ASCENDING, sortNetworks } from './sort'
 
 type NetworkFilter = 'all' | 'custom' | 'unused'
 
@@ -43,8 +44,7 @@ export function NetworksPage(): ReactNode {
 
   const [filter, setFilter] = useState('')
   const [networkFilter, setNetworkFilter] = useState<NetworkFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('name')
-  const [ascending, setAscending] = useState(DEFAULT_ASCENDING.name)
+  const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'name')
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -108,13 +108,6 @@ export function NetworksPage(): ReactNode {
     return sortNetworks(filtered, { sortKey, ascending, locale })
   }, [items, filter, networkFilter, sortKey, ascending, locale])
 
-  const toggleSort = (key: SortKey): void => {
-    if (key === sortKey) setAscending((value) => !value)
-    else {
-      setSortKey(key)
-      setAscending(DEFAULT_ASCENDING[key])
-    }
-  }
 
   const requestRemove = (network: NetworkSummary): void => {
     void (async () => {

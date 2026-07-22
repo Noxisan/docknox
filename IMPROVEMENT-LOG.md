@@ -43,6 +43,43 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 19 — one hook holds the sort state every list was copying (2026-07-22)
+
+**Why this:** the top item left by iteration 18. With the comparators extracted, all four
+list pages still held the *same* three lines — `useState` for the key, `useState` for the
+direction, and a byte-identical `toggleSort` — differing only in the initial column. That is
+state logic living in a component, copied four times (§10).
+
+**What changed.** `hooks/useTableSort.ts` now owns it: `useTableSort(DEFAULT_ASCENDING, initialKey)`
+returns `{ sortKey, ascending, toggle }`. The click rule — same column flips direction, a new
+column jumps to its own default — is a pure `nextSort(current, key, defaults)` beside it, so
+the behaviour is tested once (three cases) instead of trusted in four pages. Each page dropped
+its two `useState`s and its `toggleSort` for a single call, and the initial direction is now
+read from the list's `DEFAULT_ASCENDING` rather than a literal that had to be kept in step by
+hand.
+
+**One TypeScript sharp edge worth recording.** The first cut inferred the generic `K` from the
+`initialKey` argument, so `useTableSort(DEFAULT_ASCENDING, 'state')` narrowed the whole hook to
+the single key `'state'` and every other `toggleSort('name')` failed to compile. The fix is
+`NoInfer`: `initialKey: NoInfer<K>` (and the same on `nextSort`'s `current`/`key`) makes `K`
+infer *only* from the `DEFAULT_ASCENDING` record, so it is the full `SortKey` union. Reach for
+`NoInfer` when one argument should define a generic and the others should merely be checked
+against it.
+
+**Verified:** 476 tests (3 new), typecheck, lint, build all clean. Renderer-only; no engine,
+IPC, guard, dependency or string changes. The four lists sort exactly as before — this only
+removes the duplication behind them.
+
+**Next up**
+
+1. **Copy-to-clipboard for IDs, digests and mountpoints** — still the clearest user-facing gap
+   (from iteration 18); weigh the small `CopyButton`/hook against the node-only test setup.
+2. **Open a published port** via `shell.openExternal` from the main side — a full end-to-end
+   feature (service/IPC/view/i18n/tests).
+3. **Focus order through a page** — still unmeasured (from iteration 15).
+
+---
+
 ## Iteration 18 — the other three lists sort like the first one now (2026-07-22)
 
 **Why this:** iteration 17 pulled the container sort into a pure, tested `sort.ts`, but the
