@@ -139,7 +139,9 @@
     "copyId": "Copy container ID",
     "copyImage": "Copy image reference",
     "copyImageId": "Copy image ID",
-    "copyName": "Copy name"
+    "copyName": "Copy name",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "status": {
     "running": "Running",
@@ -495,6 +497,8 @@
       "mounts": "Mounts",
       "environment": "Environment"
     },
+    "rename": "Rename container",
+    "invalidName": "Use letters, digits, dots, dashes and underscores.",
     "fields": {
       "status": "Status",
       "exitCode": "Exit code",
@@ -502,6 +506,7 @@
       "restarts": "Restarts",
       "started": "Started",
       "finished": "Finished",
+      "name": "Name",
       "id": "Container ID",
       "image": "Image",
       "platform": "Platform",

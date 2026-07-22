@@ -149,6 +149,24 @@ describe('destructive request schemas', () => {
       expect(schema.safeParse({ action: { kind: 'remove', id: CONTAINER_ID } }).success).toBe(false)
       expect(schema.safeParse({ action: { kind: 'kill', id: CONTAINER_ID } }).success).toBe(false)
     })
+
+    it('accepts a rename with a valid name', () => {
+      expect(
+        schema.safeParse({ action: { kind: 'rename', id: CONTAINER_ID, name: 'web-1.new' } })
+          .success
+      ).toBe(true)
+    })
+
+    it('rejects a rename whose name breaks the daemon grammar or is missing', () => {
+      const bad = ['', 'a', '-leading-dash', 'has space', 'slash/name', 'x'.repeat(256)]
+      for (const name of bad) {
+        expect(
+          schema.safeParse({ action: { kind: 'rename', id: CONTAINER_ID, name } }).success
+        ).toBe(false)
+      }
+      // The name is required, not optional.
+      expect(schema.safeParse({ action: { kind: 'rename', id: CONTAINER_ID } }).success).toBe(false)
+    })
   })
 
   describe('images:request-prune', () => {

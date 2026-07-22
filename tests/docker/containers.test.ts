@@ -517,3 +517,34 @@ describe('container prune', () => {
     expect(service.proposePrune(handle, [running, paused]).targets).toEqual([])
   })
 })
+
+describe('container rename', () => {
+  it('renames through the engine with the requested name', async () => {
+    const rename = vi.fn(async () => undefined)
+    const service = createContainerService(new DangerGuard())
+
+    const result = await service.act(handleWith({ rename }), {
+      kind: 'rename',
+      id: web.id,
+      name: 'new-name'
+    })
+
+    expect(result.ok).toBe(true)
+    expect(rename).toHaveBeenCalledWith({ name: 'new-name' })
+  })
+
+  it('surfaces an engine conflict as an error result rather than throwing', async () => {
+    const rename = vi.fn(async () => {
+      throw Object.assign(new Error('name already in use'), { statusCode: 409 })
+    })
+    const service = createContainerService(new DangerGuard())
+
+    const result = await service.act(handleWith({ rename }), {
+      kind: 'rename',
+      id: web.id,
+      name: 'taken'
+    })
+
+    expect(result.ok).toBe(false)
+  })
+})

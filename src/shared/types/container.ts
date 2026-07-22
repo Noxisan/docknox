@@ -73,5 +73,13 @@ export type ContainerAction =
   | { readonly kind: 'restart'; readonly id: string }
   | { readonly kind: 'pause'; readonly id: string }
   | { readonly kind: 'unpause'; readonly id: string }
+  | { readonly kind: 'rename'; readonly id: string; readonly name: string }
 
 export type ContainerActionKind = ContainerAction['kind']
+
+/**
+ * Docker's own container-name grammar: an alphanumeric start, then word-ish characters
+ * (letters, digits, `_`, `.`, `-`), at least two characters long. Shared so the IPC schema
+ * and the rename field validate against exactly the same rule the daemon enforces.
+ */
+export const CONTAINER_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/

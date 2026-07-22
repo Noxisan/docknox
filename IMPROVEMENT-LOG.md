@@ -43,6 +43,52 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 25 — rename a container (2026-07-22)
+
+**Why this:** first, the standing item — a focus-order audit — was done and came back clean:
+focus is globally visible in the accent (`:focus-visible`), `prefers-reduced-motion` is
+honoured with a global transition/animation cap, DOM order matches visual order in every row,
+and the only two `tabIndex` uses are correct (a scrollable log region at 0, a programmatic
+target at -1). The hover-reveal copy controls added over the last three iterations are keyboard-
+reachable and reveal on focus. Nothing to fix — recorded so it is not re-audited from scratch.
+
+So this pass took the next real capability gap. §1 lists container **rename**, and it was the
+one lifecycle verb with no implementation. It is also the easy kind: renaming loses no data, so
+it is frictionless by design (§7) — no DangerGuard, no confirm.
+
+**Built end to end.**
+
+- **Shared** — a `rename` variant on `ContainerAction` carrying the new name, and a single
+  `CONTAINER_NAME_PATTERN` (the daemon's own grammar) exported beside it.
+- **IPC** — the `containers:act` schema gains a `rename` case whose name is length-bounded and
+  matched against that pattern, so a bad name is refused at the boundary (§8), never reaching
+  the engine. Six malformed names and a missing name are proven rejected.
+- **Service** — one `case 'rename'` calling `container.rename({ name })`, returning the same
+  typed `Result` as the other actions; an engine conflict (name in use) comes back as an error,
+  not a throw.
+- **View** — an inline rename in the detail panel's identity section: a pencil opens a field
+  seeded with the current name, Enter or the check applies, Escape or the cross abandons. The
+  name is validated live against the shared pattern to gate the confirm and show a hint, and
+  Escape while editing cancels the edit without also closing the panel. On success the panel
+  updates in place and the list refreshes off the `rename` engine event it already listens for.
+- **i18n** — `panel.fields.name`, `panel.rename`, `panel.invalidName`, and reusable
+  `common.confirm`/`common.cancel`, in en and de (parity green).
+
+**Verified:** 493 tests (4 new — service success + conflict, IPC accept + reject), typecheck,
+lint, build all clean. No new dependency. Non-destructive, so it correctly does *not* touch the
+DangerGuard.
+
+**Next up**
+
+1. **Reflect the rename in the panel header** — the identity row updates on success, but the
+   panel's title still shows the name it was opened with until reopened. A small refresh.
+2. **A DOM test setup** (happy-dom + testing-library) — the rename field is the most stateful
+   renderer piece yet tested only at its service/IPC edges; a DOM harness would cover the edit
+   interaction directly. Owner-review call (iterations 22–24).
+3. **Copy in the compose view** — services there still show names/ids with no copy.
+
+---
+
 ## Iteration 24 — copy reaches the last two lists (2026-07-22)
 
 **Why this:** finishing the copy arc. Containers (panel), then images (row) could copy their

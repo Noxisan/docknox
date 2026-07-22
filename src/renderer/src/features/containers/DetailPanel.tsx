@@ -1,7 +1,7 @@
-import { EyeOff, ExternalLink, TriangleAlert } from 'lucide-react'
+import { Check, EyeOff, ExternalLink, Pencil, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContainerDetail, PortMapping } from '@shared/types/container'
+import { CONTAINER_NAME_PATTERN, type ContainerDetail, type PortMapping } from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
 import { CopyButton } from '@renderer/components/CopyButton'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
@@ -41,6 +41,130 @@ function Section({ title, children }: { title: string; children: ReactNode }): R
       </h3>
       {children}
     </section>
+  )
+}
+
+/**
+ * The container name, with inline rename (§1). Renaming loses no data and needs no confirm
+ * (§7) — it is a frictionless edit: pencil to open, Enter or the check to apply, Escape or
+ * the cross to abandon. The name is validated against the daemon's own grammar before the
+ * call, so an invalid name is caught here rather than as an engine error.
+ */
+function RenameField({
+  id,
+  name,
+  onRenamed
+}: {
+  id: string
+  name: string
+  onRenamed: (name: string) => void
+}): ReactNode {
+  const { t } = useTranslation()
+  const describeError = useDockerErrorMessage()
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | undefined>(undefined)
+
+  const valid = CONTAINER_NAME_PATTERN.test(draft)
+  const changed = draft !== name
+
+  const begin = (): void => {
+    setDraft(name)
+    setError(undefined)
+    setEditing(true)
+  }
+  const cancel = (): void => {
+    setEditing(false)
+    setError(undefined)
+  }
+  const commit = async (): Promise<void> => {
+    if (!valid || !changed) {
+      cancel()
+      return
+    }
+    setBusy(true)
+    const result = await window.docknox.containers.act({ kind: 'rename', id, name: draft })
+    setBusy(false)
+    if (result.ok) {
+      onRenamed(draft)
+      setEditing(false)
+    } else {
+      setError(describeError(result.error))
+    }
+  }
+
+  if (!editing) {
+    return (
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <span className="dk-mono truncate">{name}</span>
+        <button
+          type="button"
+          title={t('panel.rename')}
+          aria-label={t('panel.rename')}
+          onClick={begin}
+          className="shrink-0 rounded p-0.5 text-text-muted transition-colors hover:text-text-primary"
+        >
+          <Pencil size={13} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        </button>
+      </span>
+    )
+  }
+
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="flex items-center gap-1">
+        <input
+          // Opening edit mode is itself the focus request — the field appears only on an
+          // explicit click, so placing the cursor in it is expected, not a hijack.
+          autoFocus
+          value={draft}
+          disabled={busy}
+          aria-label={t('panel.rename')}
+          aria-invalid={!valid}
+          onChange={(event) => {
+            setDraft(event.target.value)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              void commit()
+            } else if (event.key === 'Escape') {
+              // Escape cancels the edit; it must not also close the whole panel.
+              event.stopPropagation()
+              cancel()
+            }
+          }}
+          className="dk-mono min-w-0 flex-1 rounded border border-border-subtle bg-surface-base px-1.5 py-0.5 text-[12px] text-text-primary"
+        />
+        <button
+          type="button"
+          title={t('common.confirm')}
+          aria-label={t('common.confirm')}
+          disabled={busy || !valid || !changed}
+          onClick={() => {
+            void commit()
+          }}
+          className="shrink-0 rounded p-0.5 text-accent transition-colors hover:text-accent-strong disabled:text-text-muted disabled:opacity-50"
+        >
+          <Check size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          title={t('common.cancel')}
+          aria-label={t('common.cancel')}
+          disabled={busy}
+          onClick={cancel}
+          className="shrink-0 rounded p-0.5 text-text-muted transition-colors hover:text-text-primary"
+        >
+          <X size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        </button>
+      </span>
+      {!valid && draft.length > 0 ? (
+        <span className="text-[11px] text-status-error">{t('panel.invalidName')}</span>
+      ) : null}
+      {error !== undefined ? <span className="text-[11px] text-status-error">{error}</span> : null}
+    </span>
   )
 }
 
@@ -194,6 +318,15 @@ export function DetailPanel({
 
             <Section title={t('panel.sections.identity')}>
               <dl>
+                <Row label={t('panel.fields.name')}>
+                  <RenameField
+                    id={detail.id}
+                    name={detail.name}
+                    onRenamed={(name) => {
+                      setDetail((current) => (current === undefined ? current : { ...current, name }))
+                    }}
+                  />
+                </Row>
                 <Row label={t('panel.fields.id')}>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="dk-mono" title={detail.id}>

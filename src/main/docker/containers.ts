@@ -387,6 +387,9 @@ export function createContainerService(guard: DangerGuard) {
         case 'unpause':
           await container.unpause()
           break
+        case 'rename':
+          await container.rename({ name: action.name })
+          break
       }
       return ok(undefined)
     } catch (cause) {

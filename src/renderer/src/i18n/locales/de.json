@@ -139,7 +139,9 @@
     "copyId": "Container-ID kopieren",
     "copyImage": "Image-Referenz kopieren",
     "copyImageId": "Image-ID kopieren",
-    "copyName": "Name kopieren"
+    "copyName": "Name kopieren",
+    "confirm": "Bestätigen",
+    "cancel": "Abbrechen"
   },
   "status": {
     "running": "Läuft",
@@ -495,6 +497,8 @@
       "mounts": "Mounts",
       "environment": "Umgebung"
     },
+    "rename": "Container umbenennen",
+    "invalidName": "Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche verwenden.",
     "fields": {
       "status": "Status",
       "exitCode": "Exit-Code",
@@ -502,6 +506,7 @@
       "restarts": "Neustarts",
       "started": "Gestartet",
       "finished": "Beendet",
+      "name": "Name",
       "id": "Container-ID",
       "image": "Image",
       "platform": "Plattform",

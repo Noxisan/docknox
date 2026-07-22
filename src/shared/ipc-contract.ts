@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CONTAINER_NAME_PATTERN } from './types/container'
 import type { IpcChannel } from './ipc-channels'
 
 export * from './ipc-channels'
@@ -24,7 +25,13 @@ const containerActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('stop'), id: idSchema }),
   z.strictObject({ kind: z.literal('restart'), id: idSchema }),
   z.strictObject({ kind: z.literal('pause'), id: idSchema }),
-  z.strictObject({ kind: z.literal('unpause'), id: idSchema })
+  z.strictObject({ kind: z.literal('unpause'), id: idSchema }),
+  z.strictObject({
+    kind: z.literal('rename'),
+    id: idSchema,
+    // The daemon's own name grammar (§8): reject anything it would, before it leaves here.
+    name: z.string().min(2).max(255).regex(CONTAINER_NAME_PATTERN)
+  })
 ])
 
 const streamRequestSchema = z.discriminatedUnion('kind', [
