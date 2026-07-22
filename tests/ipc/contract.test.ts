@@ -188,6 +188,22 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('images:tag', () => {
+    const schema = ipcRequestSchemas['images:tag']
+
+    it('accepts an image id and a reference', () => {
+      expect(schema.safeParse({ imageId: 'sha256:abc', reference: 'myapp:1.0' }).success).toBe(true)
+    })
+
+    it('rejects a missing field, whitespace in the reference, or extra keys', () => {
+      expect(schema.safeParse({ imageId: 'sha256:abc' }).success).toBe(false)
+      expect(schema.safeParse({ imageId: 'sha256:abc', reference: 'my app' }).success).toBe(false)
+      expect(
+        schema.safeParse({ imageId: 'sha256:abc', reference: 'myapp', force: true }).success
+      ).toBe(false)
+    })
+  })
+
   describe('networks:connect / networks:disconnect', () => {
     for (const channel of ['networks:connect', 'networks:disconnect'] as const) {
       const schema = ipcRequestSchemas[channel]

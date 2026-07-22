@@ -382,3 +382,68 @@ describe('image list', () => {
     if (!result.ok) expect(result.error.category).toBe('connection')
   })
 })
+
+describe('image tag', () => {
+  function tagHandle(): {
+    handle: EngineHandle
+    tagged: { id: string; opts: { repo?: string; tag?: string } }[]
+  } {
+    const tagged: { id: string; opts: { repo?: string; tag?: string } }[] = []
+    const handle = {
+      client: {
+        getImage: (id: string) => ({
+          tag: async (opts: { repo?: string; tag?: string }) => {
+            tagged.push({ id, opts })
+          }
+        })
+      }
+    } as unknown as EngineHandle
+    return { handle, tagged }
+  }
+
+  it('tags the image, splitting the reference into repo and tag', async () => {
+    const service = createImageService(new DangerGuard())
+    const { handle, tagged } = tagHandle()
+
+    const result = await service.tag(handle, { imageId: 'sha256:abc', reference: 'myapp:1.0' })
+
+    expect(result.ok).toBe(true)
+    expect(tagged).toEqual([{ id: 'sha256:abc', opts: { repo: 'myapp', tag: '1.0' } }])
+  })
+
+  it('defaults a bare repository to :latest', async () => {
+    const service = createImageService(new DangerGuard())
+    const { handle, tagged } = tagHandle()
+
+    await service.tag(handle, { imageId: 'sha256:abc', reference: 'myapp' })
+
+    expect(tagged).toEqual([{ id: 'sha256:abc', opts: { repo: 'myapp', tag: 'latest' } }])
+  })
+
+  it('rejects an unparseable reference without calling the engine', async () => {
+    const service = createImageService(new DangerGuard())
+    const { handle, tagged } = tagHandle()
+
+    const result = await service.tag(handle, { imageId: 'sha256:abc', reference: 'myapp:' })
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error.kind).toBe('invalid-request')
+    expect(tagged).toEqual([])
+  })
+
+  it('surfaces an engine failure as an error result rather than throwing', async () => {
+    const service = createImageService(new DangerGuard())
+    const handle = {
+      client: {
+        getImage: () => ({
+          tag: async () => {
+            throw Object.assign(new Error('no such image'), { statusCode: 404 })
+          }
+        })
+      }
+    } as unknown as EngineHandle
+
+    const result = await service.tag(handle, { imageId: 'ghost', reference: 'myapp:1.0' })
+    expect(result.ok).toBe(false)
+  })
+})

@@ -23,6 +23,7 @@ import { useDangerStore } from '@renderer/store/danger'
 import { useImagesStore } from '@renderer/store/images'
 import { ImageRow } from './ImageRow'
 import { PullDialog } from './PullDialog'
+import { TagImageDialog } from './TagImageDialog'
 import { DEFAULT_ASCENDING, sortImages } from './sort'
 
 type ImageFilter = 'all' | 'unused' | 'dangling'
@@ -43,6 +44,7 @@ export function ImagesPage(): ReactNode {
   const [imageFilter, setImageFilter] = useState<ImageFilter>('all')
   const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'size')
   const [pullOpen, setPullOpen] = useState(false)
+  const [tagTarget, setTagTarget] = useState<ImageSummary | undefined>(undefined)
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -246,7 +248,13 @@ export function ImagesPage(): ReactNode {
             }
           >
             {visible.map((image) => (
-              <ImageRow key={image.id} image={image} locale={locale} onRemove={requestRemove} />
+              <ImageRow
+                key={image.id}
+                image={image}
+                locale={locale}
+                onTag={setTagTarget}
+                onRemove={requestRemove}
+              />
             ))}
           </DataTable>
         )}
@@ -258,6 +266,16 @@ export function ImagesPage(): ReactNode {
           setPullOpen(false)
         }}
         onPulled={() => {
+          void load()
+        }}
+      />
+
+      <TagImageDialog
+        image={tagTarget}
+        onClose={() => {
+          setTagTarget(undefined)
+        }}
+        onTagged={() => {
           void load()
         }}
       />

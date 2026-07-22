@@ -237,8 +237,17 @@
       "done": "Pulled successfully.",
       "finish": "Done"
     },
+    "tag": {
+      "title": "Tag image",
+      "subtitle": "Add another name for {{name}}.",
+      "reference": "New reference",
+      "referenceHint": "repository:tag — for example myapp:1.0",
+      "submit": "Add tag",
+      "tagging": "Tagging…"
+    },
     "actions": {
-      "remove": "Remove"
+      "remove": "Remove",
+      "tag": "Add a tag"
     },
     "emptyTitle": "No images yet",
     "emptyBody": "This engine has no images. Pull one, or build from a Dockerfile, and it will appear here.",

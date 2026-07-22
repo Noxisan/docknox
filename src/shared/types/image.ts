@@ -40,3 +40,13 @@ export interface ImageSummary {
 
 /** What a prune should sweep. Both modes enumerate their targets before running (§7). */
 export type ImagePruneScope = 'dangling' | 'unused'
+
+/**
+ * A request to add a tag to an existing image. `reference` is a full `repo:tag` (or bare
+ * `repo`, which the engine reads as `:latest`); the target image is named by id, so tagging
+ * never depends on which of its existing references the UI happened to show.
+ */
+export interface ImageTagRequest {
+  readonly imageId: string
+  readonly reference: string
+}

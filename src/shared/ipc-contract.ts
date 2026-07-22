@@ -22,6 +22,13 @@ const idSchema = z.string().min(1).max(256)
  */
 const idListSchema = z.array(idSchema).min(1).max(500)
 
+/** An image reference is a registry path, not a shell string: no whitespace, bounded length. */
+const imageReferenceSchema = z
+  .string()
+  .min(1)
+  .max(255)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/)
+
 const containerActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('start'), id: idSchema }),
   z.strictObject({ kind: z.literal('stop'), id: idSchema }),
@@ -146,13 +153,8 @@ export const ipcRequestSchemas = {
 
   'images:list': z.void(),
   // A reference is a registry path, not a shell string: no whitespace, bounded length.
-  'images:pull': z.strictObject({
-    reference: z
-      .string()
-      .min(1)
-      .max(255)
-      .regex(/^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/)
-  }),
+  'images:pull': z.strictObject({ reference: imageReferenceSchema }),
+  'images:tag': z.strictObject({ imageId: idSchema, reference: imageReferenceSchema }),
   'images:request-remove': z.strictObject({ ids: idListSchema, force: z.boolean() }),
   // The scope names a policy, not a set of ids: the renderer cannot hand the engine an
   // arbitrary deletion list under the cover of a prune.

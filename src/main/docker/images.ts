@@ -1,10 +1,10 @@
-import type { ImagePruneScope, ImageSummary, ImageTag } from '@shared/types/image'
+import type { ImagePruneScope, ImageSummary, ImageTag, ImageTagRequest } from '@shared/types/image'
 import type { DangerPlan, DangerTarget } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
 import { err, ok, type Result } from '@shared/types/result'
 import type { EngineHandle } from './connection'
 import type { RawContainer } from './containers'
-import { toDockerError } from './errors'
+import { operationError, toDockerError } from './errors'
 import { normalizeReference, pullImage, type PullProgressSink } from './pull'
 import type { DangerGuard } from './guard/danger-guard'
 
@@ -270,7 +270,28 @@ export function createImageService(guard: DangerGuard) {
     return pullImage(handle, reference, onProgress)
   }
 
-  return { list, pull, proposeRemove, proposePrune }
+  /**
+   * Adds a tag to an existing image. The target is named by id, so the new reference is a
+   * second name for the same image — nothing is copied or removed (§7), so no guard. A
+   * reference that passes the transport's grammar but is not a usable `repo:tag` (e.g. a
+   * trailing colon) is rejected here rather than handed to the engine half-formed.
+   */
+  async function tag(
+    handle: EngineHandle,
+    request: ImageTagRequest
+  ): Promise<Result<void, DockerError>> {
+    const parsed = parseImageRef(request.reference)
+    if (parsed === undefined) return err(operationError('invalid-request'))
+
+    try {
+      await handle.client.getImage(request.imageId).tag({ repo: parsed.repository, tag: parsed.tag })
+      return ok(undefined)
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
+  return { list, pull, tag, proposeRemove, proposePrune }
 }
 
 export type ImageService = ReturnType<typeof createImageService>

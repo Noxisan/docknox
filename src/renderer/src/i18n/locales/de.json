@@ -237,8 +237,17 @@
       "done": "Erfolgreich geholt.",
       "finish": "Fertig"
     },
+    "tag": {
+      "title": "Image taggen",
+      "subtitle": "Einen weiteren Namen für {{name}} vergeben.",
+      "reference": "Neue Referenz",
+      "referenceHint": "repository:tag — zum Beispiel myapp:1.0",
+      "submit": "Tag hinzufügen",
+      "tagging": "Wird getaggt…"
+    },
     "actions": {
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "tag": "Tag hinzufügen"
     },
     "emptyTitle": "Noch keine Images",
     "emptyBody": "Diese Engine hat keine Images. Hole eines per Pull oder baue eines aus einem Dockerfile, dann erscheint es hier.",

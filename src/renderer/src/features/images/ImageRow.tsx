@@ -1,4 +1,4 @@
-import { Container as ContainerIcon, Trash2 } from 'lucide-react'
+import { Container as ContainerIcon, Tag, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImageSummary } from '@shared/types/image'
@@ -13,10 +13,12 @@ const TAGS_SHOWN = 2
 export function ImageRow({
   image,
   locale,
+  onTag,
   onRemove
 }: {
   image: ImageSummary
   locale: string
+  onTag: (image: ImageSummary) => void
   onRemove: (image: ImageSummary) => void
 }): ReactNode {
   const { t } = useTranslation()
@@ -94,7 +96,15 @@ export function ImageRow({
       <td className="whitespace-nowrap py-2 pe-3 text-[11px] text-text-muted">{created ?? '—'}</td>
 
       <td className="py-2 pe-3">
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-end gap-0.5">
+          <ActionButton
+            icon={Tag}
+            tone="inspect"
+            label={t('images.actions.tag')}
+            onClick={() => {
+              onTag(image)
+            }}
+          />
           <ActionButton
             icon={Trash2}
             tone="destructive"

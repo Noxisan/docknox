@@ -109,3 +109,13 @@ export function connectionError(kind: DockerErrorKind, detail?: string): DockerE
     ...(detail !== undefined ? { detail } : {})
   }
 }
+
+/** An operation-level error the service raises itself, without a round trip to the engine. */
+export function operationError(kind: DockerErrorKind, detail?: string): DockerError {
+  return {
+    category: 'operation',
+    kind,
+    messageKey: MESSAGE_KEYS[kind],
+    ...(detail !== undefined ? { detail } : {})
+  }
+}

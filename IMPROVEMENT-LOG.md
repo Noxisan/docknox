@@ -43,6 +43,41 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 29 — tag an image (2026-07-22)
+
+**Why this:** an image verb from §1 with no implementation, and the natural companion to pull —
+you pull `postgres:16`, then you want it under `db:current` to push or to pin. Non-destructive:
+a tag is a second name for the same image, nothing copied or removed, so no guard.
+
+**One reuse worth noting.** The image-reference grammar the pull channel validated inline was
+lifted into a shared `imageReferenceSchema` and now backs both pull and tag — one definition of
+what a reference may look like, rather than two that could drift. The service reuses the existing
+`parseImageRef` to split `repo:tag`, and a new `operationError` helper lets it reject a reference
+that passes the transport grammar but is not a usable `repo:tag` (a trailing colon, say) *before*
+the engine is touched — surfaced with the existing `invalid-request` message, so no new error
+string.
+
+**The shape.** An `ImageTagRequest` in shared, an `images:tag` channel validated as
+`{imageId, reference}`, a service `tag()` over `getImage(id).tag({repo, tag})`, the preload method
+and handler, a Tag action on each image row, and a dialog that names the image it is tagging and
+validates the reference live. i18n `images.tag.*` plus `images.actions.tag`, en + de. The target
+is fixed by id, so tagging never depends on which of an image's existing names the row showed.
+
+**Verified:** 514 tests (6 new — tag splits the reference, defaults a bare repo to `:latest`,
+rejects an unparseable reference without calling the engine, and reports a conflict; IPC accept +
+reject), typecheck, lint, build all clean. No new dependency.
+
+**Next up**
+
+1. **A DOM test setup** (happy-dom + testing-library) — five dialogs and two inline edits now,
+   all tested only at their service/IPC edges. The clearest remaining coverage gap; still an
+   owner-review call (new dev dependencies + vitest config), logged not taken.
+2. **Reflect a rename in the panel header** — small, still open from iteration 25.
+3. **Image history** — the last read-only §1 image verb without a view; needs a service call and
+   a panel, larger than tag.
+
+---
+
 ## Iteration 28 — connect and disconnect containers on a network (2026-07-22)
 
 **Why this:** the last network verb from §1, and the first that is neither a pure create nor a
