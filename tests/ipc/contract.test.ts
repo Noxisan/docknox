@@ -204,6 +204,20 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('images:history', () => {
+    const schema = ipcRequestSchemas['images:history']
+
+    it('accepts an image id', () => {
+      expect(schema.safeParse({ imageId: 'sha256:abc' }).success).toBe(true)
+    })
+
+    it('rejects an empty id, a missing id, or extra keys', () => {
+      expect(schema.safeParse({ imageId: '' }).success).toBe(false)
+      expect(schema.safeParse({}).success).toBe(false)
+      expect(schema.safeParse({ imageId: 'sha256:abc', depth: 5 }).success).toBe(false)
+    })
+  })
+
   describe('networks:connect / networks:disconnect', () => {
     for (const channel of ['networks:connect', 'networks:disconnect'] as const) {
       const schema = ipcRequestSchemas[channel]

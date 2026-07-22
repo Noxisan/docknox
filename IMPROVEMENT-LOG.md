@@ -43,6 +43,47 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 30 — an image's build history (2026-07-22)
+
+**Why this:** the last read-only image verb from §1, and the one that answers "why is this
+image 900 MB?" — `docker history` shows the layers and what each cost. Images had no detail
+view at all, so this is also their first. Read-only, so it opens straight into a list with no
+actions and no guard.
+
+**Map, don't leak — including the command (§6).** The engine records each layer's literal
+builder step, which for a Dockerfile is wrapped in shell noise: `/bin/sh -c #(nop)  CMD [...]`
+is really just `CMD [...]`, and `/bin/sh -c apt-get update` is a `RUN`. A pure
+`cleanHistoryCommand` unwraps both so a layer reads like the Dockerfile line that produced it;
+the view model is display-ready and the renderer never sees the raw form. A metadata-only layer
+(zero filesystem bytes) is mapped through the same shape and dimmed in the list, so the layers
+that actually cost space stand out.
+
+**The shape.** An `ImageHistoryLayer` and `RawHistoryLayer` in the service, an `images:history`
+channel taking `{imageId}` and returning the mapped layers, a `history()` service method over
+`getImage(id).history()`, the preload method and handler, a `History` row action, and a
+scrollable dialog listing layers newest-first with size, command and age. i18n `images.history.*`
+plus `images.actions.history`, en + de.
+
+**Verified:** 522 tests (8 new — `cleanHistoryCommand` for both wrappers and a clean command,
+`mapHistoryLayer` unit conversion and defaults, the service maps newest-first and reports a
+failure, and the IPC schema accepts/rejects), typecheck, lint, build all clean. No new
+dependency.
+
+With this the image verbs from §1 that don't need a registry push or a build context — list,
+pull, tag, history, remove, prune — are all in. Push and build remain (both need credentials or
+a streamed context; larger, and worth their own passes).
+
+**Next up**
+
+1. **A DOM test setup** (happy-dom + testing-library) — six dialogs and two inline edits now,
+   covered only at their service/IPC edges. Still the clearest gap; still an owner-review call
+   (dev dependencies + vitest config), logged not taken.
+2. **Reflect a rename in the panel header** — small, still open from iteration 25.
+3. **Volume / network inspect** — the remaining read-only §1 verbs; a details view for the two
+   resources that still have none.
+
+---
+
 ## Iteration 29 — tag an image (2026-07-22)
 
 **Why this:** an image verb from §1 with no implementation, and the natural companion to pull —

@@ -1,4 +1,4 @@
-import { Container as ContainerIcon, Tag, Trash2 } from 'lucide-react'
+import { Container as ContainerIcon, History, Tag, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImageSummary } from '@shared/types/image'
@@ -14,11 +14,13 @@ export function ImageRow({
   image,
   locale,
   onTag,
+  onHistory,
   onRemove
 }: {
   image: ImageSummary
   locale: string
   onTag: (image: ImageSummary) => void
+  onHistory: (image: ImageSummary) => void
   onRemove: (image: ImageSummary) => void
 }): ReactNode {
   const { t } = useTranslation()
@@ -97,6 +99,14 @@ export function ImageRow({
 
       <td className="py-2 pe-3">
         <div className="flex items-center justify-end gap-0.5">
+          <ActionButton
+            icon={History}
+            tone="inspect"
+            label={t('images.actions.history')}
+            onClick={() => {
+              onHistory(image)
+            }}
+          />
           <ActionButton
             icon={Tag}
             tone="inspect"

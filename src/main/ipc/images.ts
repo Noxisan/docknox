@@ -59,6 +59,10 @@ export function registerImageHandlers(manager: ConnectionManager, service: Image
     withHandle(manager, (h) => service.tag(h, { imageId, reference }))
   )
 
+  registerHandler(IPC_CHANNELS.IMAGES_HISTORY, ({ imageId }) =>
+    withHandle(manager, (h) => service.history(h, imageId))
+  )
+
   registerHandler(IPC_CHANNELS.IMAGES_REQUEST_REMOVE, ({ ids, force }) =>
     planFrom(manager, service, (handle, known) =>
       service.proposeRemove(handle, { ids, force }, known)

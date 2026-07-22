@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  cleanHistoryCommand,
   countImageUsage,
   createImageService,
   displayName,
+  mapHistoryLayer,
   mapImage,
   parseImageRef,
   type RawImage
@@ -444,6 +446,83 @@ describe('image tag', () => {
     } as unknown as EngineHandle
 
     const result = await service.tag(handle, { imageId: 'ghost', reference: 'myapp:1.0' })
+    expect(result.ok).toBe(false)
+  })
+})
+
+describe('cleanHistoryCommand', () => {
+  it('unwraps a metadata (#(nop)) instruction to the instruction itself', () => {
+    expect(cleanHistoryCommand('/bin/sh -c #(nop)  CMD ["nginx" "-g" "daemon off;"]')).toBe(
+      'CMD ["nginx" "-g" "daemon off;"]'
+    )
+  })
+
+  it('turns a shell build step into a RUN', () => {
+    expect(cleanHistoryCommand('/bin/sh -c apt-get update && apt-get install -y curl')).toBe(
+      'RUN apt-get update && apt-get install -y curl'
+    )
+  })
+
+  it('leaves an already-clean command alone', () => {
+    expect(cleanHistoryCommand('COPY dir:abc in /app ')).toBe('COPY dir:abc in /app')
+  })
+})
+
+describe('mapHistoryLayer', () => {
+  it('maps seconds to milliseconds and defaults missing fields', () => {
+    expect(mapHistoryLayer({ Created: 1_700_000_000, CreatedBy: '/bin/sh -c true', Size: 42 })).toEqual(
+      {
+        createdAtMs: 1_700_000_000_000,
+        createdBy: 'RUN true',
+        sizeBytes: 42,
+        comment: ''
+      }
+    )
+    expect(mapHistoryLayer({})).toEqual({
+      createdAtMs: 0,
+      createdBy: '',
+      sizeBytes: 0,
+      comment: ''
+    })
+  })
+})
+
+describe('image history', () => {
+  it('maps the engine history newest-first through the layer mapper', async () => {
+    const handle = {
+      client: {
+        getImage: () => ({
+          history: async () => [
+            { Created: 1_700_000_100, CreatedBy: '/bin/sh -c #(nop)  CMD ["run"]', Size: 0 },
+            { Created: 1_700_000_000, CreatedBy: '/bin/sh -c apt-get update', Size: 1024 }
+          ]
+        })
+      }
+    } as unknown as EngineHandle
+
+    const service = createImageService(new DangerGuard())
+    const result = await service.history(handle, 'sha256:abc')
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.map((l) => l.createdBy)).toEqual(['CMD ["run"]', 'RUN apt-get update'])
+      expect(result.value.map((l) => l.sizeBytes)).toEqual([0, 1024])
+    }
+  })
+
+  it('surfaces a failure as an error result rather than throwing', async () => {
+    const handle = {
+      client: {
+        getImage: () => ({
+          history: async () => {
+            throw Object.assign(new Error('no such image'), { statusCode: 404 })
+          }
+        })
+      }
+    } as unknown as EngineHandle
+
+    const service = createImageService(new DangerGuard())
+    const result = await service.history(handle, 'ghost')
     expect(result.ok).toBe(false)
   })
 })

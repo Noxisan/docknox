@@ -50,3 +50,15 @@ export interface ImageTagRequest {
   readonly imageId: string
   readonly reference: string
 }
+
+/**
+ * One layer in an image's build history (`docker history`). Newest first, as the engine
+ * returns them. `createdBy` is the cleaned build instruction; `sizeBytes` of 0 marks a
+ * metadata-only layer (ENV, CMD, LABEL) that adds no filesystem weight.
+ */
+export interface ImageHistoryLayer {
+  readonly createdAtMs: number
+  readonly createdBy: string
+  readonly sizeBytes: number
+  readonly comment: string
+}

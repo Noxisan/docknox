@@ -1,5 +1,10 @@
 import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
-import type { ImagePruneScope, ImageSummary, ImageTagRequest } from './types/image'
+import type {
+  ImageHistoryLayer,
+  ImagePruneScope,
+  ImageSummary,
+  ImageTagRequest
+} from './types/image'
 import type { HubImage } from './types/hub'
 import type { VolumeCreateRequest, VolumePruneScope, VolumeSummary } from './types/volume'
 import type {
@@ -49,6 +54,7 @@ export const IPC_CHANNELS = {
   /** Reaches a registry, so it only ever runs on an explicit reference (§7, §8). */
   IMAGES_PULL: 'images:pull',
   IMAGES_TAG: 'images:tag',
+  IMAGES_HISTORY: 'images:history',
   IMAGES_REQUEST_REMOVE: 'images:request-remove',
   IMAGES_REQUEST_PRUNE: 'images:request-prune',
 
@@ -142,6 +148,7 @@ export interface IpcResponseMap {
   'images:list': Result<readonly ImageSummary[], DockerError>
   'images:pull': Result<void, DockerError>
   'images:tag': Result<void, DockerError>
+  'images:history': Result<readonly ImageHistoryLayer[], DockerError>
   'images:request-remove': Result<DangerPlan, DockerError>
   'images:request-prune': Result<DangerPlan, DockerError>
 
@@ -224,6 +231,8 @@ export interface DocknoxApi {
     pull(reference: string): Promise<Result<void, DockerError>>
     /** Adds a tag to an existing image. Non-destructive, so no guard. */
     tag(input: ImageTagRequest): Promise<Result<void, DockerError>>
+    /** The image's build history, newest layer first. Read-only. */
+    history(input: { imageId: string }): Promise<Result<readonly ImageHistoryLayer[], DockerError>>
     /** Layer progress (0–1) for the running pull; returns an unsubscribe function. */
     onPullProgress(listener: (progress: { reference: string; ratio: number }) => void): () => void
     /** Asks for permission to remove; nothing is deleted until the plan is confirmed (§7). */

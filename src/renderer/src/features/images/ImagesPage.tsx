@@ -24,6 +24,7 @@ import { useImagesStore } from '@renderer/store/images'
 import { ImageRow } from './ImageRow'
 import { PullDialog } from './PullDialog'
 import { TagImageDialog } from './TagImageDialog'
+import { ImageHistoryDialog } from './ImageHistoryDialog'
 import { DEFAULT_ASCENDING, sortImages } from './sort'
 
 type ImageFilter = 'all' | 'unused' | 'dangling'
@@ -45,6 +46,7 @@ export function ImagesPage(): ReactNode {
   const { sortKey, ascending, toggle: toggleSort } = useTableSort(DEFAULT_ASCENDING, 'size')
   const [pullOpen, setPullOpen] = useState(false)
   const [tagTarget, setTagTarget] = useState<ImageSummary | undefined>(undefined)
+  const [historyTarget, setHistoryTarget] = useState<ImageSummary | undefined>(undefined)
 
   useEffect(() => {
     if (connectionStatus === 'connected') {
@@ -253,6 +255,7 @@ export function ImagesPage(): ReactNode {
                 image={image}
                 locale={locale}
                 onTag={setTagTarget}
+                onHistory={setHistoryTarget}
                 onRemove={requestRemove}
               />
             ))}
@@ -277,6 +280,13 @@ export function ImagesPage(): ReactNode {
         }}
         onTagged={() => {
           void load()
+        }}
+      />
+
+      <ImageHistoryDialog
+        image={historyTarget}
+        onClose={() => {
+          setHistoryTarget(undefined)
         }}
       />
     </div>

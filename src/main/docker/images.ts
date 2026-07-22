@@ -1,4 +1,10 @@
-import type { ImagePruneScope, ImageSummary, ImageTag, ImageTagRequest } from '@shared/types/image'
+import type {
+  ImageHistoryLayer,
+  ImagePruneScope,
+  ImageSummary,
+  ImageTag,
+  ImageTagRequest
+} from '@shared/types/image'
 import type { DangerPlan, DangerTarget } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
 import { err, ok, type Result } from '@shared/types/result'
@@ -130,6 +136,39 @@ function describeTarget(image: ImageSummary): DangerTarget {
     detail: image.shortId,
     // Data is only truly lost when the bytes exist nowhere else.
     destroysData: !image.recoverable
+  }
+}
+
+/** One raw entry from the engine's image-history response. */
+export interface RawHistoryLayer {
+  Created?: number
+  CreatedBy?: string
+  Size?: number
+  Comment?: string
+}
+
+/**
+ * Makes a build-history command readable. The engine records the literal builder step, which
+ * for a Dockerfile is wrapped in shell noise: `/bin/sh -c #(nop)  CMD ["nginx"]` is really just
+ * `CMD ["nginx"]`, and `/bin/sh -c apt-get update` is a `RUN`. Strip the wrapper so the layer
+ * reads like the line that produced it.
+ */
+export function cleanHistoryCommand(createdBy: string): string {
+  const nop = createdBy.match(/^\/bin\/sh -c #\(nop\)\s+(.*)$/)
+  if (nop?.[1] !== undefined) return nop[1].trim()
+
+  const run = createdBy.match(/^\/bin\/sh -c\s+(.*)$/)
+  if (run?.[1] !== undefined) return `RUN ${run[1].trim()}`
+
+  return createdBy.trim()
+}
+
+export function mapHistoryLayer(raw: RawHistoryLayer): ImageHistoryLayer {
+  return {
+    createdAtMs: typeof raw.Created === 'number' && raw.Created > 0 ? raw.Created * 1000 : 0,
+    createdBy: cleanHistoryCommand(raw.CreatedBy ?? ''),
+    sizeBytes: typeof raw.Size === 'number' && raw.Size >= 0 ? raw.Size : 0,
+    comment: raw.Comment ?? ''
   }
 }
 
@@ -291,7 +330,20 @@ export function createImageService(guard: DangerGuard) {
     }
   }
 
-  return { list, pull, tag, proposeRemove, proposePrune }
+  /** The image's build history, newest layer first. Read-only, so no guard. */
+  async function history(
+    handle: EngineHandle,
+    imageId: string
+  ): Promise<Result<ImageHistoryLayer[], DockerError>> {
+    try {
+      const raw = (await handle.client.getImage(imageId).history()) as RawHistoryLayer[]
+      return ok(raw.map(mapHistoryLayer))
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
+  return { list, pull, tag, history, proposeRemove, proposePrune }
 }
 
 export type ImageService = ReturnType<typeof createImageService>
