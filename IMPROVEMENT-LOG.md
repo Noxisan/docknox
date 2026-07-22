@@ -43,6 +43,38 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 21 — the detail panel opens ports too (2026-07-22)
+
+**Why this:** iteration 20 made a published port a link in the list row, but the container
+detail panel still rendered the same ports as plain chips. A feature that works in one place
+and not the obvious next one reads as unfinished — and the pure `portOpenUrl` was already
+sitting there ready to reuse.
+
+**What changed.** The panel's identity-section ports now use a `PortTag` that opens a
+published http port in the browser, exactly like the row: the accent chip gains the
+external-link glyph and the same accessible "open {{address}}" label, and non-openable ports
+(internal, udp/sctp) stay plain text. The panel reads the engine transport straight from the
+connection store rather than taking a new prop — it already fetches its own detail, so it owns
+its own dependencies — and resolves the URL with the same §7-aware `portOpenUrl`. The open path
+is the §8 `window.open` handler again; still no new IPC.
+
+**No new tests, and that is the point.** The reachability logic was pinned down in iteration
+20; this pass only reuses it on a second surface, so the honest change is UI wiring. Test count
+holds at 485, all green, and the two port surfaces now behave identically.
+
+**Verified:** typecheck, lint, 485 tests, build all clean. Renderer-only; no engine, guard,
+dependency or string changes (the `containers.openPort` label was already added last iteration).
+
+**Next up**
+
+1. **Copy-to-clipboard for IDs, digests and mountpoints** — the remaining clear gap; the panel
+   shows a full id only in a tooltip. Weigh the small hook against the node-only test setup.
+2. **Focus order through a page** — still unmeasured (from iteration 15).
+3. **A published port in the compose view** — only once that view lists ports; today it does
+   not, so there is nothing to link yet.
+
+---
+
 ## Iteration 20 — a published port is a link to it now (2026-07-22)
 
 **Why this:** the first genuinely new capability after three tidy-up passes, and the clearest

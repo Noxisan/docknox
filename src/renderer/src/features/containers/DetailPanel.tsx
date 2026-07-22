@@ -1,15 +1,17 @@
-import { EyeOff, TriangleAlert } from 'lucide-react'
+import { EyeOff, ExternalLink, TriangleAlert } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContainerDetail } from '@shared/types/container'
+import type { ContainerDetail, PortMapping } from '@shared/types/container'
 import type { DockerError } from '@shared/types/docker-error'
 import { ICON_STROKE } from '@renderer/components/resource-icons'
 import { useDockerErrorMessage } from '@renderer/features/connection/useDockerErrorMessage'
 import { useEscapeToClose } from '@renderer/hooks/useEscapeToClose'
+import { useConnectionStore } from '@renderer/store/connection'
 import { formatPort, formatRelativeTime } from '@renderer/lib/format'
 import { PanelHeader } from './PanelHeader'
 import { PANEL_BODY_ID } from './PanelTabs'
 import { StatusBadge } from './StatusBadge'
+import { portOpenUrl } from './port-url'
 
 /**
  * What the engine knows about one container (§9).
@@ -41,6 +43,38 @@ function Section({ title, children }: { title: string; children: ReactNode }): R
   )
 }
 
+/**
+ * A port in the identity section. When it resolves to a browsable address (a published tcp
+ * port — see {@link portOpenUrl}) it opens the service in the system browser via the §8
+ * window-open handler, matching the list row; otherwise it is plain text.
+ */
+function PortTag({ port, openUrl }: { port: PortMapping; openUrl: string | undefined }): ReactNode {
+  const { t } = useTranslation()
+  const base = `dk-mono rounded px-1.5 py-px text-[11px] ${
+    port.publicPort === undefined ? 'bg-surface-overlay text-text-muted' : 'bg-accent/12 text-accent'
+  }`
+
+  if (openUrl !== undefined) {
+    const label = t('containers.openPort', { address: openUrl.replace(/^https?:\/\//, '') })
+    return (
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        onClick={() => {
+          window.open(openUrl, '_blank', 'noopener,noreferrer')
+        }}
+        className={`${base} inline-flex items-center gap-1 hover:bg-accent/20 hover:underline`}
+      >
+        {formatPort(port)}
+        <ExternalLink size={10} strokeWidth={ICON_STROKE} aria-hidden="true" />
+      </button>
+    )
+  }
+
+  return <span className={base}>{formatPort(port)}</span>
+}
+
 export function DetailPanel({
   containerId,
   containerName,
@@ -55,6 +89,11 @@ export function DetailPanel({
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const describeError = useDockerErrorMessage()
+  // Where a published port is reachable depends on the engine's transport (§7); absent when
+  // disconnected, in which case ports stay plain text.
+  const transport = useConnectionStore((s) =>
+    s.state.status === 'connected' ? s.state.context.transport : undefined
+  )
 
   const [detail, setDetail] = useState<ContainerDetail | undefined>(undefined)
   const [error, setError] = useState<DockerError | undefined>(undefined)
@@ -192,16 +231,11 @@ export function DetailPanel({
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {detail.ports.map((port) => (
-                        <span
+                        <PortTag
                           key={`${port.protocol}-${port.privatePort}-${port.publicPort ?? 0}`}
-                          className={`dk-mono rounded px-1.5 py-px text-[11px] ${
-                            port.publicPort === undefined
-                              ? 'bg-surface-overlay text-text-muted'
-                              : 'bg-accent/12 text-accent'
-                          }`}
-                        >
-                          {formatPort(port)}
-                        </span>
+                          port={port}
+                          openUrl={transport === undefined ? undefined : portOpenUrl(port, transport)}
+                        />
                       ))}
                     </div>
                   )}
