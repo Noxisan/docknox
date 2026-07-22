@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CONTAINER_NAME_PATTERN } from './types/container'
+import { VOLUME_NAME_PATTERN } from './types/volume'
 import type { IpcChannel } from './ipc-channels'
 
 export * from './ipc-channels'
@@ -185,6 +186,10 @@ export const ipcRequestSchemas = {
   'networks:request-prune': z.void(),
 
   'volumes:list': z.void(),
+  'volumes:create': z.strictObject({
+    // The daemon's own volume-name grammar (§8): a bad name is refused here, not at the engine.
+    name: z.string().min(2).max(255).regex(VOLUME_NAME_PATTERN)
+  }),
   'volumes:request-remove': z.strictObject({ names: idListSchema }),
   'volumes:request-prune': z.strictObject({ scope: z.enum(['anonymous', 'unused']) }),
 

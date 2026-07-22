@@ -247,6 +247,15 @@
   "volumes": {
     "summary_one": "{{count}} volume · {{size}}",
     "summary_other": "{{count}} volumes · {{size}}",
+    "create": {
+      "action": "Create volume",
+      "title": "Create a volume",
+      "subtitle": "A named local volume the engine keeps until you remove it.",
+      "name": "Name",
+      "nameHint": "Letters, digits, dots, dashes and underscores.",
+      "submit": "Create",
+      "creating": "Creating…"
+    },
     "filterPlaceholder": "Filter by name, container or project",
     "filterByUsage": "Filter by usage",
     "filters": {

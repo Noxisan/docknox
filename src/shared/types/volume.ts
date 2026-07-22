@@ -32,3 +32,16 @@ export interface VolumeSummary {
 
 /** What a volume prune should sweep. Both enumerate their targets first (§7). */
 export type VolumePruneScope = 'anonymous' | 'unused'
+
+/**
+ * Docker's own volume-name grammar: an alphanumeric start, then word-ish characters
+ * (letters, digits, `_`, `.`, `-`). Shared so the create field and the IPC schema validate
+ * against exactly the rule the daemon enforces, rather than letting a bad name become an
+ * engine error.
+ */
+export const VOLUME_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/
+
+/** A request to create a named volume. Driver is left to the engine's default (`local`). */
+export interface VolumeCreateRequest {
+  readonly name: string
+}

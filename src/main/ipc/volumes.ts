@@ -39,6 +39,10 @@ async function planFrom(
 export function registerVolumeHandlers(manager: ConnectionManager, service: VolumeService): void {
   registerHandler(IPC_CHANNELS.VOLUMES_LIST, () => withHandle(manager, (h) => service.list(h)))
 
+  registerHandler(IPC_CHANNELS.VOLUMES_CREATE, ({ name }) =>
+    withHandle(manager, (h) => service.create(h, { name }))
+  )
+
   registerHandler(IPC_CHANNELS.VOLUMES_REQUEST_REMOVE, ({ names }) =>
     planFrom(manager, service, (handle, known) => service.proposeRemove(handle, { names }, known))
   )

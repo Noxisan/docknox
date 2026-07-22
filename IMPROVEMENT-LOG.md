@@ -43,6 +43,48 @@ Container Wizard that builds multi-service stacks from a bundled catalogue or Do
 
 ---
 
+## Iteration 26 — create a volume (2026-07-22)
+
+**Why this:** surveying the services against §1's target scope, volumes and networks both
+listed **create** and had neither — every domain could list, remove and prune, but nothing
+could bring a resource into being except the stack wizard. Volume create is the cleanest of
+the two (a name, and the engine defaults the rest) and, like rename, non-destructive — it adds
+storage, so no DangerGuard.
+
+**A new IPC channel, end to end.** Unlike the last few passes this needed a whole channel, so
+it exercised the full path §3/§8 lay out:
+
+- **Shared** — `VolumeCreateRequest` and a `VOLUME_NAME_PATTERN` beside the volume types; a
+  `volumes:create` entry in the channel enum and the response-type map; the `create` method on
+  the preload API surface.
+- **IPC schema** — `volumes:create` validates the name against that pattern, length-bounded and
+  strict (an unknown key like a smuggled `driver` is refused), so nothing unvalidated reaches
+  the service (§8).
+- **Service** — `create(handle, {name})` calls `client.createVolume` and maps the result back
+  through the same `mapVolume` the list uses, so a fresh volume shows up identical to a listed
+  one (no usage, unknown size). An engine conflict returns a typed error.
+- **Preload + handler** — the method is whitelisted in the bridge and the handler wires it to
+  the service, both one line, matching the list/remove entries around them.
+- **View** — a "Create volume" button in the page toolbar opens a small dialog (mirroring the
+  image pull dialog): one name field, validated live against the shared pattern to gate the
+  submit, an inline error on failure, and on success it closes and reloads — the engine's
+  `create` event would refresh the list anyway, but the explicit reload makes it immediate.
+- **i18n** — a `volumes.create.*` group in en and de (parity green).
+
+**Verified:** 497 tests (4 new — service create + conflict, IPC accept + reject), typecheck,
+lint, build all clean. The "every channel has a schema" contract test now also guards the new
+channel. No new dependency; non-destructive, so no guard involvement.
+
+**Next up**
+
+1. **Create a network** — the symmetric §1 gap, a little larger (driver, and optionally a
+   subnet/internal toggle). The volume channel here is the template.
+2. **A DOM test setup** (happy-dom + testing-library) — the create and rename dialogs are
+   stateful and tested only at their service/IPC edges. Owner-review call (iterations 22–25).
+3. **Reflect a rename in the panel header** — small, still open from iteration 25.
+
+---
+
 ## Iteration 25 — rename a container (2026-07-22)
 
 **Why this:** first, the standing item — a focus-order audit — was done and came back clean:

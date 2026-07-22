@@ -247,6 +247,15 @@
   "volumes": {
     "summary_one": "{{count}} Volume · {{size}}",
     "summary_other": "{{count}} Volumes · {{size}}",
+    "create": {
+      "action": "Volume erstellen",
+      "title": "Volume erstellen",
+      "subtitle": "Ein benanntes lokales Volume, das die Engine behält, bis du es entfernst.",
+      "name": "Name",
+      "nameHint": "Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.",
+      "submit": "Erstellen",
+      "creating": "Wird erstellt…"
+    },
     "filterPlaceholder": "Nach Name, Container oder Projekt filtern",
     "filterByUsage": "Nach Verwendung filtern",
     "filters": {

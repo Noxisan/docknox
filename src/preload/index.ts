@@ -192,6 +192,7 @@ const api: DocknoxApi = {
 
   volumes: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_LIST),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_CREATE, input),
     requestRemove: (input) => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_REQUEST_REMOVE, input),
     requestPrune: (input) => ipcRenderer.invoke(IPC_CHANNELS.VOLUMES_REQUEST_PRUNE, input)
   },

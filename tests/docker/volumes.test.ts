@@ -333,3 +333,52 @@ describe('volume list', () => {
     if (!result.ok) expect(result.error.category).toBe('connection')
   })
 })
+
+describe('volume create', () => {
+  function createHandle(): {
+    handle: EngineHandle
+    created: { Name?: string }[]
+  } {
+    const created: { Name?: string }[] = []
+    const handle = {
+      client: {
+        createVolume: async (opts: { Name?: string }) => {
+          created.push(opts)
+          return { Name: opts.Name, Driver: 'local', Mountpoint: `/var/lib/docker/volumes/${opts.Name}/_data` }
+        }
+      }
+    } as unknown as EngineHandle
+    return { handle, created }
+  }
+
+  it('creates the named volume and maps it back with no usage or size', async () => {
+    const service = createVolumeService(new DangerGuard())
+    const { handle, created } = createHandle()
+
+    const result = await service.create(handle, { name: 'app-data' })
+
+    expect(created).toEqual([{ Name: 'app-data' }])
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.name).toBe('app-data')
+      expect(result.value.driver).toBe('local')
+      expect(result.value.usedBy).toEqual([])
+      expect(result.value.inUse).toBe(false)
+      expect(result.value.sizeBytes).toBeUndefined()
+    }
+  })
+
+  it('surfaces an engine failure as an error result rather than throwing', async () => {
+    const service = createVolumeService(new DangerGuard())
+    const handle = {
+      client: {
+        createVolume: async () => {
+          throw Object.assign(new Error('name already in use'), { statusCode: 409 })
+        }
+      }
+    } as unknown as EngineHandle
+
+    const result = await service.create(handle, { name: 'taken' })
+    expect(result.ok).toBe(false)
+  })
+})

@@ -169,6 +169,22 @@ describe('destructive request schemas', () => {
     })
   })
 
+  describe('volumes:create', () => {
+    const schema = ipcRequestSchemas['volumes:create']
+
+    it('accepts a valid volume name', () => {
+      expect(schema.safeParse({ name: 'app-data' }).success).toBe(true)
+    })
+
+    it('rejects a name that breaks the daemon grammar, is missing, or brings extra keys', () => {
+      for (const name of ['', 'a', '-lead', 'has space', 'x'.repeat(256)]) {
+        expect(schema.safeParse({ name }).success).toBe(false)
+      }
+      expect(schema.safeParse({}).success).toBe(false)
+      expect(schema.safeParse({ name: 'app-data', driver: 'local' }).success).toBe(false)
+    })
+  })
+
   describe('images:request-prune', () => {
     const schema = ipcRequestSchemas['images:request-prune']
 

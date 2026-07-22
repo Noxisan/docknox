@@ -1,7 +1,7 @@
 import type { DangerPlan, DangerTarget } from '@shared/types/danger'
 import type { DockerError } from '@shared/types/docker-error'
 import { err, ok, type Result } from '@shared/types/result'
-import type { VolumePruneScope, VolumeSummary } from '@shared/types/volume'
+import type { VolumeCreateRequest, VolumePruneScope, VolumeSummary } from '@shared/types/volume'
 import type { EngineHandle } from './connection'
 import type { RawContainer } from './containers'
 import { toDockerError } from './errors'
@@ -111,6 +111,23 @@ function describeTarget(volume: VolumeSummary): DangerTarget {
 }
 
 export function createVolumeService(guard: DangerGuard) {
+  /**
+   * Creates a named volume and returns it mapped like any other. A fresh volume has no
+   * containers and no computed size, so it maps with empty usage. Non-destructive — it
+   * adds storage rather than removing it — so it is not routed through the guard (§7).
+   */
+  async function create(
+    handle: EngineHandle,
+    request: VolumeCreateRequest
+  ): Promise<Result<VolumeSummary, DockerError>> {
+    try {
+      const raw = (await handle.client.createVolume({ Name: request.name })) as RawVolume
+      return ok(mapVolume(raw))
+    } catch (cause) {
+      return err(toDockerError(cause))
+    }
+  }
+
   /**
    * Lists volumes with usage from the container list and sizes from disk usage.
    *
@@ -233,7 +250,7 @@ export function createVolumeService(guard: DangerGuard) {
     )
   }
 
-  return { list, proposeRemove, proposePrune }
+  return { list, create, proposeRemove, proposePrune }
 }
 
 export type VolumeService = ReturnType<typeof createVolumeService>

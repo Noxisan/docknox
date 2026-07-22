@@ -1,7 +1,7 @@
 import type { ContainerAction, ContainerDetail, ContainerSummary } from './types/container'
 import type { ImagePruneScope, ImageSummary } from './types/image'
 import type { HubImage } from './types/hub'
-import type { VolumePruneScope, VolumeSummary } from './types/volume'
+import type { VolumeCreateRequest, VolumePruneScope, VolumeSummary } from './types/volume'
 import type { NetworkSummary } from './types/network'
 import type { ComposeAction, ComposeProject } from './types/compose'
 import type { AppSettings } from './types/settings'
@@ -66,6 +66,7 @@ export const IPC_CHANNELS = {
   NETWORKS_REQUEST_PRUNE: 'networks:request-prune',
 
   VOLUMES_LIST: 'volumes:list',
+  VOLUMES_CREATE: 'volumes:create',
   VOLUMES_REQUEST_REMOVE: 'volumes:request-remove',
   VOLUMES_REQUEST_PRUNE: 'volumes:request-prune',
 
@@ -152,6 +153,7 @@ export interface IpcResponseMap {
   'networks:request-prune': Result<DangerPlan, DockerError>
 
   'volumes:list': Result<readonly VolumeSummary[], DockerError>
+  'volumes:create': Result<VolumeSummary, DockerError>
   'volumes:request-remove': Result<DangerPlan, DockerError>
   'volumes:request-prune': Result<DangerPlan, DockerError>
 
@@ -248,6 +250,8 @@ export interface DocknoxApi {
   }
   readonly volumes: {
     list(): Promise<Result<readonly VolumeSummary[], DockerError>>
+    /** Creates a named volume. Non-destructive, so it needs no guard. */
+    create(input: VolumeCreateRequest): Promise<Result<VolumeSummary, DockerError>>
     /** Asks for permission to remove; a volume's data has no other copy (§7). */
     requestRemove(input: { names: readonly string[] }): Promise<Result<DangerPlan, DockerError>>
     requestPrune(input: { scope: VolumePruneScope }): Promise<Result<DangerPlan, DockerError>>
